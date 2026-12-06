@@ -1,5 +1,6 @@
 #include "playlist_context_menu.h"
 #include "playlist_item_operations.h"
+#include "clip_removal_confirm.h"
 #include "controller_operations.h"
 #include "playlist_model.h"
 #include "playlist_item_delegate.h"
@@ -125,12 +126,19 @@ void PlaylistContextMenu::showItemContextMenu(quint64 itemId,
             [this, itemId] { (void)operations_->execute(ControllerOperations::Action::DuplicateItem, itemId); });
 
     // VidDeck: the DEL button under the list is gone; remove from here
-    // (or with the Delete key). The source file is never deleted.
+    // (1.35.4: not with the Delete key). The source file is never deleted.
     QAction *removeAction = menu.addAction(
         vtrpon::uiText("playlist.context.remove"));
     removeAction->setObjectName(QStringLiteral("playlistItemRemoveAction"));
+    // VidDeck 1.35.4: no removing while ON AIR.
+    removeAction->setEnabled(model_->onAirItemId() == 0);
     connect(removeAction, &QAction::triggered, this,
-            [this, itemId] { (void)operations_->execute(ControllerOperations::Action::RemoveItem, itemId); });
+            [this, itemId] {
+              // VidDeck 1.35.4: ask before removing.
+              if (!vtrpon::confirmClipRemoval(parentWidget_, vtrpon::clipRemovalName(model_, itemId)))
+                return;
+              (void)operations_->execute(ControllerOperations::Action::RemoveItem, itemId);
+            });
 
     menu.addSeparator();
     QAction *renameAction = menu.addAction(

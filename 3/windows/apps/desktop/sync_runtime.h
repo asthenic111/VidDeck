@@ -47,6 +47,8 @@ public:
   void shutdown();
   bool active() const { return settings_.enabled; }
   QString statusLine() const;
+  QString footerText() const;  // VidDeck 1.35.4: short form for the status bar
+  bool recentSeek() const;     // VidDeck 1.35.4: SEEK mark in the footer
   // Widgets placed by the main window.
   QWidget *createBanner(QWidget *parent);
   QLabel *createFooterLabel(QWidget *parent);
@@ -113,6 +115,7 @@ private:
   QStringList projectMediaPaths() const;
   bool pathOnAir(const QString &path) const;
   void updateIndicators();
+  void updateFooter();  // VidDeck 1.35.4: footer only (refreshed every 500 ms)
   QString syncDetail(bool *warning) const;
   QString asyncReasons() const;
   // 1.18: the primary is following a secondary that took over.

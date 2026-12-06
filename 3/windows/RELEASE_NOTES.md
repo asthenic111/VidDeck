@@ -1,5 +1,29 @@
 # Windows release notes
 
+## VidDeck 1.35.4 (2026-12-06)
+
+- Redundancy: the sync status in the footer is short. It shows the mode and
+  the role (PRI / SEC), then "All OK" when settings, media and standby are
+  in step and takeover is ready, or only what is not (for example "Media
+  copying 3 (40%)", "Takeover NG"). The long line squeezed the rest of the
+  status bar. Point at the footer for the full status; the Redundancy page
+  still shows the full line.
+- The Delete key no longer removes clips (playlist, MULTI and Filler
+  Content). Remove a clip from its right-click menu; a confirmation asks
+  first ("Remove" / "Cancel", Enter keeps the clip). Removal assigned to
+  MIDI or Stream Deck works as before, without asking.
+- While ON AIR (any clip, also paused or stopped ON AIR), clips cannot be
+  moved (drag within or between playlists, MULTI rows) or removed (menu,
+  MIDI / Stream Deck, Clear / Delete Playlist); a message says to go OFF
+  AIR first and the menu items are greyed out. Copying (Duplicate, Add to
+  Filler Content) and EDIT of clips that are not ON AIR still work.
+- Redundancy footer: the offset of the secondary from the primary while both
+  are ON AIR on the same clip ("Δ+35ms" = the secondary is 35 ms ahead), and
+  "SEEK" (orange, about 3 seconds) when the secondary has just jumped to the
+  primary's position. Both PCs show them (the secondary reports its seeks).
+  The position compared is the frame the ON AIR output drew, not the
+  15 fps ON AIR monitor.
+
 ## VidDeck 1.35.3 (2026-12-06)
 
 - Fixed: on a PC with Windows 11 Smart App Control on, VidDeck did not

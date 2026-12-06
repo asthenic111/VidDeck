@@ -1,4 +1,5 @@
 #include "media_library_panel.h"
+#include "clip_removal_confirm.h"
 #include "power_resume_monitor.h"
 #include "gpu_configuration.h"
 #include <QProcess>
@@ -1513,10 +1514,14 @@ private:
   void connectPlaylistControls() {
     using A = ControllerOperations::Action;
     operations_->connectInput(playlistPanel_.data(), &PlaylistPanel::addRequested, A::AddFilesDialog);
+    // VidDeck 1.35.4: no moving and no removing while ON AIR (any clip);
+    // copies (duplicate, add to Filler Content) and EDIT stay available.
     operations_->bind<quint64, int>(A::MoveItem, this, [this](quint64 id, int offset) {
+      if (rejectWhileOnAir("playlist.on_air.no_move")) return false;
       return playlistModel_->moveItem(id, offset);
     });
     operations_->bind<quint64, int>(A::MoveItemToRow, this, [this](quint64 id, int row) {
+      if (rejectWhileOnAir("playlist.on_air.no_move")) return false;
       return playlistModel_->moveItemTo(id, row);
     });
     operations_->bind<quint64, int, int, bool>(A::TransferItem, this,
@@ -1525,6 +1530,7 @@ private:
       if (const auto source = playlistModel_->itemState(id); source
           && playlistModel_->isLibraryPlaylist(source->playlistNumber) != playlistModel_->isLibraryPlaylist(playlist))
         copy = true;
+      if (!copy && rejectWhileOnAir("playlist.on_air.no_move")) return false;
       if (copy) {
         if (!playlistPanel_->allowItemAction(id, PlaylistItemAction::CopyItem)) return false;
         return playlistModel_->copyItemToPlaylist(id, playlist, row) != 0;
@@ -1651,6 +1657,10 @@ private:
       return;
     }
 
+    if ((operation == PlaylistBulkOperation::Clear ||
+         operation == PlaylistBulkOperation::DeletePlaylist) &&
+        rejectWhileOnAir("playlist.on_air.no_remove"))
+      return;
     const int playlistNumber = playlistModel_->activePlaylistNumber();
     const PlaylistModelSnapshot before = playlistModel_->snapshot();
     const bool deletePlaylist = operation == PlaylistBulkOperation::DeletePlaylist;
@@ -2448,10 +2458,19 @@ private:
     }
   }
 
+  // VidDeck 1.35.4: clips are not moved or removed while ON AIR.
+  bool rejectWhileOnAir(const char *messageId) {
+    if (!playlistModel_ || playlistModel_->onAirItemId() == 0) return false;
+    if (userInfoCenter_)
+      userInfoCenter_->showWarning(QStringLiteral("PLAYLIST"), vtrpon::LocalizedText(messageId));
+    return true;
+  }
+
   void removePlaylistItem(quint64 itemId) {
     if (!playlistModel_ || !editController_ || !programController_) {
       return;
     }
+    if (rejectWhileOnAir("playlist.on_air.no_remove")) return;
     // Check PROGRAM first without mutating it. An EDIT unload failure must not
     // clear or otherwise alter the current PROGRAM CUE/DSK state.
     if (!programController_->canRemoveItem(itemId)) {
@@ -2772,8 +2791,14 @@ private:
     using A = ControllerOperations::Action;
     menu.addAction(vtrpon::uiText("multi_output.menu.duplicate_row"), this,
                    [this, row] { (void)operations_->execute(A::DuplicateItem, row); });
-    menu.addAction(vtrpon::uiText("multi_output.menu.remove_row"), this,
-                   [this, row] { (void)operations_->execute(A::RemoveItem, row); });
+    QAction *removeRow = menu.addAction(vtrpon::uiText("multi_output.menu.remove_row"), this,
+                   [this, row] {
+                     // VidDeck 1.35.4: ask before removing the row.
+                     if (!vtrpon::confirmClipRemoval(controlWindow_, vtrpon::clipRemovalName(playlistModel_, row)))
+                       return;
+                     (void)operations_->execute(A::RemoveItem, row);
+                   });
+    removeRow->setEnabled(playlistModel_->onAirItemId() == 0);  // VidDeck 1.35.4
     menu.exec(globalPosition);
   }
 
@@ -3012,6 +3037,9 @@ private:
       });
     });
     connect(mediaLibrary_, &vtrpon::MediaLibraryPanel::removeRequested, this, [this](quint64 id) {
+      // VidDeck 1.35.4: ask before removing from Filler Content.
+      if (!vtrpon::confirmClipRemoval(controlWindow_, vtrpon::clipRemovalName(playlistModel_, id), true))
+        return;
       (void)operations_->execute(ControllerOperations::Action::RemoveItem, id);
     });
     const auto refresh = [this] {

@@ -188,10 +188,18 @@ public:
     int mediaPercent = -1;
     bool standby = true;     // same standby item, CUE ready
     bool onAir = true;       // same ON AIR item, position within tolerance
+    // VidDeck 1.35.4: follower position minus leader position (ms), when
+    // both are ON AIR on the same clip; shown in the footer.
+    bool offsetKnown = false;
+    qint64 offsetMs = 0;
+    qint64 peerSeekAgeMs = -1;  // leader: ms since the follower last seeked
     bool inSync() const { return known && project && pendingMedia == 0 && standby && onAir; }
     bool operator==(const PeerSync &) const = default;
   };
   PeerSync peerSync() const { return peerSync_; }
+  // VidDeck 1.35.4: ms since this follower last seeked to the leader for
+  // drift or a state difference (-1 = never).
+  qint64 msSinceLastCorrection() const;
   // Leader is ON AIR while the follower is not in step.
   bool asyncOnAir() const { return asyncOnAir_; }
   // Leader: the standby item changed here.

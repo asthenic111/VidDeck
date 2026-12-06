@@ -484,8 +484,8 @@ void PlaylistPanel::createUi()
         button->setFixedSize(vtrpon::scaleSize(30, 22));
         button->setAutoDefault(false);
         button->setDefault(false);
-        // VidDeck: rows are reordered by drag and removed with Delete or
-        // the right-click menu, so the ▲ ▼ DEL buttons are not shown.
+        // VidDeck: rows are reordered by drag and removed with the
+        // right-click menu (1.35.4: no Delete key), so the ▲ ▼ DEL buttons are not shown.
         button->hide();
     }
     bulkMenu_->setObjectName(QStringLiteral("playlistMenu"));
@@ -869,13 +869,9 @@ void PlaylistPanel::connectInputs()
             emit removeRequested(itemId);
         }
     });
-    auto *deleteShortcut = new QShortcut(QKeySequence(Qt::Key_Delete), list_);
-    deleteShortcut->setContext(Qt::WidgetShortcut);
-    deleteShortcut->setAutoRepeat(false);
-    QObject::connect(deleteShortcut, &QShortcut::activated,
-                     this, [this] {
-        (void)operations_->executeFrom("Shortcut", ControllerOperations::Action::RemoveSelectedItem);
-    });
+    // VidDeck 1.35.4: no Delete key for clips (user request: a stray key
+    // press must not remove a clip). Clips are removed from the right-click menu;
+    // RemoveSelectedItem stays assignable to MIDI and Stream Deck.
     QObject::connect(addButton_, &QPushButton::clicked, this,
                      &PlaylistPanel::addRequested);
     QObject::connect(onAirButton_, &QPushButton::clicked, this,

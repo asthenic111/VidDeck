@@ -2246,6 +2246,34 @@ Ctrl+クリック: 選択・スタンバイのみ</translation>
         <source>Waiting for the other PC</source>
         <translation>相手 PC の応答待ち</translation>
     </message>
+    <message id="sync.footer.role_primary">
+        <source>PRI</source>
+        <translation>PRI</translation>
+    </message>
+    <message id="sync.footer.role_secondary">
+        <source>SEC</source>
+        <translation>SEC</translation>
+    </message>
+    <message id="sync.footer.all_ok">
+        <source>All OK</source>
+        <translation>すべてOK</translation>
+    </message>
+    <message id="s">
+        <source>y</source>
+        <translation>n</translation>
+    </message>
+    <message id="S">
+        <source>E</source>
+        <translation>E</translation>
+    </message>
+    <message id="シ">
+        <source>ー</source>
+        <translation>ク</translation>
+    </message>
+    <message id="sync.footer.takeover_ng">
+        <source>Takeover NG</source>
+        <translation>切替 NG</translation>
+    </message>
     <message id="sync.banner.async">
         <source>ASYNC - the secondary is not in step with this ON AIR (%1). Redundancy is not guaranteed until it catches up.</source>
         <translation>非同期 ― セカンダリーがこのオンエアーに同期していません（%1）。追いつくまで二重化は働きません。</translation>
@@ -4573,6 +4601,38 @@ Attach this JSON file when reporting the results to the author.</source><transla
     <message id="mal.context.remove">
         <source>Remove from Filler Content</source>
         <translation>Filler Content から削除</translation>
+    </message>
+    <message id="clip_remove.title">
+        <source>Remove clip</source>
+        <translation>クリップの削除</translation>
+    </message>
+    <message id="clip_remove.question">
+        <source>Remove &quot;%1&quot; from the playlist?</source>
+        <translation>「%1」をプレイリストから削除しますか？</translation>
+    </message>
+    <message id="clip_remove.question_filler">
+        <source>Remove &quot;%1&quot; from Filler Content?</source>
+        <translation>「%1」を Filler Content から削除しますか？</translation>
+    </message>
+    <message id="clip_remove.detail">
+        <source>The media file itself is not deleted.</source>
+        <translation>素材のファイル自体は削除しません。</translation>
+    </message>
+    <message id="clip_remove.remove">
+        <source>Remove</source>
+        <translation>削除</translation>
+    </message>
+    <message id="clip_remove.cancel">
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message id="playlist.on_air.no_move">
+        <source>Clips cannot be moved while ON AIR. Go OFF AIR first.</source>
+        <translation>オンエア中はクリップを移動できません。オフエアしてから操作してください。</translation>
+    </message>
+    <message id="playlist.on_air.no_remove">
+        <source>Clips cannot be removed while ON AIR. Go OFF AIR first.</source>
+        <translation>オンエア中はクリップを削除できません。オフエアしてから操作してください。</translation>
     </message>
     <message id="mal.context.add_row">
         <source>Add to Filler Content</source>

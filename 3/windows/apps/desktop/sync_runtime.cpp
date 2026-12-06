@@ -105,6 +105,14 @@ SyncRuntime::SyncRuntime(const Dependencies &dependencies, QObject *parent)
   });
   connect(&coordinator_, &SyncCoordinator::modeChanged, this, [this] { updateIndicators(); });
   connect(&coordinator_, &SyncCoordinator::statusChanged, this, [this] { updateIndicators(); });
+  // VidDeck 1.35.4: the offset and the SEEK mark change between status
+  // changes (SEEK disappears after a few seconds).
+  auto *footerRefresh = new QTimer(this);
+  footerRefresh->setInterval(500);
+  connect(footerRefresh, &QTimer::timeout, this, [this] {
+    if (footerLabel_ && settings_.enabled) updateFooter();
+  });
+  footerRefresh->start();
   connect(&coordinator_, &SyncCoordinator::notice, this, [this](const QString &text, bool warning) {
     if (!deps_.userInfo) return;
     if (warning) deps_.userInfo->showWarning(QStringLiteral("SYNC"), text);
@@ -387,6 +395,8 @@ PlayoutState SyncRuntime::playoutState() const {
       state.playing = deps_.program->onAirRowPlaying();
     }
   }
+  // VidDeck 1.35.4: the leader shows SEEK when this follower seeked.
+  if (const qint64 age = coordinator_.msSinceLastCorrection(); age >= 0) state.seekAgeMs = age;
   return state;
 }
 
@@ -578,6 +588,71 @@ QString SyncRuntime::statusLine() const {
   return text;
 }
 
+// VidDeck 1.35.4: the footer is short (the full line squeezed the rest of
+// the status bar): mode and role, then "OK" when everything is in step and
+// takeover is ready, else only what is not. The full line is the tooltip
+// and stays on the settings page (statusLine).
+QString SyncRuntime::footerText() const {
+  if (!settings_.enabled) return vtrpon::uiText("sync.status.disabled");
+  QString key;
+  switch (coordinator_.mode()) {
+  case SyncCoordinator::Mode::Disabled: key = QStringLiteral("sync.status.disabled"); break;
+  case SyncCoordinator::Mode::Standalone: key = QStringLiteral("sync.status.standalone"); break;
+  case SyncCoordinator::Mode::Leading: key = QStringLiteral("sync.status.leading"); break;
+  case SyncCoordinator::Mode::Following: key = QStringLiteral("sync.status.following"); break;
+  case SyncCoordinator::Mode::Recovering: key = QStringLiteral("sync.status.recovering"); break;
+  case SyncCoordinator::Mode::HandingOver: key = QStringLiteral("sync.status.handing_over"); break;
+  }
+  QStringList parts{vtrpon::uiText(key.toLatin1().constData()) + QLatin1Char(' ') +
+                    vtrpon::uiText(settings_.role == Role::Primary ? "sync.footer.role_primary"
+                                                                   : "sync.footer.role_secondary")};
+  const auto sync = coordinator_.peerSync();
+  // VidDeck 1.35.4: how far the secondary is from the primary (+ = ahead),
+  // and SEEK for a few seconds after the secondary jumped to catch up.
+  if (sync.known && sync.offsetKnown)
+    // Figure spaces keep the width steady while the number changes.
+    parts.append(QStringLiteral("Δ%1%2ms")
+                     .arg(sync.offsetMs > 0 ? QStringLiteral("+")
+                          : sync.offsetMs < 0 ? QStringLiteral("−") : QStringLiteral(" "))
+                     .arg(std::abs(sync.offsetMs), 3, 10, QChar(0x2007)));
+  if (recentSeek()) parts.append(vtrpon::uiText("sync.footer.seek"));
+  const bool sessionMode = coordinator_.mode() == SyncCoordinator::Mode::Leading ||
+                           coordinator_.mode() == SyncCoordinator::Mode::HandingOver ||
+                           coordinator_.mode() == SyncCoordinator::Mode::Following ||
+                           coordinator_.mode() == SyncCoordinator::Mode::Recovering;
+  if (coordinator_.asyncOnAir()) parts.append(vtrpon::uiText("sync.footer.async"));
+  if (sessionMode && sync.known) {
+    if (!sync.project) parts.append(vtrpon::uiText("sync.footer.project_wait"));
+    if (sync.pendingMedia > 0)
+      parts.append(sync.mediaPercent >= 0
+                       ? vtrpon::uiText("sync.footer.media_wait").arg(sync.pendingMedia).arg(sync.mediaPercent)
+                       : vtrpon::uiText("sync.footer.media_wait_plain").arg(sync.pendingMedia));
+    if (!sync.standby) parts.append(vtrpon::uiText("sync.footer.standby_wait"));
+  } else if (sessionMode) {
+    parts.append(vtrpon::uiText("sync.footer.waiting_peer"));
+  } else if (transfer_.pendingFiles() > 0) {
+    parts.append(vtrpon::uiText("sync.status.transfer").arg(transfer_.pendingFiles()));
+  }
+  const TakeoverReadiness readiness = coordinator_.readiness();
+  if (readiness.known && !readiness.ready())
+    parts.append(vtrpon::uiText("sync.footer.takeover_ng"));
+  const qsizetype informational = 1 + (sync.known && sync.offsetKnown ? 1 : 0);
+  if (parts.size() == informational && sessionMode && sync.known && readiness.known)
+    parts.append(vtrpon::uiText("sync.footer.all_ok"));
+  return parts.join(QStringLiteral(" · "));
+}
+
+// VidDeck 1.35.4: the secondary seeked to the primary within the last few
+// seconds (this PC as follower, or the follower's report on the leader).
+bool SyncRuntime::recentSeek() const {
+  constexpr qint64 kSeekShownMs = 3000;
+  if (!settings_.enabled) return false;
+  const qint64 own = coordinator_.msSinceLastCorrection();
+  if (own >= 0 && own < kSeekShownMs) return true;
+  const auto sync = coordinator_.peerSync();
+  return sync.known && sync.peerSeekAgeMs >= 0 && sync.peerSeekAgeMs < kSeekShownMs;
+}
+
 // VidDeck 1.18: what is still being synchronised, for the footer.
 QString SyncRuntime::syncDetail(bool *warning) const {
   QStringList parts;
@@ -685,24 +760,32 @@ QLabel *SyncRuntime::createFooterLabel(QWidget *parent) {
   return footerLabel_;
 }
 
-void SyncRuntime::updateIndicators() {
+void SyncRuntime::updateFooter() {
   if (footerLabel_) {
     footerLabel_->setVisible(settings_.enabled);
-    footerLabel_->setText(statusLine());
-    footerLabel_->setToolTip(coordinator_.statusText());
+    footerLabel_->setText(footerText());
+    const QString detailText = coordinator_.statusText();
+    footerLabel_->setToolTip(detailText.isEmpty() ? statusLine()
+                                                  : statusLine() + QLatin1Char('\n') + detailText);
     bool warning = false;
     (void)syncDetail(&warning);
     const auto sync = coordinator_.peerSync();
     const auto readiness = coordinator_.readiness();
     const bool notReady = readiness.known && !readiness.ready();
     const char *color = warning ? "#ff5050"
-                        : (sync.known && !sync.inSync()) || notReady ? "#f0a020"
+                        : (sync.known && !sync.inSync()) || notReady || recentSeek() ? "#f0a020"
                         : sync.known ? "#2BD1BE" : "";
-    footerLabel_->setStyleSheet(*color ? QStringLiteral("#syncFooterLabel { color: %1; font-weight: %2; }")
-                                             .arg(QLatin1String(color))
-                                             .arg(warning ? 700 : 400)
-                                       : QString());
+    const QString style = *color ? QStringLiteral("#syncFooterLabel { color: %1; font-weight: %2; }")
+                                       .arg(QLatin1String(color))
+                                       .arg(warning ? 700 : 400)
+                                 : QString();
+    // 1.35.4: refreshed every 500 ms; re-polish only when the colour changes.
+    if (footerLabel_->styleSheet() != style) footerLabel_->setStyleSheet(style);
   }
+}
+
+void SyncRuntime::updateIndicators() {
+  updateFooter();
   if (!banner_ || !bannerLabel_) return;
   const char *key = nullptr;
   QString colors;  // background, border, text

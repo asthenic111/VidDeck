@@ -58,7 +58,9 @@ inline const QList<FixedDefinition> &fixedDefinitions() {
   static const QList<FixedDefinition> result{
     {QStringLiteral("SelectPreviousItem"), QKeySequence(Qt::Key_Up)},
     {QStringLiteral("SelectNextItem"), QKeySequence(Qt::Key_Down)},
-    {QStringLiteral("RemoveSelectedItem"), QKeySequence(Qt::Key_Delete)},
+    // VidDeck 1.35.4: no keyboard key (Delete removed clips by accident);
+    // assignable to Stream Deck and MIDI.
+    {QStringLiteral("RemoveSelectedItem"), QKeySequence()},
     {QStringLiteral("OpenSettings"), QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_S)},
     {QStringLiteral("IncreaseItemVolume"), QKeySequence(Qt::CTRL | Qt::Key_Up)},
     {QStringLiteral("DecreaseItemVolume"), QKeySequence(Qt::CTRL | Qt::Key_Down)},

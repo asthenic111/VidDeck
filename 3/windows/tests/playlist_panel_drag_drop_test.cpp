@@ -1481,14 +1481,19 @@ int main(int argc, char *argv[]) {
     int buttonClicks = 0;
     QObject::connect(removeButton, &QPushButton::clicked, &deletePanel, [&] { ++buttonClicks; });
     removeButton->setEnabled(false);
+    // VidDeck 1.35.4: the Delete key never removes a clip (list or tile
+    // view, MULTI included); the right-click menu and MIDI / Stream Deck do.
     pressDelete(list);
-    CHECK(removals == 1 && removedId == ids[0] && deleteModel.itemCount() == 1);
+    CHECK(removals == 0 && deleteModel.itemCount() == 2);
     CHECK(buttonClicks == 0);
-    CHECK(removalSources == QStringList({QStringLiteral("Shortcut"), QStringLiteral("Shortcut")}));
     list->setViewMode(QListView::IconMode);
     list->setCurrentRow(0, QItemSelectionModel::ClearAndSelect);
     pressDelete(list);
-    CHECK(removals == 2 && removedId == ids[1] && deleteModel.itemCount() == 0);
+    CHECK(removals == 0 && deleteModel.itemCount() == 2);
+    CHECK(removalSources.isEmpty());
+    CHECK(deleteOperations.executeFrom("MIDI", ControllerOperations::Action::RemoveSelectedItem).status ==
+          ControllerOperations::Status::Invoked);
+    CHECK(removals == 1 && deleteModel.itemCount() == 1);
   }
   {
     PlaylistModel crossfadeModel;

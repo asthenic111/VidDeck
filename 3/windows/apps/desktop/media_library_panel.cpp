@@ -534,7 +534,8 @@ void MediaLibraryPanel::showContextMenu(const QPoint &globalPosition) {
   menu.addSeparator();
   QAction *add = menu.addAction(uiText("mal.context.add"));
   QAction *remove = menu.addAction(uiText("mal.context.remove"));
-  remove->setEnabled(selected != 0 && selected != onAirItemId_);
+  // VidDeck 1.35.4: no removing while ON AIR (any clip).
+  remove->setEnabled(selected != 0 && onAirItemId_ == 0);
   QAction *chosen = menu.exec(globalPosition);
   if (!chosen) return;
   if (chosen == take) emit takeRequested(selected);

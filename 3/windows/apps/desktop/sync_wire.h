@@ -51,6 +51,8 @@ struct PlayoutState {
   // VidDeck 1.26 (MULTI): positionMs / playing are the row's clock (the
   // ON AIR row is longer than its OUT 1 clip), not OUT 1's media position.
   std::optional<bool> rowClock;
+  // VidDeck 1.35.4: ms since this follower last seeked to the leader.
+  std::optional<qint64> seekAgeMs;
 
   bool onAir() const { return onAirItemId != 0; }
   QJsonObject toJson() const;

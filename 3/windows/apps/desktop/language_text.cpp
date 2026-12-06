@@ -1488,6 +1488,20 @@ constexpr auto kUiTextIds = std::to_array<const char *>({
     QT_TRID_NOOP("sync.footer.standby_wait"),
     //% "Waiting for the other PC"
     QT_TRID_NOOP("sync.footer.waiting_peer"),
+    //% "PRI"
+    QT_TRID_NOOP("sync.footer.role_primary"),
+    //% "SEC"
+    QT_TRID_NOOP("sync.footer.role_secondary"),
+    //% "All OK"
+    QT_TRID_NOOP("sync.footer.all_ok"),
+    //% "y"
+    QT_TRID_NOOP("s"),
+    //% "E"
+    QT_TRID_NOOP("S"),
+    //% "ー"
+    QT_TRID_NOOP("シ"),
+    //% "Takeover NG"
+    QT_TRID_NOOP("sync.footer.takeover_ng"),
     //% "ASYNC - the secondary is not in step with this ON AIR (%1). Redundancy is not guaranteed until it catches up."
     QT_TRID_NOOP("sync.banner.async"),
     //% "settings not applied"
@@ -2227,6 +2241,22 @@ constexpr auto kUiTextIds = std::to_array<const char *>({
     QT_TRID_NOOP("mal.context.add"),
     //% "Remove from Filler Content"
     QT_TRID_NOOP("mal.context.remove"),
+    //% "Remove clip"
+    QT_TRID_NOOP("clip_remove.title"),
+    //% "Remove \"%1\" from the playlist?"
+    QT_TRID_NOOP("clip_remove.question"),
+    //% "Remove \"%1\" from Filler Content?"
+    QT_TRID_NOOP("clip_remove.question_filler"),
+    //% "The media file itself is not deleted."
+    QT_TRID_NOOP("clip_remove.detail"),
+    //% "Remove"
+    QT_TRID_NOOP("clip_remove.remove"),
+    //% "Cancel"
+    QT_TRID_NOOP("clip_remove.cancel"),
+    //% "Clips cannot be moved while ON AIR. Go OFF AIR first."
+    QT_TRID_NOOP("playlist.on_air.no_move"),
+    //% "Clips cannot be removed while ON AIR. Go OFF AIR first."
+    QT_TRID_NOOP("playlist.on_air.no_remove"),
     //% "Add to Filler Content"
     QT_TRID_NOOP("mal.context.add_row"),
     //% "STANDBY = ON AIR"

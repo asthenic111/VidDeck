@@ -793,6 +793,7 @@ void SyncCoordinator::heartbeat(const QJsonObject &payload, qint64 peerSentMs) {
     mismatchSinceMs_ = 0;
     driftCount_ = 0;
     host_->correctPlayout(target);
+    emit statusChanged();  // VidDeck 1.35.4: the footer shows SEEK
   }
 
   followStandby(leader, local, now);
@@ -860,6 +861,7 @@ void SyncCoordinator::evaluatePeer(const PlayoutState &peer, qint64 peerStateLoc
   sync.project = !projectDirty_ && peer.projectRevision >= projectRevision_;
   sync.pendingMedia = peer.pendingMedia;
   sync.mediaPercent = peer.mediaPercent;
+  sync.peerSeekAgeMs = peer.seekAgeMs.value_or(-1);
   sync.standby = local.selectedItemId == 0 ||
                  (peer.selectedItemId == local.selectedItemId && (!local.cueReady || peer.cueReady));
   bool onAir = peer.onAirItemId == local.onAirItemId && peer.playing == local.playing &&
@@ -871,6 +873,8 @@ void SyncCoordinator::evaluatePeer(const PlayoutState &peer, qint64 peerStateLoc
       peerPosition += qint64(std::llround(double(std::max<qint64>(0, now - peerStateLocalMs)) *
                                           peer.rate));
     onAir = std::abs(local.positionMs - peerPosition) <= kInStepToleranceMs;
+    sync.offsetKnown = true;
+    sync.offsetMs = peerPosition - local.positionMs;  // follower - leader
   }
   sync.onAir = onAir;
   // ASYNC = this PC is ON AIR and the follower could not take over the same
@@ -900,7 +904,15 @@ void SyncCoordinator::evaluateSelf(const PlayoutState &leader, const PlayoutStat
                  (local.selectedItemId == leader.selectedItemId &&
                   (!leader.cueReady || local.cueReady));
   sync.onAir = !stateDiffers && std::abs(delta) <= kInStepToleranceMs;
+  sync.offsetKnown = !stateDiffers && leader.onAirItemId != 0 && leader.positionMs >= 0 &&
+                     local.positionMs >= 0 &&
+                     leader.rowClock.value_or(false) == local.rowClock.value_or(false);
+  sync.offsetMs = sync.offsetKnown ? delta : 0;  // follower - leader
   setPeerSync(sync, false);
+}
+
+qint64 SyncCoordinator::msSinceLastCorrection() const {
+  return lastCorrectionMs_ > 0 ? monotonicMs() - lastCorrectionMs_ : -1;
 }
 
 

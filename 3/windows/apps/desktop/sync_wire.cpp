@@ -107,6 +107,7 @@ QJsonObject PlayoutState::toJson() const {
   flag("switcher", switcherReady);
   flag("demoted", demoted);
   flag("rowClk", rowClock);
+  if (seekAgeMs) object.insert(QStringLiteral("seekAge"), double(*seekAgeMs));
   return object;
 }
 
@@ -139,6 +140,8 @@ PlayoutState PlayoutState::fromJson(const QJsonObject &object) {
   state.switcherReady = flag("switcher");
   state.demoted = flag("demoted");
   state.rowClock = flag("rowClk");
+  if (const QJsonValue age = object.value(QStringLiteral("seekAge")); age.isDouble())
+    state.seekAgeMs = qint64(age.toDouble());
   return state;
 }
 
