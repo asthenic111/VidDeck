@@ -118,7 +118,9 @@ inline const QList<Definition> &definitions() {
     rows.append({QStringLiteral("PreviewCapture"), {}}); // VidDeck 1.28: retired
     rows.append({QStringLiteral("ProgramCapture"), {}}); // VidDeck 1.28: retired
     rows.append({QStringLiteral("TogglePfl"), {QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_P)}});
-    rows.append({QStringLiteral("PlaylistDelete"), {QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Delete)}});
+    // VidDeck 1.35.4: no default key (Ctrl+Shift+Delete removed a whole
+    // playlist by accident); the Playlist menu item stays.
+    rows.append({QStringLiteral("PlaylistDelete"), {}});
     rows.append({QStringLiteral("OperatorTimerStart"), {}}); // VidDeck 1.28: retired
     rows.append({QStringLiteral("OperatorTimerPause"), {}}); // VidDeck 1.28: retired
     rows.append({QStringLiteral("OperatorTimerReset"), {}}); // VidDeck 1.28: retired
@@ -217,6 +219,16 @@ inline QJsonObject defaults() {
 inline QJsonObject resolved(const QJsonObject &overrides) {
   auto result = defaults();
   for (auto it = overrides.begin(); it != overrides.end(); ++it) result.insert(it.key(), it.value());
+  // VidDeck 1.35.4: settings saved before carry the old default key of
+  // "Delete Playlist"; drop it (a key the user chose otherwise stays).
+  {
+    const QString oldDefault =
+        QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Delete).toString(QKeySequence::PortableText);
+    QJsonArray keys;
+    for (const auto &value : result.value(QStringLiteral("PlaylistDelete")).toArray())
+      if (value.toString() != oldDefault) keys.append(value);
+    result.insert(QStringLiteral("PlaylistDelete"), keys);
+  }
   // Preserve older custom bindings when a newly introduced default uses their key.
   for (int index = static_cast<int>(Action::PlaylistPlayOnce); index < definitions().size(); ++index) {
     const auto &id = definitions().at(index).id;

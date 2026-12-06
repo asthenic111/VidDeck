@@ -1,5 +1,10 @@
 # Windows release notes
 
+## VidDeck 1.35.5 (2026-12-06)
+
+- Ctrl+Shift+Delete (Delete Playlist) is no longer a shortcut, also in
+  settings saved before; the Playlist menu item stays.
+
 ## VidDeck 1.35.4 (2026-12-06)
 
 - Redundancy: the sync status in the footer is short. It shows the mode and
