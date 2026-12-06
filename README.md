@@ -22,6 +22,10 @@ VidDeck は Tetsu Suzuki 氏（Pondashi）が開発した VTR-PON3 のフォー�
 ではなく、VidDeck について本家へのお問い合わせはご遠慮ください。
 
 Only the Windows version is developed. The source is in [`3/windows`](3/windows).
+The Mac version of VTR-PON3 is not part of VidDeck and is not included here.
+
+Windows 版のみ開発しています。ソースは `3/windows` にあります。VTR-PON3 の Mac 版は
+VidDeck に含まれず、このリポジトリにも入れていません。
 
 ## Download / ダウンロード
 
