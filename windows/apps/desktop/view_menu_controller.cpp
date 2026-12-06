@@ -209,6 +209,7 @@ void ViewMenuController::selectProgramDisplay(QScreen *screen) {
 void ViewMenuController::bindOperations(ControllerOperations *operations) {
   using A = ControllerOperations::Action;
   operations->setGuard<>(A::NextOutputDisplay, this, [this] {
+    if (refuseDisplayChange && refuseDisplayChange()) return false;
     return programWindow_ && !programWindowHidden() &&
            QGuiApplication::screens().size() > 1;
   });

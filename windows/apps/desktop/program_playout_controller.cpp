@@ -2592,7 +2592,9 @@ bool ProgramPlayoutController::stepOnAirFrames(int frameCount) {
   if (!media || frameCount == 0 || onAirTimedStillClock_.active()) {
     return false;
   }
-  if (player_.isPlaying()) pauseOnAir();
+  // VidDeck 1.35.6: a frame step no longer pauses a playing ON AIR clip
+  // (Ctrl+Alt+Left/Right stopped the programme by accident); pause first.
+  if (player_.isPlaying()) return false;
   const qint64 base = pendingSeekMs_.value_or(
       seekLockMs_.value_or(player_.positionMs()));
   if (base < 0) return false;

@@ -266,9 +266,11 @@ bool runControllerShortcutsRegression() {
     SHORTCUT_CHECK(lastArguments == QVariantList{10} && lastSource == QStringLiteral("Shortcut"));
     QWheelEvent wheel(QPointF(1, 1), QPointF(1, 1), QPoint(), QPoint(0, -120),
                       Qt::NoButton, modifiers, Qt::NoScrollPhase, false);
+    // VidDeck 1.35.6: the mouse wheel no longer changes the volume.
+    const int beforeWheel = handlerCalls;
     QApplication::sendEvent(focusButton, &wheel);
-    SHORTCUT_CHECK(lastArguments == QVariantList{-10} && lastSource == QStringLiteral("Shortcut"));
+    SHORTCUT_CHECK(handlerCalls == beforeWheel && lastArguments == QVariantList{10});
   }
-  SHORTCUT_CHECK(handlerCalls == beforeText + 4 && notified == handlerCalls && widgetInvocations == 0);
+  SHORTCUT_CHECK(handlerCalls == beforeText + 2 && notified == handlerCalls && widgetInvocations == 0);
   return true;
 }

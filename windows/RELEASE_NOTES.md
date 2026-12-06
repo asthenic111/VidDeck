@@ -1,5 +1,23 @@
 # Windows release notes
 
+## VidDeck 1.35.7 (2026-12-06)
+
+Fewer ways to disturb the programme by accident:
+- Quitting while ON AIR (Ctrl+Q, Alt+F4, the close button, also on the
+  fullscreen window) asks first; No is the default.
+- The OFF AIR key (Esc) must be pressed twice within one second. The OFF AIR
+  button, MIDI and Stream Deck act at once.
+- ON AIR frame step (Ctrl+Alt+Left/Right) works only while paused; it no
+  longer pauses a playing clip.
+- While ON AIR, Shuffle, Play List Once and Repeat All are refused.
+- Shift/Ctrl + mouse wheel no longer changes the volume (the keys still do).
+- While ON AIR, Alt+W does not move the output to another display.
+
+Redundancy:
+- The secondary's drift correction no longer lands behind. A seek takes
+  about 130 ms, so the secondary ended behind every time and corrected again
+  and again ("did not hold" in the log). The shortfall is now measured and
+  added to the next seek target (log: "SYNC seek landed").
 ## VidDeck 1.35.6 (2026-12-06)
 
 - The arrow of the ON AIR preview background colour button is centred

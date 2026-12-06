@@ -188,7 +188,7 @@ def main() -> int:
     parser.add_argument("--smoke-media", type=Path, action="append", default=[],
                         help="Additional local media to discover with the packaged runtime")
     parser.add_argument("--addon-packages", type=Path,
-                        default=ROOT.parent.parent.parent / "viddeck-addons" / "packages",
+                        default=ROOT.parent.parent / "viddeck-addons" / "packages",  # <source>\viddeck-addons
                         help="VidDeck add-on packages (*.viddeckaddon) to include in "
                              "addon-packages/ (installed from Settings > Add-ons)")
     parser.add_argument("--sign-thumbprint",

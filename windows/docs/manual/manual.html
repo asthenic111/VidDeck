@@ -389,7 +389,7 @@ ol.steps > li { margin: 3pt 0; }
 <tr><td class="n"><span>12</span></td><td><span class="ui">Filler Content</span> (thumbnail / list view; <span class="ui">+</span> adds files).</td></tr>
 <tr><td class="n"><span>13</span></td><td><span class="ui">TAKE</span> (becomes <span class="ui">RETURN</span> while Filler Content is on air).</td></tr>
 <tr><td class="n"><span>14</span></td><td>Audio strip (4.5).</td></tr>
-<tr><td class="n"><span>15</span></td><td><span class="ui">OFF AIR</span> (<kbd>Esc</kbd>).</td></tr>
+<tr><td class="n"><span>15</span></td><td><span class="ui">OFF AIR</span> (<kbd>Esc</kbd> <kbd>Esc</kbd>).</td></tr>
 <tr><td class="n"><span>16</span></td><td><span class="ui">PLAY</span> (lit while playing).</td></tr>
 <tr><td class="n"><span>17</span></td><td><span class="ui">PAUSE</span> (<kbd>Space</kbd> toggles play / pause).</td></tr>
 <tr><td class="n"><span>18</span></td><td><span class="ui">FTB</span> (<kbd>Shift</kbd>+<kbd>F</kbd>).</td></tr>
@@ -533,7 +533,7 @@ ol.steps > li { margin: 3pt 0; }
   <li><b>Watch the time.</b> <span class="ui">REMAIN TIMER</span> counts down to Out (or ShowTime End). Click <span class="ui">Total</span> to count down to the end of a whole Next / GOTO sequence.</li>
   <li><b>Pause / continue.</b> <kbd>Space</kbd> toggles PLAY / PAUSE. A clip with START MODE PAUSE waits on its first frame until you press <kbd>Space</kbd>.</li>
   <li><b>Next clip.</b> With <span class="ui">NEXT STANDBY</span> on, the next clip becomes the standby as soon as the new clip plays steadily. Check the standby clip, then TAKE again. While ON AIR, mouse clicks never change the standby; use the keyboard or keypad if you must change it.</li>
-  <li><b>End.</b> At Out the END MODE decides what happens. To end the output at once press <kbd>Esc</kbd> (<span class="ui">OFF AIR</span>).</li>
+  <li><b>End.</b> At Out the END MODE decides what happens. To end the output at once press <kbd>Esc</kbd> <kbd>Esc</kbd> (<span class="ui">OFF AIR</span>).</li>
 </ol>
 <div class="note"><b>Note</b>If you TAKE the clip that is open in EDIT before clicking Apply, VidDeck applies the EDIT settings automatically just before the TAKE, so ON AIR plays what EDIT showed.</div>
 
@@ -541,7 +541,7 @@ ol.steps > li { margin: 3pt 0; }
 <table class="plain">
 <thead><tr><th>Situation</th><th>Action</th></tr></thead>
 <tbody>
-<tr><td>Wrong picture, or the picture must disappear now</td><td><span class="ui">FTB</span> (<kbd>Shift</kbd>+<kbd>F</kbd>) fades to black; press again to fade back. <span class="ui">OFF AIR</span> (<kbd>Esc</kbd>) ends the output.</td></tr>
+<tr><td>Wrong picture, or the picture must disappear now</td><td><span class="ui">FTB</span> (<kbd>Shift</kbd>+<kbd>F</kbd>) fades to black; press again to fade back. <span class="ui">OFF AIR</span> (<kbd>Esc</kbd> <kbd>Esc</kbd>) ends the output.</td></tr>
 <tr><td>The show must hold (delay, technical problem)</td><td>Select a Filler Content clip and click <span class="ui">TAKE</span>. When ready, click <span class="ui">RETURN</span>: the interrupted clip continues from where it stopped.</td></tr>
 <tr><td>Sound must stop, picture continues</td><td><span class="ui">MUTE</span> under CLIP (CLIP mute), or fade out with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>.</kbd> (CLIP) / <kbd>Ctrl</kbd>+<kbd>.</kbd> (MASTER).</td></tr>
 <tr><td>Too loud / too quiet</td><td>Move the CLIP fader or <kbd>Ctrl</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd>. <span class="ui">LIM</span> keeps the master below its ceiling.</td></tr>
@@ -665,7 +665,7 @@ ol.steps > li { margin: 3pt 0; }
 
 <figure><img src="images/context_en.png" class="h105" alt=""><figcaption>Figure 6-2 Context menu of a clip</figcaption></figure>
 <h2>6.6 Playlist menu (bulk operations)</h2>
-<p>These apply to every clip of the current playlist and are available only from the <span class="ui">Playlist</span> menu: <span class="ui">Set All START to PLAY</span>, <span class="ui">Play List Once</span>, <span class="ui">Repeat All</span>, <span class="ui">Shuffle</span>, <span class="ui">Clear Playlist</span>, <span class="ui">Delete Playlist</span>, <span class="ui">Undo</span>. Use them after media analysis has finished. Undo does not remove edits made after the bulk operation.</p>
+<p>These apply to every clip of the current playlist and are available only from the <span class="ui">Playlist</span> menu: <span class="ui">Set All START to PLAY</span>, <span class="ui">Play List Once</span>, <span class="ui">Repeat All</span>, <span class="ui">Shuffle</span>, <span class="ui">Clear Playlist</span>, <span class="ui">Delete Playlist</span>, <span class="ui">Undo</span>. Use them after media analysis has finished. Undo does not remove edits made after the bulk operation. While ON AIR, Play List Once, Repeat All and Shuffle are refused (go OFF AIR first), as are Clear Playlist and Delete Playlist.</p>
 
 <h2>6.7 Import, export and restore</h2>
 <p><span class="ui">File &gt; Export Playlist</span> writes the playlists to a <code>.json</code> file; <span class="ui">Import Playlist</span> reads one back; <span class="ui">Restore Previous Session</span> restores the playlists of the last session. Go OFF AIR first. Projects from older versions can be opened; PDF, PowerPoint and live-input items are skipped.</p>
@@ -712,7 +712,7 @@ ol.steps > li { margin: 3pt 0; }
 <h1 class="chapter" id="en-8">8. ON AIR</h1>
 <h2>8.1 Transport and display</h2>
 <ul>
-  <li><span class="ui">OFF AIR</span> (<kbd>Esc</kbd>) ends the output. <span class="ui">PLAY</span> / <span class="ui">PAUSE</span> (<kbd>Space</kbd> toggles). <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>←</kbd> / <kbd>→</kbd> steps one frame.</li>
+  <li><span class="ui">OFF AIR</span> (<kbd>Esc</kbd> <kbd>Esc</kbd>) ends the output. <span class="ui">PLAY</span> / <span class="ui">PAUSE</span> (<kbd>Space</kbd> toggles). <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>←</kbd> / <kbd>→</kbd> steps one frame while paused (it does nothing while playing). From VidDeck 1.35.6, <kbd>Esc</kbd> must be pressed twice within one second to go OFF AIR (the OFF AIR button, MIDI and Stream Deck act at once); while ON AIR, <kbd>Alt</kbd>+<kbd>W</kbd> does not move the output to another display, and quitting VidDeck (<kbd>Ctrl</kbd>+<kbd>Q</kbd>, <kbd>Alt</kbd>+<kbd>F4</kbd>, the window's close button) asks first. The mouse wheel does not change the volume.</li>
   <li><span class="ui">FTB</span> (<kbd>Shift</kbd>+<kbd>F</kbd>) fades the output to black and back. Settings &gt; ON AIR can hide it (<span class="ui">Disable the FTB button</span>).</li>
   <li>Time display: <span class="ui">REMAIN</span> / <span class="ui">ELAPSED</span> / <span class="ui">SRC TC</span>. <span class="ui">REMAIN TIMER</span> with <span class="ui">Total</span> shows the time to the Map arrival point.</li>
   <li><span class="ui">PLAYBACK SPEED</span>: 0.5×, 0.75×, 1×, 1.25×, 1.5×, 2×, 3× (can be hidden in Settings &gt; ON AIR).</li>
@@ -823,7 +823,7 @@ ol.steps > li { margin: 3pt 0; }
 <table class="long">
 <thead><tr><th>Keys</th><th>Action</th><th>Keys</th><th>Action</th></tr></thead>
 <tbody>
-<tr><td class="k"><kbd>Enter</kbd></td><td>ON AIR selected clip</td><td class="k"><kbd>Esc</kbd></td><td>OFF AIR</td></tr>
+<tr><td class="k"><kbd>Enter</kbd></td><td>ON AIR selected clip</td><td class="k"><kbd>Esc</kbd> <kbd>Esc</kbd></td><td>OFF AIR</td></tr>
 <tr><td class="k"><kbd>Space</kbd></td><td>ON AIR Play / Pause</td><td class="k"><kbd>Shift</kbd>+<kbd>F</kbd></td><td>Toggle FTB</td></tr>
 <tr><td class="k"><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Select Next / Previous Clip</td><td class="k"><kbd>↑</kbd> / <kbd>↓</kbd></td><td>Select the clip above / below</td></tr>
 <tr><td class="k"><kbd>1</kbd>–<kbd>9</kbd></td><td>Select clip 1–9</td><td class="k"><kbd>Ctrl</kbd>+<kbd>1</kbd>–<kbd>9</kbd></td><td>Activate playlist 1–9</td></tr>
@@ -832,7 +832,7 @@ ol.steps > li { margin: 3pt 0; }
 <tr><td class="k"><kbd>I</kbd> / <kbd>O</kbd></td><td>Set IN / OUT Point</td><td class="k"><kbd>Shift</kbd>+<kbd>I</kbd> / <kbd>O</kbd></td><td>EDIT Go to In / Out</td></tr>
 <tr><td class="k"><kbd>J</kbd> / <kbd>K</kbd> / <kbd>L</kbd></td><td>EDIT play backward / stop / play</td><td class="k"><kbd>Home</kbd> / <kbd>End</kbd></td><td>EDIT Go to Start / End</td></tr>
 <tr><td class="k"><kbd>←</kbd> / <kbd>→</kbd></td><td>EDIT step one frame</td><td class="k"><kbd>Shift</kbd>+<kbd>←</kbd> / <kbd>→</kbd></td><td>EDIT step five frames</td></tr>
-<tr><td class="k"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>←</kbd> / <kbd>→</kbd></td><td>ON AIR step one frame</td><td class="k"><kbd>Alt</kbd>+<kbd>C</kbd></td><td>Reset Edit Area</td></tr>
+<tr><td class="k"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>←</kbd> / <kbd>→</kbd></td><td>ON AIR step one frame (while paused)</td><td class="k"><kbd>Alt</kbd>+<kbd>C</kbd></td><td>Reset Edit Area</td></tr>
 <tr><td class="k"><kbd>Alt</kbd>+<kbd>S</kbd></td><td>Toggle Start Mode PAUSE / PLAY</td><td class="k"><kbd>Shift</kbd>+<kbd>Alt</kbd>+<kbd>F</kbd></td><td>End Mode: Toggle Fade Out</td></tr>
 <tr><td class="k"><kbd>Alt</kbd>+<kbd>O</kbd> / <kbd>P</kbd> / <kbd>R</kbd> / <kbd>N</kbd></td><td>End Mode Stop / Pause / Repeat / Next</td><td class="k"><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>V</kbd></td><td>Copy / Paste Start / End Mode</td></tr>
 <tr><td class="k"><kbd>Ctrl</kbd>+<kbd>,</kbd> / <kbd>.</kbd></td><td>MASTER Fade In / Out</td><td class="k"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>,</kbd> / <kbd>.</kbd></td><td>CLIP Fade In / Out</td></tr>
@@ -1370,7 +1370,7 @@ ol.steps > li { margin: 3pt 0; }
 <tr><td class="n"><span>12</span></td><td><span class="ui">Filler Content</span>（サムネイル表示／リスト表示、<span class="ui">+</span> でファイルを追加）。</td></tr>
 <tr><td class="n"><span>13</span></td><td><span class="ui">TAKE</span>（Filler Content のオンエア中は <span class="ui">RETURN</span>）。</td></tr>
 <tr><td class="n"><span>14</span></td><td>音声ストリップ（4.5）。</td></tr>
-<tr><td class="n"><span>15</span></td><td><span class="ui">オフエア</span>（<kbd>Esc</kbd>）。</td></tr>
+<tr><td class="n"><span>15</span></td><td><span class="ui">オフエア</span>（<kbd>Esc</kbd> <kbd>Esc</kbd>）。</td></tr>
 <tr><td class="n"><span>16</span></td><td><span class="ui">再生</span>（再生中は点灯）。</td></tr>
 <tr><td class="n"><span>17</span></td><td><span class="ui">一時停止</span>（<kbd>Space</kbd> で再生／一時停止を切り替え）。</td></tr>
 <tr><td class="n"><span>18</span></td><td><span class="ui">FTB</span>（<kbd>Shift</kbd>+<kbd>F</kbd>）。</td></tr>
@@ -1514,7 +1514,7 @@ ol.steps > li { margin: 3pt 0; }
   <li><b>時間を見る。</b><span class="ui">残り時間</span>に OUT（または ShowTime の End）までの残り時間が表示されます。<span class="ui">Total</span> を押すと、ネクスト・GOTO でつながる一連の再生の終わりまでの残り時間に切り替わります。</li>
   <li><b>止める・続ける。</b><kbd>Space</kbd> で再生／一時停止を切り替えます。開始モードが一時停止のクリップは、<kbd>Space</kbd> を押すまで最初のコマで待ちます。</li>
   <li><b>次のクリップ。</b><span class="ui">次をスタンバイ</span>がオンなら、新しいクリップの再生が安定したところで次のクリップがスタンバイになります。スタンバイのクリップを確かめてから、もう一度 TAKE します。オンエア中はマウスのクリックでスタンバイは変わりません。変える必要があればキーボードかテンキーを使います。</li>
-  <li><b>終える。</b>OUT 点での動きは終了モードで決まります。すぐに送出を終えるときは <kbd>Esc</kbd>（<span class="ui">オフエア</span>）を押します。</li>
+  <li><b>終える。</b>OUT 点での動きは終了モードで決まります。すぐに送出を終えるときは <kbd>Esc</kbd> <kbd>Esc</kbd>（<span class="ui">オフエア</span>）を押します。</li>
 </ol>
 <div class="note"><b>メモ</b>エディットで開いたまま適用していないクリップを TAKE した場合は、TAKE の直前に自動で適用し、エディットで見たとおりにオンエアします。</div>
 
@@ -1522,7 +1522,7 @@ ol.steps > li { margin: 3pt 0; }
 <table class="plain">
 <thead><tr><th>状況</th><th>操作</th></tr></thead>
 <tbody>
-<tr><td>違う映像が出た、すぐ映像を消したい</td><td><span class="ui">FTB</span>（<kbd>Shift</kbd>+<kbd>F</kbd>）で黒へフェード、もう一度で戻ります。<span class="ui">オフエア</span>（<kbd>Esc</kbd>）で送出を終了します。</td></tr>
+<tr><td>違う映像が出た、すぐ映像を消したい</td><td><span class="ui">FTB</span>（<kbd>Shift</kbd>+<kbd>F</kbd>）で黒へフェード、もう一度で戻ります。<span class="ui">オフエア</span>（<kbd>Esc</kbd> <kbd>Esc</kbd>）で送出を終了します。</td></tr>
 <tr><td>進行を止めてつなぎたい（遅れ・機材トラブル）</td><td>Filler Content のクリップを選んで <span class="ui">TAKE</span>。準備ができたら <span class="ui">RETURN</span> で、中断したクリップが止まったところから再開します。</td></tr>
 <tr><td>音だけ止めたい</td><td>CLIP 側の<span class="ui">ミュート</span>、または <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>.</kbd>（CLIP）／<kbd>Ctrl</kbd>+<kbd>.</kbd>（マスター）でフェードアウト。</td></tr>
 <tr><td>音が大きい・小さい</td><td>CLIP フェーダー、または <kbd>Ctrl</kbd>+<kbd>↑</kbd>／<kbd>↓</kbd>。<span class="ui">LIM</span> がマスターを上限以下に保ちます。</td></tr>
@@ -1646,7 +1646,7 @@ ol.steps > li { margin: 3pt 0; }
 
 <figure><img src="images/context_ja.png" class="h105" alt=""><figcaption>図 6-2 クリップの右クリックメニュー</figcaption></figure>
 <h2>6.6 プレイリストメニュー（一括操作）</h2>
-<p>表示中のプレイリストのすべてのクリップに対する操作で、<span class="ui">プレイリスト</span>メニューからのみ使えます：<span class="ui">START をすべて PLAY に</span>、<span class="ui">リストを一巡</span>、<span class="ui">全部リピート</span>、<span class="ui">ランダム再生</span>、<span class="ui">プレイリストをクリア</span>、<span class="ui">プレイリストを削除</span>、<span class="ui">元に戻す</span>。素材の解析が終わってから使ってください。元に戻しても、その後に行った編集は残ります。</p>
+<p>表示中のプレイリストのすべてのクリップに対する操作で、<span class="ui">プレイリスト</span>メニューからのみ使えます：<span class="ui">START をすべて PLAY に</span>、<span class="ui">リストを一巡</span>、<span class="ui">全部リピート</span>、<span class="ui">ランダム再生</span>、<span class="ui">プレイリストをクリア</span>、<span class="ui">プレイリストを削除</span>、<span class="ui">元に戻す</span>。素材の解析が終わってから使ってください。元に戻しても、その後に行った編集は残ります。オンエア中は、リストを一巡・全部リピート・ランダム再生・プレイリストをクリア・プレイリストを削除はできません（オフエアしてから操作します）。</p>
 
 <h2>6.7 読み込み・書き出し・復元</h2>
 <p><span class="ui">ファイル &gt; プレイリストのエクスポート</span>でプレイリストを <code>.json</code> に書き出し、<span class="ui">プレイリストのインポート</span>で読み込みます。<span class="ui">前回起動時のプレイリストを復元</span>は前回のセッションのプレイリストを戻します。いずれも先にオフエアにしてください。古い版のプロジェクトも開けますが、PDF・PowerPoint・ライブ入力の項目は読み飛ばされます。</p>
@@ -1693,7 +1693,7 @@ ol.steps > li { margin: 3pt 0; }
 <h1 class="chapter" id="ja-8">8. オンエア（ON AIR）</h1>
 <h2>8.1 送出操作と表示</h2>
 <ul>
-  <li><span class="ui">オフエア</span>（<kbd>Esc</kbd>）で送出を終えます。<span class="ui">再生</span>／<span class="ui">一時停止</span>は <kbd>Space</kbd> で切り替えます。<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>←</kbd>／<kbd>→</kbd> で 1 コマ戻し／送りします。</li>
+  <li><span class="ui">オフエア</span>（<kbd>Esc</kbd> <kbd>Esc</kbd>）で送出を終えます。<span class="ui">再生</span>／<span class="ui">一時停止</span>は <kbd>Space</kbd> で切り替えます。<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>←</kbd>／<kbd>→</kbd> で、一時停止中に 1 コマ戻し／送りします（再生中は効きません）。VidDeck 1.35.6 から、<kbd>Esc</kbd> は 1 秒以内に 2 回押したときだけオフエアします（オフエアボタン・MIDI・Stream Deck はすぐ効きます）。オンエア中は <kbd>Alt</kbd>+<kbd>W</kbd> で出力を別のディスプレイへ移せず、VidDeck の終了（<kbd>Ctrl</kbd>+<kbd>Q</kbd>、<kbd>Alt</kbd>+<kbd>F4</kbd>、ウインドウの閉じるボタン）は確認してから行います。マウスホイールでは音量は変わりません。</li>
   <li><span class="ui">FTB</span>（<kbd>Shift</kbd>+<kbd>F</kbd>）で出力を黒へフェードし、もう一度で戻します。設定 &gt; オンエア設定の<span class="ui">FTBボタンを無効化</span>で隠せます。</li>
   <li>時間表示：<span class="ui">残り</span>／<span class="ui">経過</span>／<span class="ui">素材TC</span>。<span class="ui">残り時間</span>の <span class="ui">Total</span> は Map の到達点までの残り時間を表示します。</li>
   <li><span class="ui">再生速度</span>：0.5×・0.75×・1×・1.25×・1.5×・2×・3×（設定 &gt; オンエア設定で非表示にできます）。</li>
@@ -1804,7 +1804,7 @@ ol.steps > li { margin: 3pt 0; }
 <table class="long">
 <thead><tr><th>キー</th><th>操作</th><th>キー</th><th>操作</th></tr></thead>
 <tbody>
-<tr><td class="k"><kbd>Enter</kbd></td><td>選択したクリップをオンエア</td><td class="k"><kbd>Esc</kbd></td><td>オフエア</td></tr>
+<tr><td class="k"><kbd>Enter</kbd></td><td>選択したクリップをオンエア</td><td class="k"><kbd>Esc</kbd> <kbd>Esc</kbd></td><td>オフエア</td></tr>
 <tr><td class="k"><kbd>Space</kbd></td><td>オンエア 再生／一時停止</td><td class="k"><kbd>Shift</kbd>+<kbd>F</kbd></td><td>FTB 切り替え</td></tr>
 <tr><td class="k"><kbd>Tab</kbd>／<kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>次のクリップ／前のクリップを選択</td><td class="k"><kbd>↑</kbd>／<kbd>↓</kbd></td><td>上／下のクリップを選択</td></tr>
 <tr><td class="k"><kbd>1</kbd>〜<kbd>9</kbd></td><td>クリップ 1〜9 を選択</td><td class="k"><kbd>Ctrl</kbd>+<kbd>1</kbd>〜<kbd>9</kbd></td><td>プレイリスト 1〜9 を選択</td></tr>
@@ -1813,7 +1813,7 @@ ol.steps > li { margin: 3pt 0; }
 <tr><td class="k"><kbd>I</kbd>／<kbd>O</kbd></td><td>IN点設定／OUT点設定</td><td class="k"><kbd>Shift</kbd>+<kbd>I</kbd>／<kbd>O</kbd></td><td>EDIT イン点／アウト点へ移動</td></tr>
 <tr><td class="k"><kbd>J</kbd>／<kbd>K</kbd>／<kbd>L</kbd></td><td>EDIT 逆再生／停止／再生</td><td class="k"><kbd>Home</kbd>／<kbd>End</kbd></td><td>EDIT 先頭／末尾へ移動</td></tr>
 <tr><td class="k"><kbd>←</kbd>／<kbd>→</kbd></td><td>EDIT 1コマ戻す／送る</td><td class="k"><kbd>Shift</kbd>+<kbd>←</kbd>／<kbd>→</kbd></td><td>EDIT 5コマ戻す／送る</td></tr>
-<tr><td class="k"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>←</kbd>／<kbd>→</kbd></td><td>オンエア 1コマ戻す／送る</td><td class="k"><kbd>Alt</kbd>+<kbd>C</kbd></td><td>エディットエリアリセット</td></tr>
+<tr><td class="k"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>←</kbd>／<kbd>→</kbd></td><td>オンエア 1コマ戻す／送る（一時停止中）</td><td class="k"><kbd>Alt</kbd>+<kbd>C</kbd></td><td>エディットエリアリセット</td></tr>
 <tr><td class="k"><kbd>Alt</kbd>+<kbd>S</kbd></td><td>スタートモード切替：PAUSE / PLAY</td><td class="k"><kbd>Shift</kbd>+<kbd>Alt</kbd>+<kbd>F</kbd></td><td>エンドモード：フェードアウト切替</td></tr>
 <tr><td class="k"><kbd>Alt</kbd>+<kbd>O</kbd>／<kbd>P</kbd>／<kbd>R</kbd>／<kbd>N</kbd></td><td>エンドモード：ストップ／一時停止／繰り返し／次</td><td class="k"><kbd>Ctrl</kbd>+<kbd>C</kbd>／<kbd>V</kbd></td><td>開始・終了モードをコピー／貼り付け</td></tr>
 <tr><td class="k"><kbd>Ctrl</kbd>+<kbd>,</kbd>／<kbd>.</kbd></td><td>MASTER フェードイン／アウト</td><td class="k"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>,</kbd>／<kbd>.</kbd></td><td>CLIP フェードイン／アウト</td></tr>
@@ -1822,7 +1822,7 @@ ol.steps > li { margin: 3pt 0; }
 <tr><td class="k"><kbd>Ctrl</kbd>+<kbd>I</kbd></td><td>ファイルを追加</td><td class="k"><kbd>Ctrl</kbd>+<kbd>L</kbd></td><td>プレイリスト：リストを一巡</td></tr>
 <tr><td class="k"><kbd>Ctrl</kbd>+<kbd>R</kbd></td><td>プレイリスト：全部リピート</td><td class="k"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd></td><td>プレイリスト：ランダム再生</td></tr>
 <tr><td class="k"><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>プレイリスト：一括操作を元に戻す</td><td class="k"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd></td><td>プレイリスト：プレイリストをクリア</td></tr>
-<tr><td class="k">—</td><td>プレイリスト：プレイリストを削除（Playlist メニュー。キーなし）</td><td class="k"><kbd>Alt</kbd>+<kbd>W</kbd></td><td>フルスクリーン出力先ディスプレイを順番に切り換え</td></tr>
+<tr><td class="k">—</td><td>プレイリスト：プレイリストを削除（プレイリストメニュー。キーなし）</td><td class="k"><kbd>Alt</kbd>+<kbd>W</kbd></td><td>フルスクリーン出力先ディスプレイを順番に切り換え</td></tr>
 <tr><td class="k"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd></td><td>設定画面を開く</td><td class="k"><kbd>Ctrl</kbd>+<kbd>N</kbd>／<kbd>O</kbd>／<kbd>S</kbd></td><td>新規／開く／上書き保存（プロジェクト）</td></tr>
 <tr><td class="k"><kbd>Ctrl</kbd>+<kbd>Q</kbd></td><td>終了</td><td class="k"></td><td></td></tr>
 </tbody>

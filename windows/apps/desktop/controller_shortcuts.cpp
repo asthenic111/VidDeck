@@ -4,10 +4,13 @@
 
 #include "controller_operations.h"
 #include "controller_volume_input.h"
+#include "language_text.h"
 #include "playlist_panel.h"
 #include "program_panel.h"
 
 #include <QAction>
+#include <QElapsedTimer>
+#include <QToolTip>
 #include <QHash>
 #include <QApplication>
 #include <QKeySequence>
@@ -256,7 +259,23 @@ private:
       installed_.append({action, shortcut});
       shortcut->setContext(Qt::WindowShortcut);
       shortcut->setAutoRepeat(false);
-      connect(shortcut, &QShortcut::activated, this, [this, id] { triggerAction(id, "Shortcut"); });
+      connect(shortcut, &QShortcut::activated, this, [this, id, controlWindow] {
+        // VidDeck 1.35.6: OFF AIR from the keyboard needs a second press
+        // within a second (one stray Esc took the programme off air).
+        // Buttons, MIDI and Stream Deck still act at once.
+        if (id == QStringLiteral("OffAir") && program_ && program_->hasOnAirMedia()) {
+          if (!offAirArmed_.isValid() || offAirArmed_.elapsed() > 1000) {
+            offAirArmed_.start();
+            if (controlWindow)
+              QToolTip::showText(controlWindow->mapToGlobal(controlWindow->rect().center()),
+                                 vtrpon::uiText("shortcut.off_air.press_again"), controlWindow, {}, 1500);
+            return;
+          }
+          offAirArmed_.invalidate();
+          QToolTip::hideText();
+        }
+        triggerAction(id, "Shortcut");
+      });
       shortcuts_.append(shortcut);
     }
   }
@@ -276,6 +295,7 @@ private:
   QJsonObject bindings_;
   QPointer<PlaylistPanel> playlist_;
   QPointer<ProgramPanel> program_;
+  QElapsedTimer offAirArmed_;  // VidDeck 1.35.6: first Esc press
   QList<QPair<Action, QPointer<QShortcut>>> installed_;
   QList<QPair<Action, QPointer<QAction>>> menus_;
   QList<QPointer<QShortcut>> shortcuts_;

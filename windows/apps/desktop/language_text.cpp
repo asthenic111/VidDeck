@@ -2257,6 +2257,18 @@ constexpr auto kUiTextIds = std::to_array<const char *>({
     QT_TRID_NOOP("playlist.on_air.no_move"),
     //% "Clips cannot be removed while ON AIR. Go OFF AIR first."
     QT_TRID_NOOP("playlist.on_air.no_remove"),
+    //% "Press again within 1 second to go OFF AIR."
+    QT_TRID_NOOP("shortcut.off_air.press_again"),
+    //% "Playlist-wide playback settings cannot be changed while ON AIR. Go OFF AIR first."
+    QT_TRID_NOOP("playlist.on_air.no_bulk"),
+    //% "Quit VidDeck"
+    QT_TRID_NOOP("quit.on_air.title"),
+    //% "A clip is ON AIR. Quit VidDeck anyway?"
+    QT_TRID_NOOP("quit.on_air.question"),
+    //% "The video and audio output stops."
+    QT_TRID_NOOP("quit.on_air.detail"),
+    //% "The output cannot be moved to another display while ON AIR."
+    QT_TRID_NOOP("output.on_air.no_display_change"),
     //% "Add to Filler Content"
     QT_TRID_NOOP("mal.context.add_row"),
     //% "STANDBY = ON AIR"

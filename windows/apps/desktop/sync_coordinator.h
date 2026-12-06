@@ -339,6 +339,12 @@ private:
   bool peerRowTakeBackWaiting_ = false; // primary side: shown in the banner
   int unresolvedCorrections_ = 0;  // drift corrections that did not hold
   qint64 lastDriftCorrectionMs_ = 0;
+  // VidDeck 1.35.7: a seek takes time (the follower's output stands still
+  // meanwhile), so it landed ~130 ms behind every time and the correction
+  // "did not hold". The measured shortfall is added to the next target.
+  qint64 seekLeadMs_ = 0;
+  qint64 leadCheckAtMs_ = 0;   // a correction to measure (0 = none)
+  int leadSamples_ = 0;
 };
 
 }  // namespace vtrpon::sync

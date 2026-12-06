@@ -4634,6 +4634,30 @@ Attach this JSON file when reporting the results to the author.</translation></m
         <source>Clips cannot be removed while ON AIR. Go OFF AIR first.</source>
         <translation>Clips cannot be removed while ON AIR. Go OFF AIR first.</translation>
     </message>
+    <message id="shortcut.off_air.press_again">
+        <source>Press again within 1 second to go OFF AIR.</source>
+        <translation>Press again within 1 second to go OFF AIR.</translation>
+    </message>
+    <message id="playlist.on_air.no_bulk">
+        <source>Playlist-wide playback settings cannot be changed while ON AIR. Go OFF AIR first.</source>
+        <translation>Playlist-wide playback settings cannot be changed while ON AIR. Go OFF AIR first.</translation>
+    </message>
+    <message id="quit.on_air.title">
+        <source>Quit VidDeck</source>
+        <translation>Quit VidDeck</translation>
+    </message>
+    <message id="quit.on_air.question">
+        <source>A clip is ON AIR. Quit VidDeck anyway?</source>
+        <translation>A clip is ON AIR. Quit VidDeck anyway?</translation>
+    </message>
+    <message id="quit.on_air.detail">
+        <source>The video and audio output stops.</source>
+        <translation>The video and audio output stops.</translation>
+    </message>
+    <message id="output.on_air.no_display_change">
+        <source>The output cannot be moved to another display while ON AIR.</source>
+        <translation>The output cannot be moved to another display while ON AIR.</translation>
+    </message>
     <message id="mal.context.add_row">
         <source>Add to Filler Content</source>
         <translation>Add to Filler Content</translation>

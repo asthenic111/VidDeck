@@ -107,7 +107,8 @@ def main() -> int:
             if unsigned_pe_files(Path(scratch)):
                 raise RuntimeError("Unsigned binary in a bundled add-on package; "
                                    "sign it in viddeck-addons\\build-addons.cmd")
-            verify_files(addon_binaries)
+            if addon_binaries:
+                verify_files(addon_binaries)
         print(f"Signatures verified: {len(binaries)} binaries, "
               f"{len(addon_binaries)} add-on binaries")
     print(f"Verified {len(actual) + 1} payload files and ZIP: {archive}")

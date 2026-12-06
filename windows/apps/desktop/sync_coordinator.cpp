@@ -26,6 +26,9 @@ constexpr qint64 kBackoffMaxDeltaMs = 1000;
 constexpr qint64 kReadyStableMs = 1000;
 constexpr qint64 kRevisionGraceMs = 2000;
 constexpr int kDriftSamples = 3;
+// VidDeck 1.35.7: how a drift seek landed is measured this long after it.
+constexpr qint64 kSeekSettleMs = 1000;
+constexpr qint64 kMaxSeekLeadMs = 400;
 constexpr qint64 kInStepToleranceMs = 200;     // shown as in step
 constexpr qint64 kAsyncGraceMs = 800;          // a TAKE needs this long on the follower
 constexpr qint64 kStandbyFollowDelayMs = 300;
@@ -761,9 +764,20 @@ void SyncCoordinator::heartbeat(const QJsonObject &payload, qint64 peerSentMs) {
     if (!mismatchSinceMs_) mismatchSinceMs_ = now;
     correct = now - mismatchSinceMs_ >= mismatchGraceMs_ && cooled;
     driftCount_ = 0;
+    leadCheckAtMs_ = 0;  // a TAKE / pause: nothing to measure
   } else {
     mismatchSinceMs_ = 0;
     const qint64 tolerance = leader.playing ? kDriftToleranceMs : kPausedToleranceMs;
+    if (leadCheckAtMs_ && now - leadCheckAtMs_ >= kSeekSettleMs) {
+      leadCheckAtMs_ = 0;
+      if (leader.playing && !clockDiffers && target.positionMs >= 0 && local.positionMs >= 0 &&
+          std::abs(delta) < kMaxSeekLeadMs) {
+        // First sample in full, then half steps (seek times vary).
+        const qint64 step = leadSamples_++ == 0 ? -delta : -delta / 2;
+        seekLeadMs_ = std::clamp<qint64>(seekLeadMs_ + step, 0, kMaxSeekLeadMs);
+        qInfo().noquote() << "SYNC seek landed" << delta << "ms off; lead now" << seekLeadMs_ << "ms";
+      }
+    }
     driftCount_ = std::abs(delta) > tolerance ? driftCount_ + 1 : 0;
     // A drift correction that did not hold waits longer each time. None
     // while the leader's output is suspect: the backup must not jump back
@@ -788,10 +802,16 @@ void SyncCoordinator::heartbeat(const QJsonObject &payload, qint64 peerSentMs) {
     }
     qInfo().noquote() << "SYNC correcting playout: leader item" << leader.onAirItemId
                       << "pos" << target.positionMs << "local item" << local.onAirItemId
-                      << "pos" << local.positionMs;
+                      << "pos" << local.positionMs << "lead" << seekLeadMs_;
     lastCorrectionMs_ = now;
     mismatchSinceMs_ = 0;
     driftCount_ = 0;
+    if (drift && leader.playing && target.positionMs >= 0) {
+      target.positionMs += seekLeadMs_;  // VidDeck 1.35.7
+      leadCheckAtMs_ = now;
+    } else {
+      leadCheckAtMs_ = 0;
+    }
     host_->correctPlayout(target);
     emit statusChanged();  // VidDeck 1.35.4: the footer shows SEEK
   }

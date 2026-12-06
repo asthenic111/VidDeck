@@ -329,6 +329,9 @@ public:
     viewMenuController_ = new vtrpon::ViewMenuController(
         menuBar, videoWindow_, controlWindow_, this);
     viewMenuController_->bindOperations(operations_);
+    viewMenuController_->refuseDisplayChange = [this] {
+      return rejectWhileOnAir("output.on_air.no_display_change");
+    };
     {
       // VidDeck 1.29: View > Fullscreen has a submenu per output while
       // multi-output runs.
@@ -761,6 +764,12 @@ protected:
       }
     }
     if (event->type() == QEvent::Close && (watched == videoWindow_ || watched == controlWindow_)) {
+      // VidDeck 1.35.6: Ctrl+Q / Alt+F4 / X while ON AIR asks first
+      // (No is the default).
+      if (!closeReady_ && !closing_ && !confirmQuitWhileOnAir()) {
+        event->ignore();
+        return true;
+      }
       if (!closeReady_ && !closing_ && !confirmDiscardProjectChanges()) {
         event->ignore();
         return true;
@@ -775,6 +784,16 @@ protected:
   }
 
 private:
+  bool confirmQuitWhileOnAir() {
+    if (!playlistModel_ || playlistModel_->onAirItemId() == 0) return true;
+    QMessageBox box(QMessageBox::Warning, vtrpon::uiText("quit.on_air.title"),
+                    vtrpon::uiText("quit.on_air.question"), QMessageBox::Yes | QMessageBox::No,
+                    controlWindow_);
+    box.setInformativeText(vtrpon::uiText("quit.on_air.detail"));
+    box.setDefaultButton(QMessageBox::No);
+    box.setEscapeButton(QMessageBox::No);
+    return box.exec() == QMessageBox::Yes;
+  }
   void beginClose() {
     if (closing_) return;
     // Arm before any cancellation/save/teardown can enter an external call.
@@ -1660,6 +1679,13 @@ private:
     if ((operation == PlaylistBulkOperation::Clear ||
          operation == PlaylistBulkOperation::DeletePlaylist) &&
         rejectWhileOnAir("playlist.on_air.no_remove"))
+      return;
+    // VidDeck 1.35.6: Shuffle reorders and Play once / Repeat all rewrite the
+    // END mode of every clip (the ON AIR one too): not while ON AIR.
+    if ((operation == PlaylistBulkOperation::Shuffle ||
+         operation == PlaylistBulkOperation::PlayOnce ||
+         operation == PlaylistBulkOperation::RepeatAll) &&
+        rejectWhileOnAir("playlist.on_air.no_bulk"))
       return;
     const int playlistNumber = playlistModel_->activePlaylistNumber();
     const PlaylistModelSnapshot before = playlistModel_->snapshot();

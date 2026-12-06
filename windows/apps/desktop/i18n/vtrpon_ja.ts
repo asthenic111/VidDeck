@@ -4634,6 +4634,30 @@ Attach this JSON file when reporting the results to the author.</source><transla
         <source>Clips cannot be removed while ON AIR. Go OFF AIR first.</source>
         <translation>オンエア中はクリップを削除できません。オフエアしてから操作してください。</translation>
     </message>
+    <message id="shortcut.off_air.press_again">
+        <source>Press again within 1 second to go OFF AIR.</source>
+        <translation>1 秒以内にもう一度押すとオフエアします。</translation>
+    </message>
+    <message id="playlist.on_air.no_bulk">
+        <source>Playlist-wide playback settings cannot be changed while ON AIR. Go OFF AIR first.</source>
+        <translation>オンエア中はプレイリスト全体の再生設定を変えられません。オフエアしてから操作してください。</translation>
+    </message>
+    <message id="quit.on_air.title">
+        <source>Quit VidDeck</source>
+        <translation>VidDeck の終了</translation>
+    </message>
+    <message id="quit.on_air.question">
+        <source>A clip is ON AIR. Quit VidDeck anyway?</source>
+        <translation>オンエア中です。VidDeck を終了しますか？</translation>
+    </message>
+    <message id="quit.on_air.detail">
+        <source>The video and audio output stops.</source>
+        <translation>映像と音声の出力が止まります。</translation>
+    </message>
+    <message id="output.on_air.no_display_change">
+        <source>The output cannot be moved to another display while ON AIR.</source>
+        <translation>オンエア中は出力を別のディスプレイへ移せません。</translation>
+    </message>
     <message id="mal.context.add_row">
         <source>Add to Filler Content</source>
         <translation>Filler Content に追加</translation>

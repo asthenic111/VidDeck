@@ -21,10 +21,10 @@ VidDeck は Tetsu Suzuki 氏（Pondashi）が開発した VTR-PON3 のフォー�
 です。TOSHIYA INOUE がフォークとして開発しています。Pondashi の公式配布物
 ではなく、VidDeck について本家へのお問い合わせはご遠慮ください。
 
-Only the Windows version is developed. The source is in [`3/windows`](3/windows).
+Only the Windows version is developed. The source is in [`windows`](windows).
 The Mac version of VTR-PON3 is not part of VidDeck and is not included here.
 
-Windows 版のみ開発しています。ソースは `3/windows` にあります。VTR-PON3 の Mac 版は
+Windows 版のみ開発しています。ソースは `windows` にあります。VTR-PON3 の Mac 版は
 VidDeck に含まれず、このリポジトリにも入れていません。
 
 ## Download / ダウンロード
@@ -33,7 +33,7 @@ This repository holds the source code of the distributed builds (the
 version tags iddeck-v<version> match the installers). Installers are
 distributed separately. The user
 manual (English / 日本語) is installed with the application: **Help > User
-Manual (PDF)**, also in [`3/windows/docs/manual`](3/windows/docs/manual).
+Manual (PDF)**, also in [`windows/docs/manual`](windows/docs/manual).
 
 The NDI® add-on is bundled with the installer and is installed from
 **Settings > Add-ons**. The NDI 6 Runtime must be installed separately.
@@ -41,13 +41,13 @@ VidDeck 1.29.0 removed the ATEM and DeckLink add-ons and the virtual camera.
 
 ## License / ライセンス
 
-- VidDeck: [Mozilla Public License 2.0](3/windows/LICENSE/MPL-2.0.txt).
+- VidDeck: [Mozilla Public License 2.0](windows/LICENSE/MPL-2.0.txt).
   Copyright (c) 2026 TOSHIYA INOUE (VidDeck changes and additions);
   Copyright (c) 2026 Tetsu Suzuki (original VTR-PON code).
-- Test patterns: [CC0 1.0](3/windows/LICENSE/CC0-1.0.txt).
+- Test patterns: [CC0 1.0](windows/LICENSE/CC0-1.0.txt).
 - Add-ons: MIT, in their own repositories.
 - Third-party components, sources and notices:
-  [3/windows/LICENSE/README.md](3/windows/LICENSE/README.md).
+  [windows/LICENSE/README.md](windows/LICENSE/README.md).
 
 NDI® is a registered trademark of Vizrt NDI AB (https://ndi.video/). Stream Deck
 and Elgato are trademarks of Corsair Memory, Inc. Roland is a trademark of
@@ -55,7 +55,7 @@ Roland Corporation. VidDeck is not endorsed by any of them.
 
 ## Build / ビルド
 
-See [3/windows/BUILDING.md](3/windows/BUILDING.md). In short: Visual Studio
+See [windows/BUILDING.md](windows/BUILDING.md). In short: Visual Studio
 2022 (C++), CMake, Ninja, Qt 6.8.3 (MSVC 2022 x64), GStreamer 1.28.9 (MSVC
 x86_64), Python 3 and Inno Setup 6. The installer is made with
 `scripts/build-windows-package.py --local` and Inno Setup; the user manual

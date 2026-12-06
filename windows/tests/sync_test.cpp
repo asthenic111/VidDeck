@@ -71,6 +71,7 @@ public:
   bool locked = false;
   QList<Role> switcher;
   int corrections = 0;
+  std::function<void(qint64)> onSeek;  // 1.35.7: where a correction seeks to
   bool followCorrections = true;
   QString root;
 
@@ -105,6 +106,7 @@ public:
   void correctPlayout(const PlayoutState &target) override {
     ++corrections;
     if (!followCorrections) return;
+    if (onSeek && target.positionMs >= 0) onSeek(target.positionMs);
     state.onAirItemId = target.onAirItemId;
     state.playing = target.playing;
     state.positionMs = target.positionMs;
@@ -660,6 +662,31 @@ int testFailoverSequence() {
            std::abs(secondary->host.state.positionMs - 5000) < 1000;
   }, 5000));
 
+  // 1.35.7: the follower's seek lands 130 ms behind (its output stands
+  // still while it seeks). The shortfall is learned and added to the next
+  // target, so the follower ends in step instead of seeking again and again.
+  {
+    QElapsedTimer playClock;
+    playClock.start();
+    qint64 secondaryBase = 20000 - 400;
+    primary->host.positionClock = [&] { return 20000 + playClock.elapsed(); };
+    secondary->host.positionClock = [&] { return secondaryBase + playClock.elapsed(); };
+    secondary->host.onSeek = [&](qint64 target) { secondaryBase = target - 130 - playClock.elapsed(); };
+    const int start = secondary->host.corrections;
+    const auto offset = [&] { return (secondaryBase + playClock.elapsed()) - (20000 + playClock.elapsed()); };
+    CHECK(waitFor([&] {
+      return secondary->host.corrections >= start + 2 && std::abs(offset()) < 60;
+    }, 20000));
+    const int settled = secondary->host.corrections;
+    waitFor([] { return false; }, 2500);
+    std::printf("seek lead: %d corrections, offset %lld ms\n", settled - start, qint64(offset()));
+    CHECK(secondary->host.corrections == settled && std::abs(offset()) < 60);
+    secondary->host.onSeek = nullptr;
+    primary->host.positionClock = nullptr;
+    secondary->host.positionClock = nullptr;
+    primary->host.state.positionMs = 5000;
+    secondary->host.state.positionMs = 5000;
+  }
   // Primary lost: heartbeats stop while TCP stays open (frozen PC, pulled
   // cable). The secondary must notice within about 0.5 s and go on alone.
   QElapsedTimer lossTimer;

@@ -1,7 +1,7 @@
 # Building VidDeck on Windows
 
 VidDeck is a fork of VTR-PON3 (https://github.com/pondashicom/vtr-pon),
-developed as a fork by TOSHIYA INOUE. This `3/windows/` tree builds the
+developed as a fork by TOSHIYA INOUE. This `windows/` tree builds the
 Windows 11 x64 application, ZIP package and installer. Internal identifiers
 (the `vtrpon` namespace, `VTRPON_*` options, the `vtr-pon` CMake target)
 keep their upstream names; the built files are named `viddeck*`.
@@ -40,8 +40,8 @@ installations for compilation and packaging.
 ## Build and test
 
 From an x64 Native Tools Command Prompt for Visual Studio 2022, change to the
-root of this source tree (`3/windows`). Use a fresh `build/` directory; an old
-`3/build` cache still points to the previous source location. Adjust the two installation paths for your machine:
+root of this source tree (`windows`). Use a fresh `build/` directory; an old
+cache still points to the previous source location. Adjust the two installation paths for your machine:
 
 ```bat
 set "QT_ROOT=C:\Qt-oss\6.8.3\msvc2022_64"

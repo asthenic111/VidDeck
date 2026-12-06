@@ -50,6 +50,9 @@ public:
   // settings are reset or imported.
   void reloadSavedOutputOneDisabled();
   void setAuxOutputMenuHooks(AuxOutputMenuHooks hooks);
+  // VidDeck 1.35.6: true refuses Next Output Display (Alt+W); it tells the
+  // user why (set by the main window: ON AIR).
+  std::function<bool()> refuseDisplayChange;
 
 protected:
   bool eventFilter(QObject *watched, QEvent *event) override;

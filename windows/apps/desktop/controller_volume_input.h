@@ -4,7 +4,6 @@
 #include <QKeyEvent>
 #include <QKeySequenceEdit>
 #include <QPointer>
-#include <QWheelEvent>
 #include <QWidget>
 
 class ControllerVolumeInput final : public QObject {
@@ -16,7 +15,9 @@ private:
     if (!operations_ || !qobject_cast<QWidget *>(watched)) return false;
     const bool keyEvent = event->type() == QEvent::KeyPress
         || event->type() == QEvent::ShortcutOverride;
-    if (!keyEvent && event->type() != QEvent::Wheel) return false;
+    // VidDeck 1.35.6: keys only. Shift/Ctrl+wheel changed the volume by
+    // accident (horizontal scroll / zoom habits).
+    if (!keyEvent) return false;
     auto *widget = qobject_cast<QWidget *>(watched);
     if (!window_ || widget->window() != window_ || QApplication::activeModalWidget()) return false;
     if (widget->testAttribute(Qt::WA_InputMethodEnabled) ||
@@ -30,7 +31,7 @@ private:
       return false;
     const bool item = modifiers == Qt::ControlModifier;
     int steps = 0;
-    if (keyEvent) {
+    {
       const int key = static_cast<QKeyEvent *>(event)->key();
       if (key != Qt::Key_Up && key != Qt::Key_Down) return false;
       if (event->type() == QEvent::ShortcutOverride) {
@@ -38,15 +39,6 @@ private:
         return true;
       }
       steps = key == Qt::Key_Up ? 1 : -1;
-    } else {
-      const auto *wheel = static_cast<QWheelEvent *>(event);
-      // Windows can translate Shift+vertical wheel into a horizontal delta.
-      const int delta = wheel->angleDelta().y() != 0
-          ? wheel->angleDelta().y() : wheel->angleDelta().x();
-      int &remainder = item ? itemWheelRemainder_ : masterWheelRemainder_;
-      remainder += delta;
-      steps = remainder / 120;
-      remainder %= 120;
     }
     if (steps != 0) {
       using Op = ControllerOperations::Action;
@@ -59,7 +51,5 @@ private:
 
   QPointer<ControllerOperations> operations_;
   QPointer<QWidget> window_;
-  int itemWheelRemainder_ = 0;
-  int masterWheelRemainder_ = 0;
 
 };
