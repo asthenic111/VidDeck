@@ -1,0 +1,27 @@
+VidDeck license terms
+
+VidDeck is a fork of VTR-PON3, which is developed by Tetsu Suzuki (Pondashi). VidDeck is developed by TOSHIYA INOUE as a fork. It is not an official Pondashi release, and Pondashi does not support it. By accepting below, you agree to the license terms described here.
+
+LICENSES
+The original VTR-PON application code (Copyright (c) 2026 Tetsu Suzuki) and the VidDeck modifications and additions (Copyright (c) 2026 TOSHIYA INOUE) are offered under the Mozilla Public License, version 2.0 (MPL-2.0), reproduced below. Test patterns have separate terms. Third-party components have their own licenses. Their scope, notices and license texts are available after installation in LICENSE/README.html.
+
+SOURCE CODE
+VidDeck is free, open source software. Its source code is published on GitHub (https://github.com/asthenic111/VidDeck); the address and the matching commit are recorded in LICENSE/LOCAL-BUILD.txt after installation.
+
+PATENTS AND TRADEMARKS
+The bundled FFmpeg libraries include decoders for formats such as H.264, HEVC and AAC. These formats are covered by patents, and depending on your country and use a patent license may be required. Distribution of VidDeck grants no patent license. Stream Deck and Elgato are trademarks of Corsair Memory, Inc. VidDeck is not endorsed by Corsair or Elgato. Roland is a trademark of Roland Corporation; VidDeck is not endorsed by Roland.
+
+MICROSOFT REDISTRIBUTABLE FILES
+The bundled Microsoft redistributable files (Visual C++ runtime, D3Dcompiler_47.dll, dxcompiler.dll, dxil.dll) are subject to Microsoft's distribution terms. You may not modify them, or reverse engineer, decompile or disassemble them except where applicable law expressly permits it. Microsoft provides no warranty or support for them.
+
+NETWORK
+VidDeck does not check for updates, send usage notices or download add-ons.
+
+ADD-ONS
+The installer includes the VidDeck build of the NDI(R) add-on as a package in the addon-packages folder. It is not installed with VidDeck: it is installed only when you click its Install button in Settings > Add-ons and accept its own license documents. The add-on code by Tetsu Suzuki and the VidDeck changes are offered under the MIT License; code generated from the NDI SDK carries the notices included in the package. The installer contains no SDK and no NDI Runtime or NDI Tools; install those from NDI and accept their terms yourself. VidDeck is not endorsed by NDI.
+
+NDI(R) TERMS (NDI SDK License Agreement, section 3(d))
+The NDI(R) output of VidDeck (bundled NDI plug-in, using the NDI Runtime) and the NDI add-on use the NDI(R) SDK. Except where applicable law does not allow it or NDI has expressly permitted it, you must not: (i) modify the NDI SDK, Specific SDK, NDI Products or any part thereof; (ii) reverse engineer, disassemble or recompile them or any part thereof, or any protocols used by them, whether transmitted or received over a network or used internally or externally to the machine, physical or virtual, it is operating on, or attempt to do so; (iii) circumvent any technical limitations in them; (iv) remove, obscure or alter any proprietary notices or labels contained on or within them. NDI and each of its licensors disclaim any and all warranties and, to the extent permitted by applicable law, any liability for any damages, whether direct, indirect, incidental or consequential, arising from the use of this product. You must comply fully with all relevant export laws and regulations of the United States, and must not export this product or any part of it, directly or indirectly, in violation of United States law. Third-party developers who use this product to develop NDI-enabled products must comply with the NDI SDK license, keep current and complete NDI compatibility, and include the terms of section 3(d) in their end user license agreement.
+Copyright (C) 2023-2026 Vizrt NDI AB. Copyright owner as required by the NDI license: NDI, Inc. NDI(R) is a registered trademark of Vizrt NDI AB. https://ndi.video/
+
+MOZILLA PUBLIC LICENSE 2.0

@@ -1,0 +1,1356 @@
+/*
+ * VidDeck Flat Controller skin (derived from Material Dark)
+ *
+ * Surface roles:
+ *   background       #121417
+ *   surface          #1C1F24
+ *   surface-high     #252930
+ *   surface-highest  #2C3038
+ *   outline          #3E434C
+ *   on-surface       #E3E2E8
+ *   on-surface-muted #C4C6D0
+ *   primary          #2BD1BE
+ *
+ * Operational state colors remain distinct from selection/primary colors.
+ */
+
+QWidget#controllerWindow {
+  color: #E3E2E8;
+  background: #121417;
+  font-family: "Segoe UI";
+  font-size: 9pt;
+}
+
+QWidget#controllerWoodTrim {
+  background: #16191D;
+  border: none;
+  border-top: 1px solid transparent;
+}
+
+QWidget#systemLoadWidget QLabel {
+  color: #C4C6D0;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+QWidget#systemLoadWidget QLabel[loadWarning="true"] {
+  color: #FFB4AB;
+}
+
+QMenuBar#applicationMenuBar {
+  color: #C4C6D0;
+  background: #16191D;
+  border: none;
+  border-bottom: 1px solid transparent;
+  spacing: 2px;
+}
+
+QMenuBar#applicationMenuBar::item {
+  color: #C4C6D0;
+  background: transparent;
+  border-radius: 2px;
+  padding: 5px 10px;
+}
+
+QMenuBar#applicationMenuBar::item:selected,
+QMenuBar#applicationMenuBar::item:pressed {
+  color: #FFFFFF;
+  background: #2C3038;
+}
+
+QMenu#fileMenu {
+  color: #E3E2E8;
+  background: #252930;
+  border: 1px solid transparent;
+  padding: 5px;
+}
+
+QMenu#fileMenu::item {
+  border-radius: 2px;
+  padding: 7px 28px 7px 12px;
+}
+
+QMenu#fileMenu::item:selected {
+  color: #FFFFFF;
+  background: #14857A;
+}
+
+QMenu#fileMenu::item:disabled {
+  color: #73757E;
+}
+
+QMenu#fileMenu::separator {
+  height: 1px;
+  background: #3E434C;
+  margin: 5px 8px;
+}
+
+QWidget#editControlPanel,
+QWidget#programControlPanel,
+QWidget#playlistPanel {
+  color: #E3E2E8;
+  background: #1C1F24;
+  border: 1px solid transparent;
+  border-radius: 10px;
+}
+
+QWidget#editNominalVolumeStrip,
+QWidget#programMasterAudioStrip {
+  background: #16191D;
+  border: 1px solid transparent;
+  border-radius: 2px;
+}
+
+QLabel#playlistTitle {
+  background: #252930;
+  border: none;
+  border-bottom: 1px solid transparent;
+  border-radius: 2px;
+  padding: 1px 6px;
+  font-size: 9px;
+  font-weight: 500;
+}
+
+/* VidDeck: the EDIT / ON AIR deck titles are solid colour tags (like a
+   tally light), unlike the section headings and the grey buttons. */
+QLabel#editSectionTitle,
+QLabel#programSectionTitle {
+  background: #2BD1BE;
+  color: #0E1A1C;
+  border: none;
+  border-radius: 3px;
+  padding: 1px 12px 2px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+QLabel#playlistTitle {
+  color: #E3E2E8;
+}
+
+QLabel#programSectionTitle {
+  background: #D93025;
+  color: #FFFFFF;
+}
+
+QWidget#editMonitor,
+QWidget#onAirMonitor,
+QWidget#programVideoWindow {
+  background: #000000;
+  border: 1px solid transparent;
+  border-radius: 2px;
+}
+
+QWidget#editMonitor {
+  border-color: #587562;
+}
+
+QWidget#onAirMonitor,
+QWidget#programVideoWindow {
+  border-color: #7D4444;
+}
+
+QPushButton {
+  color: #E3E2E8;
+  background: #2C3038;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  /* Segoe UI caps sit 1 px low in a centred line box; lift them. */
+  padding: 0px 8px 2px 8px;
+  font-weight: bold;
+}
+
+QPushButton:hover {
+  color: #FFFFFF;
+  background: #363A43;
+  border-color: transparent;
+}
+
+QPushButton:pressed {
+  color: #FFFFFF;
+  background: #202328;
+  border-color: #2BD1BE;
+}
+
+QPushButton:focus {
+  border: 2px solid #2BD1BE;
+}
+
+QPushButton:disabled {
+  color: #73757E;
+  background: #202328;
+  border-color: transparent;
+}
+
+QPushButton:checked {
+  color: #FFFFFF;
+  background: #137333;
+  border-color: #81C995;
+}
+
+QPushButton:checked:hover {
+  background: #188038;
+}
+
+/* EDIT section headings: accent colour with a bar and a rule, distinct
+   from the option labels below them. */
+QLabel#editControlModuleTitle,
+QLabel#programControlModuleTitle,
+QLabel#mediaLibraryTitle,
+QLabel#itemFaderLabel,
+QLabel#masterFaderLabel,
+QLabel#editNominalVolumeLabel {
+  color: #2BD1BE;
+  background: transparent;
+  border-left: 3px solid #2BD1BE;
+  padding: 0 0 0 6px;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+/* The EDIT fader column is narrow: no extra letter spacing. */
+QLabel#editNominalVolumeLabel {
+  letter-spacing: 0px;
+}
+
+QFrame#editControlModuleRule,
+QFrame#programControlModuleRule {
+  background: #2E3A40;
+  border: none;
+}
+
+QPushButton[remainingModeButton="true"] {
+  color: #C4C6D0;
+  background: #252930;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  padding: 0 4px;
+  font-size: 9px;
+  font-weight: bold;
+}
+
+QPushButton[remainingModeButton="true"]:hover {
+  color: #FFFFFF;
+  background: #2C3038;
+  border-color: transparent;
+}
+
+QPushButton[remainingModeButton="true"]:checked {
+  color: #FFFFFF;
+  background: #14857A;
+  border-color: #2BD1BE;
+}
+
+QPushButton[remainingModeButton="true"]:focus {
+  border: 2px solid #2BD1BE;
+}
+
+/* VidDeck: EDIT and ON AIR time mode buttons share one look (outlined). */
+QPushButton#editTimeModeButton,
+QPushButton#programTimeModeButton {
+  color: #E6E8EE;
+  background: #252930;
+  border: 2px solid #2BD1BE;
+  border-radius: 2px;
+  padding: 0 4px;
+  font-size: 9px;
+  font-weight: bold;
+}
+
+QPushButton#editTimeModeButton:hover,
+QPushButton#programTimeModeButton:hover {
+  color: #FFFFFF;
+  background: #2C3038;
+}
+
+QCheckBox#editFadeInCheckBox,
+QCheckBox#editFadeOutCheckBox,
+QCheckBox#editEndCrossfadeCheckBox,
+QCheckBox#playlistCrossfadeCheckBox {
+  color: #C4C6D0;
+  spacing: 6px;
+}
+
+QCheckBox#editFadeInCheckBox::indicator,
+QCheckBox#editFadeOutCheckBox::indicator,
+QCheckBox#editEndCrossfadeCheckBox::indicator,
+QCheckBox#playlistCrossfadeCheckBox::indicator {
+  width: 15px;
+  height: 15px;
+  background: #16191D;
+  border: 1px solid #8A8D96;
+  border-radius: 2px;
+}
+
+QCheckBox#editFadeInCheckBox::indicator:hover,
+QCheckBox#editFadeOutCheckBox::indicator:hover,
+QCheckBox#editEndCrossfadeCheckBox::indicator:hover,
+QCheckBox#playlistCrossfadeCheckBox::indicator:hover {
+  border-color: #2BD1BE;
+}
+
+QCheckBox#editFadeInCheckBox::indicator:checked,
+QCheckBox#editFadeOutCheckBox::indicator:checked,
+QCheckBox#editEndCrossfadeCheckBox::indicator:checked,
+QCheckBox#playlistCrossfadeCheckBox::indicator:checked {
+  background: #14857A;
+  border-color: #2BD1BE;
+  image: url(:/vtrpon/apps/desktop/skins/viddeck-flat/check.svg);
+}
+
+QCheckBox#editFadeInCheckBox:focus,
+QCheckBox#editFadeOutCheckBox:focus,
+QCheckBox#editEndCrossfadeCheckBox:focus,
+QCheckBox#playlistCrossfadeCheckBox:focus {
+  color: #FFFFFF;
+}
+
+QDoubleSpinBox[fadeDurationSpinBox="true"],
+QSpinBox[audioDelayControl="true"],
+QDoubleSpinBox#editFadeInDurationSpinBox,
+QDoubleSpinBox#editFadeOutDurationSpinBox,
+QDoubleSpinBox#editEndCrossfadeDurationSpinBox,
+QDoubleSpinBox#playlistCrossfadeDurationSpinBox,
+QSpinBox#editRepeatCountSpinBox,
+QComboBox#editGotoTargetComboBox,
+QComboBox#editRepeatEndModeComboBox,
+QComboBox#playlistBulkOperationComboBox,
+QLineEdit#playlistNameEdit {
+  color: #E3E2E8;
+  background: #16191D;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  padding: 3px 7px;
+  selection-color: #FFFFFF;
+  selection-background-color: #14857A;
+}
+
+QDoubleSpinBox[fadeDurationSpinBox="true"],
+QSpinBox[audioDelayControl="true"],
+QDoubleSpinBox#editFadeInDurationSpinBox,
+QDoubleSpinBox#editFadeOutDurationSpinBox,
+QDoubleSpinBox#editEndCrossfadeDurationSpinBox,
+QDoubleSpinBox#playlistCrossfadeDurationSpinBox,
+QSpinBox#editRepeatCountSpinBox {
+  padding-left: 3px;
+  padding-right: 3px;
+}
+
+QDoubleSpinBox[fadeDurationSpinBox="true"],
+QSpinBox[audioDelayControl="true"],
+QDoubleSpinBox#editFadeInDurationSpinBox,
+QDoubleSpinBox#editFadeOutDurationSpinBox,
+QDoubleSpinBox#editEndCrossfadeDurationSpinBox,
+QDoubleSpinBox#playlistCrossfadeDurationSpinBox,
+QSpinBox#editRepeatCountSpinBox,
+QDoubleSpinBox[fadeDurationSpinBox="true"] QLineEdit,
+QSpinBox[audioDelayControl="true"] QLineEdit,
+QDoubleSpinBox#editFadeInDurationSpinBox QLineEdit,
+QDoubleSpinBox#editFadeOutDurationSpinBox QLineEdit,
+QDoubleSpinBox#editEndCrossfadeDurationSpinBox QLineEdit,
+QDoubleSpinBox#playlistCrossfadeDurationSpinBox QLineEdit,
+QSpinBox#editRepeatCountSpinBox QLineEdit {
+  selection-color: #F5F6FA;
+  selection-background-color: #4A5360;
+}
+
+QDoubleSpinBox[fadeDurationSpinBox="true"]:hover,
+QSpinBox[audioDelayControl="true"]:hover,
+QDoubleSpinBox#editFadeInDurationSpinBox:hover,
+QDoubleSpinBox#editFadeOutDurationSpinBox:hover,
+QDoubleSpinBox#editEndCrossfadeDurationSpinBox:hover,
+QDoubleSpinBox#playlistCrossfadeDurationSpinBox:hover,
+QSpinBox#editRepeatCountSpinBox:hover,
+QComboBox#editGotoTargetComboBox:hover,
+QComboBox#editRepeatEndModeComboBox:hover,
+QComboBox#playlistBulkOperationComboBox:hover,
+QLineEdit#playlistNameEdit:hover {
+  border-color: transparent;
+}
+
+QDoubleSpinBox[fadeDurationSpinBox="true"]:focus,
+QSpinBox[audioDelayControl="true"]:focus,
+QDoubleSpinBox#editFadeInDurationSpinBox:focus,
+QDoubleSpinBox#editFadeOutDurationSpinBox:focus,
+QDoubleSpinBox#editEndCrossfadeDurationSpinBox:focus,
+QDoubleSpinBox#playlistCrossfadeDurationSpinBox:focus,
+QSpinBox#editRepeatCountSpinBox:focus,
+QComboBox#editGotoTargetComboBox:focus,
+QComboBox#editRepeatEndModeComboBox:focus,
+QComboBox#playlistBulkOperationComboBox:focus,
+QLineEdit#playlistNameEdit:focus {
+  border: 2px solid #2BD1BE;
+}
+
+QDoubleSpinBox[fadeDurationSpinBox="true"]:disabled,
+QSpinBox[audioDelayControl="true"]:disabled,
+QDoubleSpinBox#editFadeInDurationSpinBox:disabled,
+QDoubleSpinBox#editFadeOutDurationSpinBox:disabled,
+QDoubleSpinBox#editEndCrossfadeDurationSpinBox:disabled,
+QDoubleSpinBox#playlistCrossfadeDurationSpinBox:disabled,
+QSpinBox#editRepeatCountSpinBox:disabled,
+QComboBox#editGotoTargetComboBox:disabled,
+QComboBox#editRepeatEndModeComboBox:disabled,
+QComboBox#playlistBulkOperationComboBox:disabled,
+QLineEdit#playlistNameEdit:disabled {
+  color: #73757E;
+  background: #16191D;
+  border-color: transparent;
+}
+
+QToolButton[fadeDurationStepButton="true"] {
+  color: #C4C6D0;
+  background: #252930;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  padding: 0;
+}
+
+QToolButton[fadeDurationStepButton="true"]:hover {
+  color: #F5F6FA;
+  background: #2B2D34;
+  border-color: transparent;
+}
+
+QToolButton[fadeDurationStepButton="true"]:pressed {
+  color: #FFFFFF;
+  background: #16191D;
+  border-color: transparent;
+}
+
+QToolButton[fadeDurationStepButton="true"]:focus {
+  border: 1px solid #2BD1BE;
+}
+
+QToolButton[fadeDurationStepButton="true"]:disabled {
+  color: #73757E;
+  background: #202328;
+  border-color: transparent;
+}
+
+QLineEdit#editInPointTimeEdit,
+QLineEdit#editOutPointTimeEdit {
+  color: #E3E2E8;
+  background: #16191D;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  padding: 2px 5px;
+  font-family: Consolas;
+  selection-color: #FFFFFF;
+  selection-background-color: #137333;
+}
+
+QLineEdit#editInPointTimeEdit:hover,
+QLineEdit#editOutPointTimeEdit:hover {
+  border-color: transparent;
+}
+
+QLineEdit#editInPointTimeEdit:focus,
+QLineEdit#editOutPointTimeEdit:focus {
+  border: 2px solid #2BD1BE;
+  padding: 1px 4px;
+}
+
+QLineEdit#editInPointTimeEdit:disabled,
+QLineEdit#editOutPointTimeEdit:disabled {
+  color: #73757E;
+  background: #16191D;
+  border-color: transparent;
+}
+
+QComboBox#editGotoTargetComboBox::drop-down,
+QComboBox#editRepeatEndModeComboBox::drop-down,
+QComboBox#playlistBulkOperationComboBox::drop-down {
+  background: #2C3038;
+  border: none;
+  border-left: 1px solid transparent;
+  width: 20px;
+}
+
+QComboBox#editGotoTargetComboBox::down-arrow,
+QComboBox#editRepeatEndModeComboBox::down-arrow,
+QComboBox#playlistBulkOperationComboBox::down-arrow {
+  width: 10px;
+  height: 6px;
+  image: url(:/vtrpon/apps/desktop/skins/viddeck-flat/chevron_down.svg);
+}
+
+QComboBox#editGotoTargetComboBox QAbstractItemView,
+QComboBox#editRepeatEndModeComboBox QAbstractItemView,
+QComboBox#playlistBulkOperationComboBox QAbstractItemView {
+  color: #E3E2E8;
+  background: #252930;
+  border: 1px solid transparent;
+  selection-color: #FFFFFF;
+  selection-background-color: #14857A;
+  outline: 0;
+}
+
+QPushButton#editStartModePauseButton,
+QPushButton#editStartModePlayButton,
+QPushButton#editEndModeStopButton,
+QPushButton#editEndModePauseButton,
+QPushButton#editEndModeRepeatButton,
+QPushButton#editEndModeNextButton,
+QPushButton#editEndModeGotoButton {
+  color: #C4C6D0;
+  background: #252930;
+  border-color: transparent;
+}
+
+QPushButton#editStartModePauseButton:checked,
+QPushButton#editStartModePlayButton:checked,
+QPushButton#editEndModeStopButton:checked,
+QPushButton#editEndModePauseButton:checked,
+QPushButton#editEndModeRepeatButton:checked,
+QPushButton#editEndModeNextButton:checked,
+QPushButton#editEndModeGotoButton:checked,
+QPushButton#editSetInButton[active="true"],
+QPushButton#editShowStartButton[active="true"],
+QPushButton#editShowEndButton[active="true"],
+QPushButton#editSetOutButton[active="true"],
+QPushButton#editRewindButton[active="true"],
+QPushButton#editPauseButton[active="true"],
+QPushButton#editPlayButton[active="true"],
+QPushButton#editForwardButton[active="true"] {
+  color: #FFFFFF;
+  background: #137333;
+  border-color: #81C995;
+}
+
+QPushButton#editJumpToStartButton:disabled,
+QPushButton#editJumpToInButton:disabled,
+QPushButton#editRewindButton:disabled,
+QPushButton#editPauseButton:disabled,
+QPushButton#editPlayButton:disabled,
+QPushButton#editForwardButton:disabled,
+QPushButton#editJumpToOutButton:disabled,
+QPushButton#editJumpToEndButton:disabled,
+QPushButton#editSetInButton:disabled,
+QPushButton#editShowStartButton:disabled,
+QPushButton#editShowEndButton:disabled,
+QPushButton#editSetOutButton:disabled,
+QPushButton#editStartModePauseButton:disabled,
+QPushButton#editStartModePlayButton:disabled,
+QPushButton#editEndModeStopButton:disabled,
+QPushButton#editEndModePauseButton:disabled,
+QPushButton#editEndModeRepeatButton:disabled,
+QPushButton#editEndModeNextButton:disabled,
+QPushButton#editEndModeGotoButton:disabled {
+  color: #73757E;
+  background: #202328;
+  border-color: transparent;
+}
+
+QPushButton#editJumpToOutButton {
+  padding: 2px;
+  font-size: 8px;
+}
+
+QSlider#editSeekBar::groove:horizontal,
+QSlider#programSeekBar::groove:horizontal {
+  height: 6px;
+  background: #363A43;
+  border: none;
+  border-radius: 2px;
+}
+
+QSlider#editSeekBar::sub-page:horizontal {
+  background: #81C995;
+  border-radius: 2px;
+}
+
+QSlider#programSeekBar::sub-page:horizontal {
+  background: #F28B82;
+  border-radius: 2px;
+}
+
+QSlider#editSeekBar::add-page:horizontal,
+QSlider#programSeekBar::add-page:horizontal {
+  background: #363A43;
+  border-radius: 2px;
+}
+
+QSlider#editSeekBar::handle:horizontal,
+QSlider#programSeekBar::handle:horizontal {
+  width: 16px;
+  margin: -5px 0;
+  background: #E3E2E8;
+  border: 2px solid #1C1F24;
+  border-radius: 2px;
+}
+
+QSlider#editSeekBar::handle:horizontal {
+  background: #81C995;
+}
+
+QSlider#programSeekBar::handle:horizontal {
+  background: #F28B82;
+}
+
+QSlider#editSeekBar::handle:horizontal:hover,
+QSlider#programSeekBar::handle:horizontal:hover {
+  border-color: #2BD1BE;
+}
+
+QSlider#editSeekBar:focus,
+QSlider#programSeekBar:focus {
+  border: 1px solid #2BD1BE;
+  border-radius: 2px;
+}
+
+QLabel#onAirFileLabel,
+QLabel#editFileLabel {
+  color: #E3E2E8;
+  background: #16191D;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  padding: 4px 8px;
+}
+
+QLabel#onAirFileLabel[fault="true"] {
+  color: #FFDAD6;
+  background: #4A1111;
+  border-color: #F2B8B5;
+}
+
+QLabel#programRemainingTime {
+  color: #FFFFFF;
+  background: transparent;
+  font-family: "Consolas";
+  font-size: 22pt;
+  font-weight: bold;
+}
+
+QLabel#programRemainingTime[endingSoon="true"] {
+  color: #FF4A40;
+}
+
+/* VidDeck 1.32.0: OUT 2 / OUT 3 counters look and turn red like OUT 1. */
+QLabel#programAuxTimerValue {
+  color: #FFFFFF;
+  background: transparent;
+  font-weight: bold;
+}
+
+QLabel#programAuxTimerValue:disabled {
+  color: #5C6672;
+}
+
+QLabel#programAuxTimerValue[endingSoon="true"] {
+  color: #FF4A40;
+}
+
+QLabel#programAuxTimerClip[fault="true"] {
+  color: #FFDAD6;
+  background: #4A1111;
+}
+
+QLabel#programEndModeValue {
+  color: #E3E2E8;
+  background: #16191D;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  padding: 4px 8px;
+  font-weight: 600;
+}
+
+QWidget#programEffectsActionPanel,
+QWidget#programFtbActionPanel,
+QWidget#programTransportActionPanel,
+QWidget#playlistActionPanel {
+  background: #16191D;
+  border: 1px solid transparent;
+  border-radius: 2px;
+}
+
+QPushButton[playbackRateButton="true"],
+QPushButton[programFadeButton="true"] {
+  padding: 0px 4px 2px 4px;
+}
+
+QPushButton#programItemFadeInButton,
+QPushButton#programItemFadeOutButton,
+QPushButton#programMasterFadeInButton,
+QPushButton#programMasterFadeOutButton {
+  /* 25 px tall: Segoe UI caps measured 2 px low with symmetric padding. */
+  padding: 0px 4px 4px 4px;
+}
+
+/* Transport icons are drawn centred; cancel the text lift for them. */
+QPushButton#editJumpToStartButton,
+QPushButton#editJumpToInButton,
+QPushButton#editRewindButton,
+QPushButton#editPauseButton,
+QPushButton#editPlayButton,
+QPushButton#editForwardButton,
+QPushButton#editJumpToOutButton,
+QPushButton#editJumpToEndButton {
+  padding: 1px 4px 1px 4px;
+}
+
+QPushButton#offAirButton[active="true"],
+QPushButton#ftbButton[active="true"],
+QPushButton#programPauseButton[active="true"],
+QPushButton#programPlayButton[active="true"],
+QPushButton#dskPlayButton[active="true"],
+QPushButton#dskPauseButton[active="true"],
+QPushButton[programFadeButton="true"][active="true"],
+QPushButton#dskOnButton:checked {
+  color: #FFFFFF;
+  background: #137333;
+  border-color: #81C995;
+}
+
+QPushButton#offAirButton:disabled,
+QPushButton#ftbButton:disabled,
+QPushButton#dskOnButton:disabled,
+QPushButton#dskPlayButton:disabled,
+QPushButton#dskPauseButton:disabled,
+QPushButton#programPauseButton:disabled,
+QPushButton#programPlayButton:disabled {
+  color: #73757E;
+  background: #202328;
+  border-color: transparent;
+}
+
+QWidget#transparentOverlay {
+  background: transparent;
+  border: none;
+}
+
+QListWidget#playlistList {
+  color: #E3E2E8;
+  background: #121417;
+  alternate-background-color: #16191D;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  padding: 4px;
+  outline: 0;
+}
+
+QListWidget#playlistList::item {
+  color: #E3E2E8;
+  background: #252930;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  min-height: 88px;
+  padding: 4px 6px;
+  margin: 2px;
+}
+
+QListWidget#playlistList::item:hover {
+  background: #2C3038;
+  border-color: transparent;
+}
+
+QListWidget#playlistList::item:selected {
+  color: #FFFFFF;
+  background: #252930;
+  border: 2px solid #2BD1BE;
+}
+
+QLabel#playlistItemCount {
+  color: #2BD1BE;
+  background: #252930;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 1px 7px;
+  font-weight: bold;
+}
+
+QLabel#playlistNameLabel {
+  color: #C4C6D0;
+  background: transparent;
+  font-weight: bold;
+}
+
+QLineEdit#playlistNameEdit[empty="true"] {
+  color: #8E9099;
+}
+
+QTabWidget#playlistTabs::pane {
+  background: #16191D;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  top: -1px;
+}
+
+QTabBar#playlistTabs {
+  font-size: 9pt;
+}
+
+QTabBar#playlistTabs QToolButton,
+QTabBar#playlistTabs::tab {
+  color: #C4C6D0;
+  background: #252930;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  padding: 5px 10px;
+  margin-right: 3px;
+}
+
+QTabBar#playlistTabs QToolButton:hover,
+QTabBar#playlistTabs::tab:hover {
+  color: #FFFFFF;
+  background: #2C3038;
+  border-color: transparent;
+}
+
+QTabBar#playlistTabs::tab:selected {
+  color: #FFFFFF;
+  background: #14857A;
+  border-color: #2BD1BE;
+}
+
+QToolButton[playlistViewModeButton="true"] {
+  color: #C4C6D0;
+  background: #252930;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  padding: 0;
+}
+
+QToolButton[playlistViewModeButton="true"]:hover {
+  color: #FFFFFF;
+  background: #2C3038;
+  border-color: transparent;
+}
+
+QToolButton[playlistViewModeButton="true"]:checked {
+  color: #FFFFFF;
+  background: #14857A;
+  border-color: #2BD1BE;
+}
+
+QToolButton[playlistViewModeButton="true"]:focus {
+  border: 2px solid #2BD1BE;
+}
+
+QWidget#userInfoBar {
+  color: #C4C6D0;
+  background: #16191D;
+  border: 1px solid transparent;
+  border-radius: 2px;
+}
+
+QWidget#playlistClockRow {
+  color: #E3E2E8;
+  background: #16191D;
+  border: 1px solid transparent;
+  border-radius: 2px;
+}
+
+QLabel#playlistClockTitle {
+  color: #C4C6D0;
+  background: transparent;
+  border: none;
+  font-size: 9pt;
+  font-weight: 500;
+}
+
+QLabel#playlistCurrentTime {
+  color: #2BD1BE;
+  background: transparent;
+  border: none;
+}
+
+QLabel#userInfoSeverityLabel,
+QLabel#userInfoSourceLabel,
+QLabel#userInfoMessageLabel {
+  color: #C4C6D0;
+  background: transparent;
+}
+
+QWidget#userInfoBar[severity="info"] QLabel#userInfoSeverityLabel {
+  color: #2BD1BE;
+}
+
+QWidget#userInfoBar[severity="warning"] QLabel#userInfoSeverityLabel {
+  color: #FDD663;
+}
+
+QWidget#userInfoBar[severity="error"] QLabel#userInfoSeverityLabel {
+  color: #F2B8B5;
+}
+
+QWidget#userInfoBar[severity="success"] QLabel#userInfoSeverityLabel {
+  color: #81C995;
+}
+
+QPushButton#playlistMoveUpButton,
+QPushButton#playlistMoveDownButton,
+QPushButton#playlistDeleteButton {
+  color: #C4C6D0;
+  background: #252930;
+  border-color: transparent;
+  padding: 0;
+  margin: 0;
+  font-size: 8px;
+}
+
+QPushButton#playlistDeleteButton:hover {
+  color: #FFDAD6;
+  background: #4A1111;
+  border-color: #F2B8B5;
+}
+
+QPushButton#playlistEditButton,
+QPushButton#playlistAddButton {
+  color: #D3E3FD;
+  background: #24304A;
+  border-color: #1FA89A;
+}
+
+QPushButton#playlistEditButton:hover,
+QPushButton#playlistAddButton:hover {
+  color: #FFFFFF;
+  background: #30466F;
+  border-color: #2BD1BE;
+}
+
+QPushButton#playlistOnAirButton {
+  color: #E3E2E8;
+  background: #2C3038;
+  border-color: transparent;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+QPushButton#playlistOnAirButton:hover {
+  color: #FFFFFF;
+  background: #363A43;
+  border-color: transparent;
+}
+
+QPushButton#playlistOnAirButton[onAirActive="true"] {
+  color: #FFFFFF;
+  background: #C5221F;
+  border-color: #FFDAD6;
+}
+
+QPushButton#programMasterMute,
+QPushButton#programItemMute {
+  color: #E3E2E8;
+  background: #2C3038;
+  border-color: transparent;
+  padding: 0;
+  font-size: 7px;
+  font-weight: bold;
+}
+
+QPushButton#programMasterMute:hover,
+QPushButton#programItemMute:hover {
+  color: #FFFFFF;
+  background: #363A43;
+  border-color: transparent;
+}
+
+QPushButton#programMasterMute[effectivelyMuted="true"],
+QPushButton#programItemMute[effectivelyMuted="true"],
+QPushButton#programMasterMute:checked,
+QPushButton#programItemMute:checked {
+  color: #FFFFFF;
+  background: #C5221F;
+  border-color: #FFDAD6;
+}
+
+QPushButton#programMasterMute:disabled,
+QPushButton#programItemMute:disabled,
+QPushButton#programMasterMute[effectivelyMuted="true"]:disabled,
+QPushButton#programItemMute[effectivelyMuted="true"]:disabled,
+QPushButton#programMasterMute:checked:disabled,
+QPushButton#programItemMute:checked:disabled {
+  color: #73757E;
+  background: #202328;
+  border-color: transparent;
+}
+
+QLabel#editInputSignal,
+QLabel#programItemInputSignal {
+  color: #9AA0A6;
+  background: #252930;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  padding: 0;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+QLabel#editInputSignal[signalActive="true"],
+QLabel#programItemInputSignal[signalActive="true"] {
+  color: #FFFFFF;
+  background: #137333;
+  border-color: #81C995;
+}
+
+QLabel#editInputSignal[signalClipped="true"],
+QLabel#programItemInputSignal[signalClipped="true"] {
+  color: #FFFFFF;
+  background: #C5221F;
+  border-color: #F2B8B5;
+}
+
+QFrame#faderSeparator {
+  color: #3E434C;
+  background: #3E434C;
+  border: none;
+}
+
+QScrollBar:vertical {
+  background: #16191D;
+  border: none;
+  width: 10px;
+  margin: 2px;
+}
+
+QScrollBar::handle:vertical {
+  background: #5F636D;
+  border-radius: 2px;
+  min-height: 24px;
+}
+
+QScrollBar::handle:vertical:hover {
+  background: #8E9099;
+}
+
+QScrollBar::add-line:vertical,
+QScrollBar::sub-line:vertical,
+QScrollBar::add-page:vertical,
+QScrollBar::sub-page:vertical {
+  background: transparent;
+  border: none;
+  height: 0;
+}
+
+QToolTip {
+  color: #E3E2E8;
+  background: #2C3038;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  padding: 4px 7px;
+}
+
+/* EDIT PFL appearance follows the confirmed output state. */
+QPushButton#editPflButton {
+    min-width: 42px;
+    min-height: 20px;
+    padding: 0px 4px 2px 4px;   /* same as F/I, DLY */
+    margin: 0px;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    background: #2C3038;
+    color: #E3E2E8;
+    font-weight: bold;
+}
+QPushButton#editPflButton:hover { background: #2C3038; }
+QPushButton#editPflButton:pressed { background: #16191D; }
+QPushButton#editPflButton[pflActive="true"] {
+    background: #137333;
+    border-color: #81C995;
+    color: #ffffff;
+}
+QPushButton#editPflButton:disabled {
+    background: #252930;
+    color: #73757E;
+    border-color: transparent;
+}
+QPushButton#editPflButton:focus { border: 2px solid #2BD1BE; }
+
+/* Compact player background selector in the existing PROGRAM header. */
+QToolButton#programBackgroundColorButton {
+    padding: 1px 12px 1px 2px;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    background: #262a2d;
+}
+QToolButton#programBackgroundColorButton:hover,
+QToolButton#programBackgroundColorButton:pressed {
+    background: #343b40;
+}
+QToolButton#programBackgroundColorButton:focus {
+    border: 1px solid #2BD1BE;
+}
+QToolButton#programBackgroundColorButton::menu-indicator {
+    subcontrol-origin: padding;
+    subcontrol-position: right center;
+    right: 2px;
+}
+
+QMenu#programBackgroundColorMenu {
+    background: #262a2d;
+    color: #eeeeee;
+    border: 1px solid transparent;
+    padding: 4px;
+}
+QMenu#programBackgroundColorMenu::item {
+    padding: 5px 20px 5px 28px;
+}
+QMenu#programBackgroundColorMenu::item:selected {
+    background: #343b40;
+}
+QMenu#programBackgroundColorMenu::separator {
+    height: 1px;
+    background: #586269;
+    margin: 4px;
+}
+
+QMenu#programBackgroundColorMenu::item:disabled {
+    color: #b8c1c7;
+}
+
+/* Keep the DELAY placeholder legible in the compact duration-sized field. */
+QSpinBox[audioDelayControl="true"] {
+    font-size: 9px;
+    padding-left: 1px;
+    padding-right: 1px;
+}
+
+/* The modeless macro editor uses this skin's existing surface/control roles. */
+QWidget#macroEditorWindow {
+    color: #E3E2E8;
+    background: #121417;
+}
+QWidget#macroEditorWindow QLabel,
+QWidget#macroEditorWindow QCheckBox,
+QWidget#macroEditorWindow QGroupBox {
+    color: #E3E2E8;
+}
+QWidget#macroEditorWindow QLabel {
+    background: transparent;
+}
+QWidget#macroEditorWindow QGroupBox {
+    background: #1C1F24;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    margin-top: 12px;
+    padding-top: 8px;
+}
+QWidget#macroEditorWindow QGroupBox::title {
+    subcontrol-origin: margin;
+    subcontrol-position: top left;
+    padding: 0 6px;
+}
+QWidget#macroEditorWindow QScrollArea,
+QWidget#macroEditorWindow QWidget#macroStepDetailsBody {
+    background: #1C1F24;
+    border: none;
+}
+QWidget#macroEditorWindow QLineEdit,
+QWidget#macroEditorWindow QComboBox,
+QWidget#macroEditorWindow QAbstractSpinBox,
+QWidget#macroEditorWindow QTableView,
+QWidget#macroEditorWindow QListWidget,
+QWidget#macroEditorWindow QPlainTextEdit {
+    color: #E3E2E8;
+    background: #252930;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    selection-color: #E3E2E8;
+    selection-background-color: #14857A;
+}
+QWidget#macroEditorWindow QLineEdit,
+QWidget#macroEditorWindow QComboBox,
+QWidget#macroEditorWindow QAbstractSpinBox {
+    min-height: 22px;
+    padding: 2px 4px;
+}
+QWidget#macroEditorWindow QAbstractSpinBox QLineEdit {
+    border: none;
+    min-height: 0;
+    padding: 0;
+}
+QWidget#macroEditorWindow QComboBox QAbstractItemView {
+    color: #E3E2E8;
+    background: #252930;
+    selection-background-color: #14857A;
+}
+QWidget#macroEditorWindow QHeaderView::section {
+    color: #E3E2E8;
+    background: #1C1F24;
+    border: none;
+    border-right: 1px solid transparent;
+    border-bottom: 1px solid transparent;
+    padding: 5px;
+}
+QWidget#macroEditorWindow QLineEdit:focus,
+QWidget#macroEditorWindow QComboBox:focus,
+QWidget#macroEditorWindow QAbstractSpinBox:focus,
+QWidget#macroEditorWindow QTableView:focus,
+QWidget#macroEditorWindow QListWidget:focus {
+    border: 1px solid #2BD1BE;
+}
+QWidget#macroEditorWindow QLineEdit:disabled,
+QWidget#macroEditorWindow QComboBox:disabled,
+QWidget#macroEditorWindow QAbstractSpinBox:disabled,
+QWidget#macroEditorWindow QCheckBox:disabled {
+    color: #73757E;
+}
+QWidget#macroEditorWindow QLabel#macroClockStatus,
+QWidget#macroEditorWindow QLabel#macroNextSchedule {
+    color: #C4C6D0;
+}
+
+/* VidDeck project list: make the selected project obvious. */
+QListWidget#projectList::item {
+  padding: 6px 8px;
+  border-left: 3px solid transparent;
+}
+QListWidget#projectList::item:hover {
+  background: #252930;
+}
+QListWidget#projectList::item:selected {
+  color: #FFFFFF;
+  background: #14857A;
+  border-left: 3px solid #2BD1BE;
+}
+
+/* VidDeck EDIT time display. */
+QLabel#editTimeDisplay {
+  color: #FFFFFF;
+  background: transparent;
+  font-family: "Consolas";
+  font-size: 20pt;
+  font-weight: bold;
+}
+
+/* VidDeck playout health in the status bar. */
+QLabel#avSyncStatus[healthState="ok"], QLabel#ioSyncStatus[healthState="ok"], QLabel#frameDropStatus[healthState="ok"] {
+  color: #2BD1BE;
+}
+QLabel#avSyncStatus[healthState="warn"], QLabel#ioSyncStatus[healthState="warn"] {
+  color: #F2C94C;
+}
+QLabel#frameDropStatus[healthState="bad"] {
+  color: #FF4A40;
+  font-weight: bold;
+}
+
+/* VidDeck 1.14.4: one look for every check box, radio button and step
+   button. An unchecked box keeps a visible outline, and step arrows are
+   white in every state (a disabled control greys its value instead). */
+QCheckBox::indicator,
+QGroupBox::indicator,
+QRadioButton::indicator {
+  width: 15px;
+  height: 15px;
+  background: #16191D;
+  border: 1px solid #8A8D96;
+  border-radius: 2px;
+}
+QRadioButton::indicator {
+  border-radius: 8px;
+}
+QCheckBox::indicator:hover,
+QGroupBox::indicator:hover,
+QRadioButton::indicator:hover {
+  border-color: #2BD1BE;
+}
+QCheckBox::indicator:checked,
+QGroupBox::indicator:checked {
+  background: #14857A;
+  border-color: #2BD1BE;
+  image: url(:/vtrpon/apps/desktop/skins/viddeck-flat/check.svg);
+}
+QCheckBox::indicator:indeterminate {
+  background: #14857A;
+  border-color: #2BD1BE;
+}
+QRadioButton::indicator:checked {
+  background: #14857A;
+  border-color: #2BD1BE;
+  image: url(:/vtrpon/apps/desktop/skins/viddeck-flat/radio_checked.svg);
+}
+QCheckBox::indicator:disabled,
+QGroupBox::indicator:disabled,
+QRadioButton::indicator:disabled {
+  background: #1A1D21;
+  border-color: #5A5E68;
+}
+QCheckBox::indicator:checked:disabled,
+QGroupBox::indicator:checked:disabled,
+QRadioButton::indicator:checked:disabled {
+  background: #2E5753;
+  border-color: #3F7770;
+}
+
+QToolButton[fadeDurationStepButton="true"]::up-arrow {
+  width: 8px;
+  height: 4px;
+  image: url(:/vtrpon/apps/desktop/skins/viddeck-flat/spin_up.svg);
+}
+QToolButton[fadeDurationStepButton="true"]::down-arrow {
+  width: 8px;
+  height: 4px;
+  image: url(:/vtrpon/apps/desktop/skins/viddeck-flat/spin_down.svg);
+}
+
+/* Native spin boxes everywhere use the same stacked white-arrow buttons
+   as the Settings dialog and the ON AIR F/I / F/O controls. */
+QAbstractSpinBox::up-button,
+QAbstractSpinBox::down-button {
+  subcontrol-origin: border;
+  width: 18px;
+  background: #2C3038;
+  border: 1px solid transparent;
+  border-radius: 2px;
+}
+QAbstractSpinBox::up-button {
+  subcontrol-position: top right;
+}
+QAbstractSpinBox::down-button {
+  subcontrol-position: bottom right;
+}
+QAbstractSpinBox::up-arrow {
+  width: 8px;
+  height: 4px;
+  image: url(:/vtrpon/apps/desktop/skins/viddeck-flat/spin_up.svg);
+}
+QAbstractSpinBox::down-arrow {
+  width: 8px;
+  height: 4px;
+  image: url(:/vtrpon/apps/desktop/skins/viddeck-flat/spin_down.svg);
+}
+QAbstractSpinBox::up-button:hover,
+QAbstractSpinBox::down-button:hover {
+  background: #3A3F48;
+}
+QAbstractSpinBox::up-button:pressed,
+QAbstractSpinBox::down-button:pressed {
+  background: #16191D;
+  border-color: #2BD1BE;
+}
+
+/* VidDeck 1.16: EDIT Apply (bottom of the deck). Amber while EDIT holds
+   changes that are not saved to the clip yet. */
+QPushButton#editApplyButton {
+    min-height: 20px;
+    padding: 0px 8px 2px 8px;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    background: #2C3038;
+    color: #E3E2E8;
+    font-weight: bold;
+}
+QPushButton#editApplyButton:hover { background: #343944; }
+QPushButton#editApplyButton:pressed { background: #16191D; }
+QPushButton#editApplyButton[applyPending="true"] {
+    background: #B06000;
+    border-color: #FDD663;
+    color: #FFFFFF;
+}
+QPushButton#editApplyButton[applyPending="true"]:pressed { background: #7A4300; }
+QPushButton#editApplyButton:disabled {
+    background: #202328;
+    color: #73757E;
+    border-color: transparent;
+}
+QPushButton#editApplyButton:focus { border: 2px solid #2BD1BE; }
+
+/* VidDeck 1.17 ShowTime: the EDIT counter after End. */
+QLabel#editTimeDisplay[showTimePastEnd="true"] {
+  color: #FF4A40;
+}

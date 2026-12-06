@@ -1,0 +1,35 @@
+#include <winver.h>
+
+// VidDeck 1.18: helper programs carry the VidDeck name too, so Windows
+// (Task Manager, the volume mixer, firewall prompts) shows VidDeck instead of
+// the bare vtr-pon-*.exe file name.
+1 ICON "@VTRPON_WINDOWS_ICON@"
+
+1 VERSIONINFO
+ FILEVERSION @VTRPON_WINDOWS_VERSION_COMMAS@
+ PRODUCTVERSION @VTRPON_WINDOWS_VERSION_COMMAS@
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS @VTRPON_WINDOWS_FILE_FLAGS@
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+ FILESUBTYPE VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName", "Fukuoka Shimin Hall Service, Inc."
+            VALUE "FileDescription", "@VIDDECK_HELPER_DESCRIPTION@"
+            VALUE "FileVersion", "@VTRPON_APP_VERSION@"
+            VALUE "InternalName", "@VIDDECK_HELPER_FILE@"
+            VALUE "LegalCopyright", "VidDeck (c) 2026 TOSHIYA INOUE. Fork of VTR-PON (c) 2026 Tetsu Suzuki / Pondashi. MPL-2.0"
+            VALUE "OriginalFilename", "@VIDDECK_HELPER_FILE@.exe"
+            VALUE "ProductName", "VidDeck"
+            VALUE "ProductVersion", "@VTRPON_APP_VERSION@"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END

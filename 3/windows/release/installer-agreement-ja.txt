@@ -1,0 +1,27 @@
+VidDeck ライセンス条件
+
+VidDeck は、Tetsu Suzuki 氏（Pondashi）が開発した VTR-PON3 のフォーク（派生版）です。TOSHIYA INOUE がフォークとして開発しています。Pondashi の公式配布物ではなく、Pondashi は VidDeck のサポートを行いません。下の同意を選ぶと、以下のライセンス条件に同意したことになります。
+
+ライセンス
+VTR-PON 本体の自作コード（Copyright (c) 2026 Tetsu Suzuki）と、それを改変・追加した VidDeck のコード（Copyright (c) 2026 TOSHIYA INOUE）には Mozilla Public License 2.0（MPL-2.0）が適用され、全文を以下に掲載します。テストパターンには別の条件があります。第三者製の構成要素にもそれぞれのライセンスが適用されます。対象範囲、通知、ライセンス全文はインストール後の LICENSE/README.html で確認できます。
+
+ソースコード
+VidDeck はオープンソースとして無償で配布します。ソースは GitHub（https://github.com/asthenic111/VidDeck）で公開し、公開先と対応するコミットをインストール後の LICENSE/LOCAL-BUILD.txt に記載します。
+
+特許と商標
+同梱の FFmpeg は H.264・HEVC・AAC などのデコーダーを含みます。これらの方式には特許が存在し、国や利用形態によっては特許のライセンスが必要になる場合があります。VidDeck の配布は特許のライセンスを付与しません。Stream Deck と Elgato は Corsair Memory, Inc. の商標です。VidDeck は Corsair・Elgato の推奨・保証を受けたものではありません。Roland は Roland Corporation の商標です。VidDeck は Roland の推奨・保証を受けたものではありません。
+
+Microsoft 再頒布ファイル
+同梱の Microsoft 再頒布ファイル（Visual C++ ランタイム、D3Dcompiler_47.dll、dxcompiler.dll、dxil.dll）は Microsoft の再頒布条件に従います。改変、および法令で認められる範囲を除くリバースエンジニアリング・逆アセンブル・逆コンパイルを禁じます。Microsoft はこれらについて保証・サポートを行いません。
+
+通信について
+VidDeck は更新の確認、利用状況の送信、アドオンのダウンロードを行いません。
+
+アドオン
+インストーラーには、NDI® アドオンの VidDeck 版が addon-packages フォルダーのパッケージとして含まれます。VidDeck と一緒には導入されず、「設定 → アドオン」で「インストール」ボタンを押し、そのライセンス文書に同意したときだけ導入されます。Tetsu Suzuki 氏によるアドオンのコードと VidDeck の変更には MIT License が適用され、NDI の SDK から生成したコードにはパッケージに収録した通知が適用されます。インストーラーには SDK、NDI Runtime・NDI Tools は含まれません。これらは NDI から入手し、ご自身で条件に同意してください。VidDeck は NDI の推奨・保証を受けたものではありません。
+
+NDI® 利用条件（NDI SDK 使用許諾契約 第 3(d) 項）
+VidDeck の NDI® 出力（同梱の NDI プラグイン。NDI Runtime を利用）と NDI アドオンは NDI® SDK を使用しています。法令により制限が認められない範囲、または NDI が明示的に許諾した範囲を除き、次の行為を禁止します。(i) NDI の SDK・Specific SDK・NDI 製品またはその一部の改変。(ii) それらまたはその一部、およびそれらが使うプロトコル（ネットワークでの送受信、物理・仮想マシンの内外での利用を含む）のリバースエンジニアリング、逆アセンブル、再コンパイル、またはその試み。(iii) それらの技術的制限の回避。(iv) それらに含まれる所有権の通知や表示の除去、不明瞭化、改変。NDI およびそのライセンサーは一切の保証を行わず、適用法が認める範囲で、本製品の利用から生じる直接・間接・付随的・結果的な損害の責任を負いません。米国の輸出関連法令を遵守し、本製品またはその一部を米国法に反して直接・間接に輸出してはなりません。本製品を使って NDI 対応製品を開発する第三者の開発者は、NDI SDK の使用許諾に従い、最新かつ完全な NDI 互換性を保ち、この第 3(d) 項の条件を自身の使用許諾契約に含める必要があります。
+Copyright (C) 2023-2026 Vizrt NDI AB. NDI の契約が求める著作権者表記：NDI, Inc. NDI® は Vizrt NDI AB の登録商標です。https://ndi.video/
+
+MOZILLA PUBLIC LICENSE 2.0（原文）

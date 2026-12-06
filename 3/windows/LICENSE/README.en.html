@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>VidDeck - Licenses and source code</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:1000px;margin:40px auto;padding:0 20px;color:#222}a{color:#165ca1}h2{margin-top:2em}li{margin:.3em 0}code{overflow-wrap:anywhere}details{margin:12px 0;border:1px solid #ddd;padding:10px}summary{cursor:pointer}</style>
+<p><em>This is an English translation of <a href="README.html">README.html</a>; if they differ, the Japanese original prevails.</em></p>
+<h1>VidDeck licenses and source code</h1>
+<p>VidDeck is a fork (derivative version) of VTR-PON3, developed by Mr. Tetsu Suzuki (Pondashi). It is developed as a fork by TOSHIYA INOUE and is not an official Pondashi release.</p>
+<ul><li>VidDeck modifications and additions: Copyright (c) 2026 TOSHIYA INOUE</li>
+<li>Original VTR-PON parts: Copyright (c) 2026 Tetsu Suzuki</li></ul>
+<p>The VidDeck modifications and additions are also offered under the same terms as the original VTR-PON:</p>
+<ul><li>Self-authored parts of the application: <a href="MPL-2.0.txt">MPL-2.0</a></li>
+<li>Bundled self-authored test patterns: <a href="CC0-1.0.txt">CC0-1.0</a></li></ul>
+<p>For the scope, see the <a href="README.en.md">README</a>; for the scope of third-party code, see the <a href="THIRD-PARTY-NOTICES.en.md">third-party notices</a>. The MIT text for the self-authored parts of the bundled add-ons is included in each package.</p>
+<p>The VidDeck installer bundles the VidDeck edition <strong>1.1.0</strong> of the NDI® add-on as a package in the <code>addon-packages</code> folder. It is not built into the application; it is installed only when the user presses its "Install" button in "Settings → Add-ons" and agrees to the terms of use and notices contained in the package. The SDK and NDI Runtime / NDI Tools are not bundled. VidDeck 1.29.0 removed the ATEM and DeckLink add-ons and the virtual camera.</p>
+<p>The self-authored parts of the add-on (Copyright (c) 2026 Tetsu Suzuki) and the VidDeck modifications (Copyright (c) 2026 TOSHIYA INOUE) are under MIT. The ID and file name of the VidDeck edition is <code>viddeck-network-video-addon</code>; the table below shows the upstream repository it is based on. Code generated from the SDK is subject to the SDK notices, and the scope is explained in <code>licenses/</code> of the package (the original commit is recorded in <code>licenses/RELEASE-SOURCE.md</code>).</p>
+<table>
+<tr><th>Add-on</th><th>Original source</th><th>SDK used for generation</th><th>Software required for use</th></tr>
+<tr><td>Network Video (NDI® compatible) 1.1.0</td><td><a href="https://github.com/pondashicom/vtr-pon-network-video-addon">vtr-pon-network-video-addon</a></td><td>NDI 6 SDK 6.4.0.2</td><td>NDI 6 Runtime (<a href="https://ndi.video/">ndi.video</a>)</td></tr>
+</table>
+<p>Use of the NDI add-on is subject to the conditions of section 3(d) of the NDI SDK License Agreement (also included in the add-on's <code>licenses/NDI-TERMS.md</code> and in the installer's license agreement). NDI® is a registered trademark of Vizrt NDI AB. For details, see <a href="https://ndi.video/">https://ndi.video/</a>. VidDeck and the add-on are not endorsed or warranted by NDI.</p>
+<p>VidDeck uses shared libraries such as Qt and GStreamer. The VidDeck terms do not restrict replacing them with compatible modified versions, or the reverse engineering necessary to debug such modifications. After exiting the application, replace the DLLs, for Qt next to the EXE and in each plug-in directory, and for GStreamer in gstreamer/bin and gstreamer/lib/gstreamer-1.0.</p>
+<p>This software uses libraries from the FFmpeg project under the LGPLv2.1 or later. This software is based in part on the work of the Independent JPEG Group. Parts of this software are copyright (c) The FreeType Project (www.freetype.org). All rights reserved.</p>
+<h2>Trademarks</h2>
+<p>Stream Deck and Elgato are trademarks of Corsair Memory, Inc. VidDeck controls the Stream Deck directly over USB, but is not endorsed or warranted by Corsair or Elgato. Roland is a trademark of Roland Corporation. VidDeck is not endorsed or warranted by Roland.</p>
+<h2>Microsoft redistributable files</h2>
+<p>The bundled Microsoft redistributable files (Visual C++ runtime, D3Dcompiler_47.dll, dxcompiler.dll, dxil.dll) are subject to Microsoft's redistribution terms. Modification, and reverse engineering, disassembly or decompilation except to the extent permitted by law, are prohibited. Microsoft provides no warranty or support for these files. The Visual C++ runtime files are unmodified copies from the redistributable folder (Microsoft.VC143.CRT) of Visual Studio 2022 Build Tools, distributed under the Distributable Code terms of the Visual Studio Community 2022 license that applies to the author (an individual developer of an open-source project; see <a href="third-party/microsoft/">third-party/microsoft</a>).</p>
+<h2>Patents</h2>
+<p>VidDeck is distributed free of charge as open source. The bundled FFmpeg (LGPL) includes decoders such as H.264, HEVC and AAC. Patents exist for these formats, and depending on the country and the type of use (such as broadcasting or streaming for business), a patent license may be required. The distribution of VidDeck does not grant any patent license.</p>
+<h2>Source code</h2>
+<p>The VidDeck source is published on GitHub (<a href="https://github.com/asthenic111/VidDeck">https://github.com/asthenic111/VidDeck</a>). The publication location and the commit corresponding to this distribution are recorded in <code>LOCAL-BUILD.txt</code>. This page also points to the <a href="https://github.com/pondashicom/vtr-pon/tree/main/3/windows">application source</a> and <a href="https://github.com/pondashicom/vtr-pon/blob/main/3/windows/BUILDING.md">build instructions</a> of the upstream VTR-PON it is based on, and to the <a href="THIRD-PARTY-SOURCES.en.md">version-pinned third-party source locations</a>.</p>
+<details><summary>bzip2 1.0.8</summary><a href="https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz">bzip2-1.0.8.tar.gz</a><br>SHA-256: <code>ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269</code></details>
+<details><summary>cerbero 1.28.9</summary><a href="https://codeload.github.com/GStreamer/cerbero/tar.gz/refs/tags/1.28.9">cerbero-1.28.9.tar.gz</a><br>SHA-256: <code>9828ad201be3a6a81ba8478e98c3262df656ea1b4e4fdb66fc25fd474408359b</code></details>
+<details><summary>ffmpeg 7.1</summary><a href="https://ffmpeg.org/releases/ffmpeg-7.1.tar.xz">ffmpeg-7.1.tar.xz</a><br>SHA-256: <code>40973d44970dbc83ef302b0609f2e74982be2d85916dd2ee7472d30678a7abe6</code></details>
+<details><summary>flac 1.4.3</summary><a href="https://downloads.xiph.org/releases/flac/flac-1.4.3.tar.xz">flac-1.4.3.tar.xz</a><br>SHA-256: <code>6c58e69cd22348f441b861092b825e591d0b822e106de6eb0ee4d05d27205b70</code></details>
+<details><summary>glib 2.82.4</summary><a href="https://download.gnome.org/sources/glib/2.82/glib-2.82.4.tar.xz">glib-2.82.4.tar.xz</a><br>SHA-256: <code>37dd0877fe964cd15e9a2710b044a1830fb1bd93652a6d0cb6b8b2dff187c709</code></details>
+<details><summary>graphene 1.10.8</summary><a href="https://github.com/ebassi/graphene/archive/1.10.8.tar.gz">graphene-1.10.8.tar.gz</a><br>SHA-256: <code>922dc109d2dc5dc56617a29bd716c79dd84db31721a8493a13a5f79109a4a4ed</code></details>
+<details><summary>gst-libav 1.28.9</summary><a href="https://gstreamer.freedesktop.org/src/gst-libav/gst-libav-1.28.9.tar.xz">gst-libav-1.28.9.tar.xz</a><br>SHA-256: <code>4b3df21fa70972a80891d2298cf32c14a62c3db4483d545c7ac018230399186b</code></details>
+<details><summary>gst-plugins-bad 1.28.9</summary><a href="https://gstreamer.freedesktop.org/src/gst-plugins-bad/gst-plugins-bad-1.28.9.tar.xz">gst-plugins-bad-1.28.9.tar.xz</a><br>SHA-256: <code>4a4e0b7bf84f868378c48f143a7ac3a98923b488a5b74f1a35ba46bc3c43f6b1</code></details>
+<details><summary>gst-plugins-base 1.28.9</summary><a href="https://gstreamer.freedesktop.org/src/gst-plugins-base/gst-plugins-base-1.28.9.tar.xz">gst-plugins-base-1.28.9.tar.xz</a><br>SHA-256: <code>c1fda668b520e6aef763c0eb962c032c9fe52bce322e8b00c69b4e9e847bddc1</code></details>
+<details><summary>gst-plugins-good 1.28.9</summary><a href="https://gstreamer.freedesktop.org/src/gst-plugins-good/gst-plugins-good-1.28.9.tar.xz">gst-plugins-good-1.28.9.tar.xz</a><br>SHA-256: <code>e518cd97483706a252e95e60312a22d23dec6f5e7673af6f5bde719c3a9ca7f4</code></details>
+<details><summary>gst-plugins-rs 0.15.4 (gstreamer-1.28.9 / 5d373ca6853603b5ca7a3167098c75847683d0b9)</summary><a href="https://gitlab.freedesktop.org/gstreamer/gst-plugins-rs/-/archive/gstreamer-1.28.9/gst-plugins-rs-gstreamer-1.28.9.tar.gz">gst-plugins-rs-gstreamer-1.28.9.tar.gz</a><br>SHA-256: <code>b7560160850558d9fc3a85a57cec44914ae3be832ce8dc0eb966b4064d6b7ae9</code></details>
+<details><summary>gstreamer 1.28.9</summary><a href="https://gstreamer.freedesktop.org/src/gstreamer/gstreamer-1.28.9.tar.xz">gstreamer-1.28.9.tar.xz</a><br>SHA-256: <code>6dbf744f583131a34845cc641e803843766a9ba80ce00378a9043fd6d8d5fb38</code></details>
+<details><summary>gstreamer-rs 0.25.3 (50d71e64ce6153a4dda06fc03f09eb2755fb9285)</summary><a href="https://gitlab.freedesktop.org/gstreamer/gstreamer-rs/-/archive/50d71e64ce6153a4dda06fc03f09eb2755fb9285/gstreamer-rs-50d71e64ce6153a4dda06fc03f09eb2755fb9285.tar.gz">gstreamer-rs-50d71e64ce6153a4dda06fc03f09eb2755fb9285.tar.gz</a><br>SHA-256: <code>2cdc53461fbbe79100bd7b8862ecc3cf3534e5d4e549c2c94f5d473d7190a031</code></details>
+<details><summary>gtk-rs-core 0.22.10 (08a30b9cccafc82194cb24df13806a176f20b0ae)</summary><a href="https://codeload.github.com/gtk-rs/gtk-rs-core/tar.gz/08a30b9cccafc82194cb24df13806a176f20b0ae">gtk-rs-core-08a30b9cccafc82194cb24df13806a176f20b0ae.tar.gz</a><br>SHA-256: <code>617d6d58301e9c61ae9f3179db2f89438378ce14fa808e65bf79cff6911dc9f1</code></details>
+<details><summary>libffi 3.2.9999.5</summary><a href="https://gitlab.freedesktop.org/gstreamer/meson-ports/libffi/-/archive/meson-3.2.9999.5/libffi-meson-3.2.9999.5.tar.bz2">libffi-3.2.9999.5.tar.bz2</a><br>SHA-256: <code>b4d403932a8860589e571300e807e40bb4f7d9d2630c8ec19c29fb9e7b0fd227</code></details>
+<details><summary>libjpeg-turbo 3.1.0</summary><a href="https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/3.1.0/libjpeg-turbo-3.1.0.tar.gz">libjpeg-turbo-3.1.0.tar.gz</a><br>SHA-256: <code>9564c72b1dfd1d6fe6274c5f95a8d989b59854575d4bbee44ade7bc17aa9bc93</code></details>
+<details><summary>libogg 1.3.5</summary><a href="https://downloads.xiph.org/releases/ogg/libogg-1.3.5.tar.xz">libogg-1.3.5.tar.xz</a><br>SHA-256: <code>c4d91be36fc8e54deae7575241e03f4211eb102afb3fc0775fbbc1b740016705</code></details>
+<details><summary>libpng 1.6.56</summary><a href="https://downloads.sourceforge.net/libpng/libpng-1.6.56.tar.xz">libpng-1.6.56.tar.xz</a><br>SHA-256: <code>f7d8bf1601b7804f583a254ab343a6549ca6cf27d255c302c47af2d9d36a6f18</code></details>
+<details><summary>libvorbis 1.3.7</summary><a href="https://downloads.xiph.org/releases/vorbis/libvorbis-1.3.7.tar.xz">libvorbis-1.3.7.tar.xz</a><br>SHA-256: <code>b33cc4934322bcbf6efcbacf49e3ca01aadbea4114ec9589d1b1e9d20f72954b</code></details>
+<details><summary>llvm 3.6.2</summary><a href="https://releases.llvm.org/3.6.2/llvm-3.6.2.src.tar.xz">llvm-3.6.2.src.tar.xz</a><br>SHA-256: <code>f60dc158bfda6822de167e87275848969f0558b3134892ff54fced87e4667b94</code></details>
+<details><summary>mesa 11.2.2</summary><a href="https://archive.mesa3d.org/older-versions/11.x/11.2.2/mesa-11.2.2.tar.xz">mesa-11.2.2.tar.xz</a><br>SHA-256: <code>40e148812388ec7c6d7b6657d5a16e2e8dabba8b97ddfceea5197947647bdfb4</code></details>
+<details><summary>mpg123 1.32.7</summary><a href="https://downloads.sourceforge.net/mpg123/mpg123-1.32.7.tar.bz2">mpg123-1.32.7.tar.bz2</a><br>SHA-256: <code>3c8919243707951cac0e3c39bbf28653bcaffc43c98ff16801a27350db8f0f21</code></details>
+<details><summary>opus 1.5.2</summary><a href="https://downloads.xiph.org/releases/opus/opus-1.5.2.tar.gz">opus-1.5.2.tar.gz</a><br>SHA-256: <code>65c1d2f78b9f2fb20082c38cbe47c951ad5839345876e46941612ee87f9a7ce1</code></details>
+<details><summary>orc 0.4.42</summary><a href="https://gstreamer.freedesktop.org/src/orc/orc-0.4.42.tar.xz">orc-0.4.42.tar.xz</a><br>SHA-256: <code>7ec912ab59af3cc97874c456a56a8ae1eec520c385ec447e8a102b2bd122c90c</code></details>
+<details><summary>pcre2 10.42</summary><a href="https://github.com/PhilipHazel/pcre2/releases/download/pcre2-10.42/pcre2-10.42.tar.bz2">pcre2-10.42.tar.bz2</a><br>SHA-256: <code>8d36cd8cb6ea2a4c2bb358ff6411b0c788633a2a45dabbf1aeb4b701d1b5e840</code></details>
+<details><summary>proxy-libintl 0.5</summary><a href="https://github.com/frida/proxy-libintl/archive/refs/tags/0.5.tar.gz">proxy-libintl-0.5.tar.gz</a><br>SHA-256: <code>f7a1cbd7579baaf575c66f9d99fb6295e9b0684a28b095967cfda17857595303</code></details>
+<details><summary>qtbase 6.8.3</summary><a href="https://download.qt.io/archive/qt/6.8/6.8.3/submodules/qtbase-everywhere-src-6.8.3.tar.xz">qtbase-everywhere-src-6.8.3.tar.xz</a><br>SHA-256: <code>56001b905601bb9023d399f3ba780d7fa940f3e4861e496a7c490331f49e0b80</code></details>
+<details><summary>qtsvg 6.8.3</summary><a href="https://download.qt.io/archive/qt/6.8/6.8.3/submodules/qtsvg-everywhere-src-6.8.3.tar.xz">qtsvg-everywhere-src-6.8.3.tar.xz</a><br>SHA-256: <code>35eb516460f00f264eb504baa253432384351cf23fb9980a5857190e8deef438</code></details>
+<details><summary>zlib 1.3.1</summary><a href="https://zlib.net/fossils/zlib-1.3.1.tar.gz">zlib-1.3.1.tar.gz</a><br>SHA-256: <code>9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23</code></details>
+<h2>Third-party copyright notices and original license texts</h2>
+<details><summary>qtbase 6.8.3 - LGPL-3.0-only</summary><ul>
+<li><a href="third-party/qt/ATTRIBUTIONS.md">third-party/qt/ATTRIBUTIONS.md</a></li>
+<li><a href="third-party/qt/BSD-3-Clause.txt">third-party/qt/BSD-3-Clause.txt</a></li>
+<li><a href="third-party/qt/GPL-3.0-only.txt">third-party/qt/GPL-3.0-only.txt</a></li>
+<li><a href="third-party/qt/LGPL-3.0-only.txt">third-party/qt/LGPL-3.0-only.txt</a></li>
+<li><a href="third-party/qt/aglfn/AGLFN_LICENSE.txt">third-party/qt/aglfn/AGLFN_LICENSE.txt</a></li>
+<li><a href="third-party/qt/aglfn/attribution.json">third-party/qt/aglfn/attribution.json</a></li>
+<li><a href="third-party/qt/blake2/COPYING">third-party/qt/blake2/COPYING</a></li>
+<li><a href="third-party/qt/blake2/attribution.json">third-party/qt/blake2/attribution.json</a></li>
+<li><a href="third-party/qt/d3d12memoryallocator/LICENSE.txt">third-party/qt/d3d12memoryallocator/LICENSE.txt</a></li>
+<li><a href="third-party/qt/d3d12memoryallocator/attribution.json">third-party/qt/d3d12memoryallocator/attribution.json</a></li>
+<li><a href="third-party/qt/doubleconversion/LICENSE">third-party/qt/doubleconversion/LICENSE</a></li>
+<li><a href="third-party/qt/doubleconversion/attribution.json">third-party/qt/doubleconversion/attribution.json</a></li>
+<li><a href="third-party/qt/easing/LICENSE">third-party/qt/easing/LICENSE</a></li>
+<li><a href="third-party/qt/easing/attribution.json">third-party/qt/easing/attribution.json</a></li>
+<li><a href="third-party/qt/freetype-bdf/BDF-LICENSE.txt">third-party/qt/freetype-bdf/BDF-LICENSE.txt</a></li>
+<li><a href="third-party/qt/freetype-bdf/attribution.json">third-party/qt/freetype-bdf/attribution.json</a></li>
+<li><a href="third-party/qt/freetype-pcf/PCF-LICENSE.txt">third-party/qt/freetype-pcf/PCF-LICENSE.txt</a></li>
+<li><a href="third-party/qt/freetype-pcf/attribution.json">third-party/qt/freetype-pcf/attribution.json</a></li>
+<li><a href="third-party/qt/freetype-zlib/ZLIB-LICENSE.txt">third-party/qt/freetype-zlib/ZLIB-LICENSE.txt</a></li>
+<li><a href="third-party/qt/freetype-zlib/attribution.json">third-party/qt/freetype-zlib/attribution.json</a></li>
+<li><a href="third-party/qt/freetype/LICENSE.txt">third-party/qt/freetype/LICENSE.txt</a></li>
+<li><a href="third-party/qt/freetype/attribution.json">third-party/qt/freetype/attribution.json</a></li>
+<li><a href="third-party/qt/grayraster/LICENSE.txt">third-party/qt/grayraster/LICENSE.txt</a></li>
+<li><a href="third-party/qt/grayraster/attribution.json">third-party/qt/grayraster/attribution.json</a></li>
+<li><a href="third-party/qt/harfbuzz-ng/COPYING">third-party/qt/harfbuzz-ng/COPYING</a></li>
+<li><a href="third-party/qt/harfbuzz-ng/attribution.json">third-party/qt/harfbuzz-ng/attribution.json</a></li>
+<li><a href="third-party/qt/iaccessible2/LICENSE">third-party/qt/iaccessible2/LICENSE</a></li>
+<li><a href="third-party/qt/iaccessible2/attribution.json">third-party/qt/iaccessible2/attribution.json</a></li>
+<li><a href="third-party/qt/icc-srgb-color-profile/LICENSE.txt">third-party/qt/icc-srgb-color-profile/LICENSE.txt</a></li>
+<li><a href="third-party/qt/icc-srgb-color-profile/attribution.json">third-party/qt/icc-srgb-color-profile/attribution.json</a></li>
+<li><a href="third-party/qt/libjpeg/BSD-3-Clause.txt">third-party/qt/libjpeg/BSD-3-Clause.txt</a></li>
+<li><a href="third-party/qt/libjpeg/COPYRIGHT.txt">third-party/qt/libjpeg/COPYRIGHT.txt</a></li>
+<li><a href="third-party/qt/libjpeg/IJG.txt">third-party/qt/libjpeg/IJG.txt</a></li>
+<li><a href="third-party/qt/libjpeg/LICENSE">third-party/qt/libjpeg/LICENSE</a></li>
+<li><a href="third-party/qt/libjpeg/attribution.json">third-party/qt/libjpeg/attribution.json</a></li>
+<li><a href="third-party/qt/libjpeg/ijg-license.txt">third-party/qt/libjpeg/ijg-license.txt</a></li>
+<li><a href="third-party/qt/libpng/LICENSE">third-party/qt/libpng/LICENSE</a></li>
+<li><a href="third-party/qt/libpng/attribution.json">third-party/qt/libpng/attribution.json</a></li>
+<li><a href="third-party/qt/libpsl/LICENSE.chromium">third-party/qt/libpsl/LICENSE.chromium</a></li>
+<li><a href="third-party/qt/libpsl/attribution.json">third-party/qt/libpsl/attribution.json</a></li>
+<li><a href="third-party/qt/md4/CC0-1.0.txt">third-party/qt/md4/CC0-1.0.txt</a></li>
+<li><a href="third-party/qt/md4/attribution.json">third-party/qt/md4/attribution.json</a></li>
+<li><a href="third-party/qt/md4c/LICENSE.md">third-party/qt/md4c/LICENSE.md</a></li>
+<li><a href="third-party/qt/md4c/attribution.json">third-party/qt/md4c/attribution.json</a></li>
+<li><a href="third-party/qt/md5/CC0-1.0.txt">third-party/qt/md5/CC0-1.0.txt</a></li>
+<li><a href="third-party/qt/md5/attribution.json">third-party/qt/md5/attribution.json</a></li>
+<li><a href="third-party/qt/opengl-es2-headers/KHRONOS_LICENSE.txt">third-party/qt/opengl-es2-headers/KHRONOS_LICENSE.txt</a></li>
+<li><a href="third-party/qt/opengl-es2-headers/attribution.json">third-party/qt/opengl-es2-headers/attribution.json</a></li>
+<li><a href="third-party/qt/opengl-headers/KHRONOS_LICENSE.txt">third-party/qt/opengl-headers/KHRONOS_LICENSE.txt</a></li>
+<li><a href="third-party/qt/opengl-headers/attribution.json">third-party/qt/opengl-headers/attribution.json</a></li>
+<li><a href="third-party/qt/pcre2-sljit/LICENCE-SLJIT">third-party/qt/pcre2-sljit/LICENCE-SLJIT</a></li>
+<li><a href="third-party/qt/pcre2-sljit/attribution.json">third-party/qt/pcre2-sljit/attribution.json</a></li>
+<li><a href="third-party/qt/pcre2/LICENCE.md">third-party/qt/pcre2/LICENCE.md</a></li>
+<li><a href="third-party/qt/pcre2/attribution.json">third-party/qt/pcre2/attribution.json</a></li>
+<li><a href="third-party/qt/psl-data/PSL-LICENSE.txt">third-party/qt/psl-data/PSL-LICENSE.txt</a></li>
+<li><a href="third-party/qt/psl-data/attribution.json">third-party/qt/psl-data/attribution.json</a></li>
+<li><a href="third-party/qt/rfc6234/LICENSE">third-party/qt/rfc6234/LICENSE</a></li>
+<li><a href="third-party/qt/rfc6234/attribution.json">third-party/qt/rfc6234/attribution.json</a></li>
+<li><a href="third-party/qt/rhi-miniengine-d3d12-mipmap/MiniEngine_LICENSE.txt">third-party/qt/rhi-miniengine-d3d12-mipmap/MiniEngine_LICENSE.txt</a></li>
+<li><a href="third-party/qt/rhi-miniengine-d3d12-mipmap/attribution.json">third-party/qt/rhi-miniengine-d3d12-mipmap/attribution.json</a></li>
+<li><a href="third-party/qt/sha1/LicenseRef-SHA1-Public-Domain.txt">third-party/qt/sha1/LicenseRef-SHA1-Public-Domain.txt</a></li>
+<li><a href="third-party/qt/sha1/attribution.json">third-party/qt/sha1/attribution.json</a></li>
+<li><a href="third-party/qt/sha3_endian/BRG_ENDIAN_LICENSE">third-party/qt/sha3_endian/BRG_ENDIAN_LICENSE</a></li>
+<li><a href="third-party/qt/sha3_endian/attribution.json">third-party/qt/sha3_endian/attribution.json</a></li>
+<li><a href="third-party/qt/sha3_keccak/CC0_LICENSE">third-party/qt/sha3_keccak/CC0_LICENSE</a></li>
+<li><a href="third-party/qt/sha3_keccak/attribution.json">third-party/qt/sha3_keccak/attribution.json</a></li>
+<li><a href="third-party/qt/siphash/CC0-1.0.txt">third-party/qt/siphash/CC0-1.0.txt</a></li>
+<li><a href="third-party/qt/siphash/attribution.json">third-party/qt/siphash/attribution.json</a></li>
+<li><a href="third-party/qt/smooth-scaling-algorithm/QIMAGETRANSFORM_LICENSE.txt">third-party/qt/smooth-scaling-algorithm/QIMAGETRANSFORM_LICENSE.txt</a></li>
+<li><a href="third-party/qt/smooth-scaling-algorithm/attribution.json">third-party/qt/smooth-scaling-algorithm/attribution.json</a></li>
+<li><a href="third-party/qt/tika-mimetypes/Apache-2.0.txt">third-party/qt/tika-mimetypes/Apache-2.0.txt</a></li>
+<li><a href="third-party/qt/tika-mimetypes/attribution.json">third-party/qt/tika-mimetypes/attribution.json</a></li>
+<li><a href="third-party/qt/tinycbor/LICENSE">third-party/qt/tinycbor/LICENSE</a></li>
+<li><a href="third-party/qt/tinycbor/attribution.json">third-party/qt/tinycbor/attribution.json</a></li>
+<li><a href="third-party/qt/unicode-character-database/Unicode-3.0.txt">third-party/qt/unicode-character-database/Unicode-3.0.txt</a></li>
+<li><a href="third-party/qt/unicode-character-database/attribution.json">third-party/qt/unicode-character-database/attribution.json</a></li>
+<li><a href="third-party/qt/unicode-cldr/Unicode-3.0.txt">third-party/qt/unicode-cldr/Unicode-3.0.txt</a></li>
+<li><a href="third-party/qt/unicode-cldr/attribution.json">third-party/qt/unicode-cldr/attribution.json</a></li>
+<li><a href="third-party/qt/vulkan-xml-spec/LICENSE.txt">third-party/qt/vulkan-xml-spec/LICENSE.txt</a></li>
+<li><a href="third-party/qt/vulkan-xml-spec/attribution.json">third-party/qt/vulkan-xml-spec/attribution.json</a></li>
+<li><a href="third-party/qt/vulkanmemoryallocator/LICENSE.txt">third-party/qt/vulkanmemoryallocator/LICENSE.txt</a></li>
+<li><a href="third-party/qt/vulkanmemoryallocator/attribution.json">third-party/qt/vulkanmemoryallocator/attribution.json</a></li>
+<li><a href="third-party/qt/webgradients/WEBGRADIENTS_LICENSE.txt">third-party/qt/webgradients/WEBGRADIENTS_LICENSE.txt</a></li>
+<li><a href="third-party/qt/webgradients/attribution.json">third-party/qt/webgradients/attribution.json</a></li>
+<li><a href="third-party/qt/wintab/LicenseRef-Lcs-Telegraphics.txt">third-party/qt/wintab/LicenseRef-Lcs-Telegraphics.txt</a></li>
+<li><a href="third-party/qt/wintab/attribution.json">third-party/qt/wintab/attribution.json</a></li>
+<li><a href="third-party/qt/xserverhelper/XCONSORTIUM_LICENSE.txt">third-party/qt/xserverhelper/XCONSORTIUM_LICENSE.txt</a></li>
+<li><a href="third-party/qt/xserverhelper/attribution.json">third-party/qt/xserverhelper/attribution.json</a></li>
+<li><a href="third-party/qt/xsvg/XSVG_LICENSE.txt">third-party/qt/xsvg/XSVG_LICENSE.txt</a></li>
+<li><a href="third-party/qt/xsvg/attribution.json">third-party/qt/xsvg/attribution.json</a></li>
+<li><a href="third-party/qt/zlib/LICENSE">third-party/qt/zlib/LICENSE</a></li>
+<li><a href="third-party/qt/zlib/attribution.json">third-party/qt/zlib/attribution.json</a></li>
+</ul></details>
+<details><summary>qtsvg 6.8.3 - LGPL-3.0-only</summary><ul>
+<li><a href="third-party/qt/ATTRIBUTIONS.md">third-party/qt/ATTRIBUTIONS.md</a></li>
+<li><a href="third-party/qt/BSD-3-Clause.txt">third-party/qt/BSD-3-Clause.txt</a></li>
+<li><a href="third-party/qt/GPL-3.0-only.txt">third-party/qt/GPL-3.0-only.txt</a></li>
+<li><a href="third-party/qt/LGPL-3.0-only.txt">third-party/qt/LGPL-3.0-only.txt</a></li>
+<li><a href="third-party/qt/aglfn/AGLFN_LICENSE.txt">third-party/qt/aglfn/AGLFN_LICENSE.txt</a></li>
+<li><a href="third-party/qt/aglfn/attribution.json">third-party/qt/aglfn/attribution.json</a></li>
+<li><a href="third-party/qt/blake2/COPYING">third-party/qt/blake2/COPYING</a></li>
+<li><a href="third-party/qt/blake2/attribution.json">third-party/qt/blake2/attribution.json</a></li>
+<li><a href="third-party/qt/d3d12memoryallocator/LICENSE.txt">third-party/qt/d3d12memoryallocator/LICENSE.txt</a></li>
+<li><a href="third-party/qt/d3d12memoryallocator/attribution.json">third-party/qt/d3d12memoryallocator/attribution.json</a></li>
+<li><a href="third-party/qt/doubleconversion/LICENSE">third-party/qt/doubleconversion/LICENSE</a></li>
+<li><a href="third-party/qt/doubleconversion/attribution.json">third-party/qt/doubleconversion/attribution.json</a></li>
+<li><a href="third-party/qt/easing/LICENSE">third-party/qt/easing/LICENSE</a></li>
+<li><a href="third-party/qt/easing/attribution.json">third-party/qt/easing/attribution.json</a></li>
+<li><a href="third-party/qt/freetype-bdf/BDF-LICENSE.txt">third-party/qt/freetype-bdf/BDF-LICENSE.txt</a></li>
+<li><a href="third-party/qt/freetype-bdf/attribution.json">third-party/qt/freetype-bdf/attribution.json</a></li>
+<li><a href="third-party/qt/freetype-pcf/PCF-LICENSE.txt">third-party/qt/freetype-pcf/PCF-LICENSE.txt</a></li>
+<li><a href="third-party/qt/freetype-pcf/attribution.json">third-party/qt/freetype-pcf/attribution.json</a></li>
+<li><a href="third-party/qt/freetype-zlib/ZLIB-LICENSE.txt">third-party/qt/freetype-zlib/ZLIB-LICENSE.txt</a></li>
+<li><a href="third-party/qt/freetype-zlib/attribution.json">third-party/qt/freetype-zlib/attribution.json</a></li>
+<li><a href="third-party/qt/freetype/LICENSE.txt">third-party/qt/freetype/LICENSE.txt</a></li>
+<li><a href="third-party/qt/freetype/attribution.json">third-party/qt/freetype/attribution.json</a></li>
+<li><a href="third-party/qt/grayraster/LICENSE.txt">third-party/qt/grayraster/LICENSE.txt</a></li>
+<li><a href="third-party/qt/grayraster/attribution.json">third-party/qt/grayraster/attribution.json</a></li>
+<li><a href="third-party/qt/harfbuzz-ng/COPYING">third-party/qt/harfbuzz-ng/COPYING</a></li>
+<li><a href="third-party/qt/harfbuzz-ng/attribution.json">third-party/qt/harfbuzz-ng/attribution.json</a></li>
+<li><a href="third-party/qt/iaccessible2/LICENSE">third-party/qt/iaccessible2/LICENSE</a></li>
+<li><a href="third-party/qt/iaccessible2/attribution.json">third-party/qt/iaccessible2/attribution.json</a></li>
+<li><a href="third-party/qt/icc-srgb-color-profile/LICENSE.txt">third-party/qt/icc-srgb-color-profile/LICENSE.txt</a></li>
+<li><a href="third-party/qt/icc-srgb-color-profile/attribution.json">third-party/qt/icc-srgb-color-profile/attribution.json</a></li>
+<li><a href="third-party/qt/libjpeg/BSD-3-Clause.txt">third-party/qt/libjpeg/BSD-3-Clause.txt</a></li>
+<li><a href="third-party/qt/libjpeg/COPYRIGHT.txt">third-party/qt/libjpeg/COPYRIGHT.txt</a></li>
+<li><a href="third-party/qt/libjpeg/IJG.txt">third-party/qt/libjpeg/IJG.txt</a></li>
+<li><a href="third-party/qt/libjpeg/LICENSE">third-party/qt/libjpeg/LICENSE</a></li>
+<li><a href="third-party/qt/libjpeg/attribution.json">third-party/qt/libjpeg/attribution.json</a></li>
+<li><a href="third-party/qt/libjpeg/ijg-license.txt">third-party/qt/libjpeg/ijg-license.txt</a></li>
+<li><a href="third-party/qt/libpng/LICENSE">third-party/qt/libpng/LICENSE</a></li>
+<li><a href="third-party/qt/libpng/attribution.json">third-party/qt/libpng/attribution.json</a></li>
+<li><a href="third-party/qt/libpsl/LICENSE.chromium">third-party/qt/libpsl/LICENSE.chromium</a></li>
+<li><a href="third-party/qt/libpsl/attribution.json">third-party/qt/libpsl/attribution.json</a></li>
+<li><a href="third-party/qt/md4/CC0-1.0.txt">third-party/qt/md4/CC0-1.0.txt</a></li>
+<li><a href="third-party/qt/md4/attribution.json">third-party/qt/md4/attribution.json</a></li>
+<li><a href="third-party/qt/md4c/LICENSE.md">third-party/qt/md4c/LICENSE.md</a></li>
+<li><a href="third-party/qt/md4c/attribution.json">third-party/qt/md4c/attribution.json</a></li>
+<li><a href="third-party/qt/md5/CC0-1.0.txt">third-party/qt/md5/CC0-1.0.txt</a></li>
+<li><a href="third-party/qt/md5/attribution.json">third-party/qt/md5/attribution.json</a></li>
+<li><a href="third-party/qt/opengl-es2-headers/KHRONOS_LICENSE.txt">third-party/qt/opengl-es2-headers/KHRONOS_LICENSE.txt</a></li>
+<li><a href="third-party/qt/opengl-es2-headers/attribution.json">third-party/qt/opengl-es2-headers/attribution.json</a></li>
+<li><a href="third-party/qt/opengl-headers/KHRONOS_LICENSE.txt">third-party/qt/opengl-headers/KHRONOS_LICENSE.txt</a></li>
+<li><a href="third-party/qt/opengl-headers/attribution.json">third-party/qt/opengl-headers/attribution.json</a></li>
+<li><a href="third-party/qt/pcre2-sljit/LICENCE-SLJIT">third-party/qt/pcre2-sljit/LICENCE-SLJIT</a></li>
+<li><a href="third-party/qt/pcre2-sljit/attribution.json">third-party/qt/pcre2-sljit/attribution.json</a></li>
+<li><a href="third-party/qt/pcre2/LICENCE.md">third-party/qt/pcre2/LICENCE.md</a></li>
+<li><a href="third-party/qt/pcre2/attribution.json">third-party/qt/pcre2/attribution.json</a></li>
+<li><a href="third-party/qt/psl-data/PSL-LICENSE.txt">third-party/qt/psl-data/PSL-LICENSE.txt</a></li>
+<li><a href="third-party/qt/psl-data/attribution.json">third-party/qt/psl-data/attribution.json</a></li>
+<li><a href="third-party/qt/rfc6234/LICENSE">third-party/qt/rfc6234/LICENSE</a></li>
+<li><a href="third-party/qt/rfc6234/attribution.json">third-party/qt/rfc6234/attribution.json</a></li>
+<li><a href="third-party/qt/rhi-miniengine-d3d12-mipmap/MiniEngine_LICENSE.txt">third-party/qt/rhi-miniengine-d3d12-mipmap/MiniEngine_LICENSE.txt</a></li>
+<li><a href="third-party/qt/rhi-miniengine-d3d12-mipmap/attribution.json">third-party/qt/rhi-miniengine-d3d12-mipmap/attribution.json</a></li>
+<li><a href="third-party/qt/sha1/LicenseRef-SHA1-Public-Domain.txt">third-party/qt/sha1/LicenseRef-SHA1-Public-Domain.txt</a></li>
+<li><a href="third-party/qt/sha1/attribution.json">third-party/qt/sha1/attribution.json</a></li>
+<li><a href="third-party/qt/sha3_endian/BRG_ENDIAN_LICENSE">third-party/qt/sha3_endian/BRG_ENDIAN_LICENSE</a></li>
+<li><a href="third-party/qt/sha3_endian/attribution.json">third-party/qt/sha3_endian/attribution.json</a></li>
+<li><a href="third-party/qt/sha3_keccak/CC0_LICENSE">third-party/qt/sha3_keccak/CC0_LICENSE</a></li>
+<li><a href="third-party/qt/sha3_keccak/attribution.json">third-party/qt/sha3_keccak/attribution.json</a></li>
+<li><a href="third-party/qt/siphash/CC0-1.0.txt">third-party/qt/siphash/CC0-1.0.txt</a></li>
+<li><a href="third-party/qt/siphash/attribution.json">third-party/qt/siphash/attribution.json</a></li>
+<li><a href="third-party/qt/smooth-scaling-algorithm/QIMAGETRANSFORM_LICENSE.txt">third-party/qt/smooth-scaling-algorithm/QIMAGETRANSFORM_LICENSE.txt</a></li>
+<li><a href="third-party/qt/smooth-scaling-algorithm/attribution.json">third-party/qt/smooth-scaling-algorithm/attribution.json</a></li>
+<li><a href="third-party/qt/tika-mimetypes/Apache-2.0.txt">third-party/qt/tika-mimetypes/Apache-2.0.txt</a></li>
+<li><a href="third-party/qt/tika-mimetypes/attribution.json">third-party/qt/tika-mimetypes/attribution.json</a></li>
+<li><a href="third-party/qt/tinycbor/LICENSE">third-party/qt/tinycbor/LICENSE</a></li>
+<li><a href="third-party/qt/tinycbor/attribution.json">third-party/qt/tinycbor/attribution.json</a></li>
+<li><a href="third-party/qt/unicode-character-database/Unicode-3.0.txt">third-party/qt/unicode-character-database/Unicode-3.0.txt</a></li>
+<li><a href="third-party/qt/unicode-character-database/attribution.json">third-party/qt/unicode-character-database/attribution.json</a></li>
+<li><a href="third-party/qt/unicode-cldr/Unicode-3.0.txt">third-party/qt/unicode-cldr/Unicode-3.0.txt</a></li>
+<li><a href="third-party/qt/unicode-cldr/attribution.json">third-party/qt/unicode-cldr/attribution.json</a></li>
+<li><a href="third-party/qt/vulkan-xml-spec/LICENSE.txt">third-party/qt/vulkan-xml-spec/LICENSE.txt</a></li>
+<li><a href="third-party/qt/vulkan-xml-spec/attribution.json">third-party/qt/vulkan-xml-spec/attribution.json</a></li>
+<li><a href="third-party/qt/vulkanmemoryallocator/LICENSE.txt">third-party/qt/vulkanmemoryallocator/LICENSE.txt</a></li>
+<li><a href="third-party/qt/vulkanmemoryallocator/attribution.json">third-party/qt/vulkanmemoryallocator/attribution.json</a></li>
+<li><a href="third-party/qt/webgradients/WEBGRADIENTS_LICENSE.txt">third-party/qt/webgradients/WEBGRADIENTS_LICENSE.txt</a></li>
+<li><a href="third-party/qt/webgradients/attribution.json">third-party/qt/webgradients/attribution.json</a></li>
+<li><a href="third-party/qt/wintab/LicenseRef-Lcs-Telegraphics.txt">third-party/qt/wintab/LicenseRef-Lcs-Telegraphics.txt</a></li>
+<li><a href="third-party/qt/wintab/attribution.json">third-party/qt/wintab/attribution.json</a></li>
+<li><a href="third-party/qt/xserverhelper/XCONSORTIUM_LICENSE.txt">third-party/qt/xserverhelper/XCONSORTIUM_LICENSE.txt</a></li>
+<li><a href="third-party/qt/xserverhelper/attribution.json">third-party/qt/xserverhelper/attribution.json</a></li>
+<li><a href="third-party/qt/xsvg/XSVG_LICENSE.txt">third-party/qt/xsvg/XSVG_LICENSE.txt</a></li>
+<li><a href="third-party/qt/xsvg/attribution.json">third-party/qt/xsvg/attribution.json</a></li>
+<li><a href="third-party/qt/zlib/LICENSE">third-party/qt/zlib/LICENSE</a></li>
+<li><a href="third-party/qt/zlib/attribution.json">third-party/qt/zlib/attribution.json</a></li>
+</ul></details>
+<details><summary>gstreamer 1.28.9 - LGPL-2.1-or-later</summary><ul>
+<li><a href="third-party/gstreamer-distribution/gst-plugins-bad-1.0/LGPL-2.0-or-later.txt">third-party/gstreamer-distribution/gst-plugins-bad-1.0/LGPL-2.0-or-later.txt</a></li>
+<li><a href="third-party/gstreamer-distribution/gst-plugins-bad-1.0/README-LICENSE-INFO.txt">third-party/gstreamer-distribution/gst-plugins-bad-1.0/README-LICENSE-INFO.txt</a></li>
+<li><a href="third-party/gstreamer-distribution/gst-plugins-base-1.0/LGPL-2.0-or-later.txt">third-party/gstreamer-distribution/gst-plugins-base-1.0/LGPL-2.0-or-later.txt</a></li>
+<li><a href="third-party/gstreamer-distribution/gst-plugins-base-1.0/README-LICENSE-INFO.txt">third-party/gstreamer-distribution/gst-plugins-base-1.0/README-LICENSE-INFO.txt</a></li>
+<li><a href="third-party/gstreamer-distribution/gstreamer-1.0/LGPL-2.0-or-later.txt">third-party/gstreamer-distribution/gstreamer-1.0/LGPL-2.0-or-later.txt</a></li>
+<li><a href="third-party/gstreamer-distribution/gstreamer-1.0/README-LICENSE-INFO.txt">third-party/gstreamer-distribution/gstreamer-1.0/README-LICENSE-INFO.txt</a></li>
+<li><a href="third-party/gstreamer/COPYING">third-party/gstreamer/COPYING</a></li>
+<li><a href="third-party/gstreamer/COPYRIGHT-NOTICES.txt">third-party/gstreamer/COPYRIGHT-NOTICES.txt</a></li>
+</ul></details>
+<details><summary>gst-plugins-base 1.28.9 - LGPL-2.1-or-later</summary><ul>
+<li><a href="third-party/gst-plugins-base/COPYING">third-party/gst-plugins-base/COPYING</a></li>
+<li><a href="third-party/gst-plugins-base/COPYRIGHT-NOTICES.txt">third-party/gst-plugins-base/COPYRIGHT-NOTICES.txt</a></li>
+<li><a href="third-party/gstreamer-distribution/gst-plugins-bad-1.0/LGPL-2.0-or-later.txt">third-party/gstreamer-distribution/gst-plugins-bad-1.0/LGPL-2.0-or-later.txt</a></li>
+<li><a href="third-party/gstreamer-distribution/gst-plugins-bad-1.0/README-LICENSE-INFO.txt">third-party/gstreamer-distribution/gst-plugins-bad-1.0/README-LICENSE-INFO.txt</a></li>
+<li><a href="third-party/gstreamer-distribution/gst-plugins-base-1.0/LGPL-2.0-or-later.txt">third-party/gstreamer-distribution/gst-plugins-base-1.0/LGPL-2.0-or-later.txt</a></li>
+<li><a href="third-party/gstreamer-distribution/gst-plugins-base-1.0/README-LICENSE-INFO.txt">third-party/gstreamer-distribution/gst-plugins-base-1.0/README-LICENSE-INFO.txt</a></li>
+<li><a href="third-party/gstreamer-distribution/gstreamer-1.0/LGPL-2.0-or-later.txt">third-party/gstreamer-distribution/gstreamer-1.0/LGPL-2.0-or-later.txt</a></li>
+<li><a href="third-party/gstreamer-distribution/gstreamer-1.0/README-LICENSE-INFO.txt">third-party/gstreamer-distribution/gstreamer-1.0/README-LICENSE-INFO.txt</a></li>
+</ul></details>
+<details><summary>gst-plugins-good 1.28.9 - LGPL-2.1-or-later</summary><ul>
+<li><a href="third-party/gst-plugins-good/COPYING">third-party/gst-plugins-good/COPYING</a></li>
+<li><a href="third-party/gst-plugins-good/COPYRIGHT-NOTICES.txt">third-party/gst-plugins-good/COPYRIGHT-NOTICES.txt</a></li>
+<li><a href="third-party/gstreamer-distribution/gst-plugins-bad-1.0/LGPL-2.0-or-later.txt">third-party/gstreamer-distribution/gst-plugins-bad-1.0/LGPL-2.0-or-later.txt</a></li>
+<li><a href="third-party/gstreamer-distribution/gst-plugins-bad-1.0/README-LICENSE-INFO.txt">third-party/gstreamer-distribution/gst-plugins-bad-1.0/README-LICENSE-INFO.txt</a></li>
+<li><a href="third-party/gstreamer-distribution/gst-plugins-base-1.0/LGPL-2.0-or-later.txt">third-party/gstreamer-distribution/gst-plugins-base-1.0/LGPL-2.0-or-later.txt</a></li>
+<li><a href="third-party/gstreamer-distribution/gst-plugins-base-1.0/README-LICENSE-INFO.txt">third-party/gstreamer-distribution/gst-plugins-base-1.0/README-LICENSE-INFO.txt</a></li>
+<li><a href="third-party/gstreamer-distribution/gstreamer-1.0/LGPL-2.0-or-later.txt">third-party/gstreamer-distribution/gstreamer-1.0/LGPL-2.0-or-later.txt</a></li>
+<li><a href="third-party/gstreamer-distribution/gstreamer-1.0/README-LICENSE-INFO.txt">third-party/gstreamer-distribution/gstreamer-1.0/README-LICENSE-INFO.txt</a></li>
+</ul></details>
+<details><summary>gst-plugins-bad 1.28.9 - LGPL-2.1-or-later</summary><ul>
+<li><a href="third-party/gst-plugins-bad/COPYING">third-party/gst-plugins-bad/COPYING</a></li>
+<li><a href="third-party/gst-plugins-bad/COPYRIGHT-NOTICES.txt">third-party/gst-plugins-bad/COPYRIGHT-NOTICES.txt</a></li>
+<li><a href="third-party/gst-plugins-bad/gst-libs/gst/codecparsers/dboolhuff.AUTHORS">third-party/gst-plugins-bad/gst-libs/gst/codecparsers/dboolhuff.AUTHORS</a></li>
+<li><a href="third-party/gst-plugins-bad/gst-libs/gst/codecparsers/dboolhuff.LICENSE">third-party/gst-plugins-bad/gst-libs/gst/codecparsers/dboolhuff.LICENSE</a></li>
+<li><a href="third-party/gstreamer-distribution/gst-plugins-bad-1.0/LGPL-2.0-or-later.txt">third-party/gstreamer-distribution/gst-plugins-bad-1.0/LGPL-2.0-or-later.txt</a></li>
+<li><a href="third-party/gstreamer-distribution/gst-plugins-bad-1.0/README-LICENSE-INFO.txt">third-party/gstreamer-distribution/gst-plugins-bad-1.0/README-LICENSE-INFO.txt</a></li>
+<li><a href="third-party/gstreamer-distribution/gst-plugins-base-1.0/LGPL-2.0-or-later.txt">third-party/gstreamer-distribution/gst-plugins-base-1.0/LGPL-2.0-or-later.txt</a></li>
+<li><a href="third-party/gstreamer-distribution/gst-plugins-base-1.0/README-LICENSE-INFO.txt">third-party/gstreamer-distribution/gst-plugins-base-1.0/README-LICENSE-INFO.txt</a></li>
+<li><a href="third-party/gstreamer-distribution/gstreamer-1.0/LGPL-2.0-or-later.txt">third-party/gstreamer-distribution/gstreamer-1.0/LGPL-2.0-or-later.txt</a></li>
+<li><a href="third-party/gstreamer-distribution/gstreamer-1.0/README-LICENSE-INFO.txt">third-party/gstreamer-distribution/gstreamer-1.0/README-LICENSE-INFO.txt</a></li>
+</ul></details>
+<details><summary>gst-libav 1.28.9 - LGPL-2.1-or-later</summary><ul>
+<li><a href="third-party/gst-libav/COPYING">third-party/gst-libav/COPYING</a></li>
+<li><a href="third-party/gst-libav/COPYRIGHT-NOTICES.txt">third-party/gst-libav/COPYRIGHT-NOTICES.txt</a></li>
+<li><a href="third-party/gstreamer-distribution/gst-plugins-bad-1.0/LGPL-2.0-or-later.txt">third-party/gstreamer-distribution/gst-plugins-bad-1.0/LGPL-2.0-or-later.txt</a></li>
+<li><a href="third-party/gstreamer-distribution/gst-plugins-bad-1.0/README-LICENSE-INFO.txt">third-party/gstreamer-distribution/gst-plugins-bad-1.0/README-LICENSE-INFO.txt</a></li>
+<li><a href="third-party/gstreamer-distribution/gst-plugins-base-1.0/LGPL-2.0-or-later.txt">third-party/gstreamer-distribution/gst-plugins-base-1.0/LGPL-2.0-or-later.txt</a></li>
+<li><a href="third-party/gstreamer-distribution/gst-plugins-base-1.0/README-LICENSE-INFO.txt">third-party/gstreamer-distribution/gst-plugins-base-1.0/README-LICENSE-INFO.txt</a></li>
+<li><a href="third-party/gstreamer-distribution/gstreamer-1.0/LGPL-2.0-or-later.txt">third-party/gstreamer-distribution/gstreamer-1.0/LGPL-2.0-or-later.txt</a></li>
+<li><a href="third-party/gstreamer-distribution/gstreamer-1.0/README-LICENSE-INFO.txt">third-party/gstreamer-distribution/gstreamer-1.0/README-LICENSE-INFO.txt</a></li>
+</ul></details>
+<details><summary>bzip2 1.0.8 - bzip2-1.0.6</summary><ul>
+<li><a href="third-party/bzip2/LICENSE">third-party/bzip2/LICENSE</a></li>
+</ul></details>
+<details><summary>ffmpeg 7.1 - LGPL-2.1-or-later</summary><ul>
+<li><a href="third-party/ffmpeg/COPYING.LGPLv2.1">third-party/ffmpeg/COPYING.LGPLv2.1</a></li>
+<li><a href="third-party/ffmpeg/COPYRIGHT-NOTICES.txt">third-party/ffmpeg/COPYRIGHT-NOTICES.txt</a></li>
+<li><a href="third-party/ffmpeg/LICENSE.md">third-party/ffmpeg/LICENSE.md</a></li>
+<li><a href="third-party/ffmpeg/doc/authors.texi">third-party/ffmpeg/doc/authors.texi</a></li>
+</ul></details>
+<details><summary>glib 2.82.4 - LGPL-2.1-or-later</summary><ul>
+<li><a href="third-party/glib/COPYRIGHT-NOTICES.txt">third-party/glib/COPYRIGHT-NOTICES.txt</a></li>
+<li><a href="third-party/glib/LICENSES/LGPL-2.1-or-later.txt">third-party/glib/LICENSES/LGPL-2.1-or-later.txt</a></li>
+<li><a href="third-party/glib/docs/reference/AUTHORS">third-party/glib/docs/reference/AUTHORS</a></li>
+<li><a href="third-party/glib/subprojects/gvdb/COPYING">third-party/glib/subprojects/gvdb/COPYING</a></li>
+</ul></details>
+<details><summary>libffi 3.2.9999.5 - MIT</summary><ul>
+<li><a href="third-party/libffi/LICENSE">third-party/libffi/LICENSE</a></li>
+</ul></details>
+<details><summary>proxy-libintl 0.5 - LGPL-2.1-or-later</summary><ul>
+<li><a href="third-party/proxy-libintl/COPYING">third-party/proxy-libintl/COPYING</a></li>
+<li><a href="third-party/proxy-libintl/COPYRIGHT-NOTICES.txt">third-party/proxy-libintl/COPYRIGHT-NOTICES.txt</a></li>
+</ul></details>
+<details><summary>libjpeg-turbo 3.1.0 - IJG AND BSD-3-Clause AND Zlib</summary><ul>
+<li><a href="third-party/libjpeg-turbo/LICENSE.md">third-party/libjpeg-turbo/LICENSE.md</a></li>
+<li><a href="third-party/libjpeg-turbo/README.ijg">third-party/libjpeg-turbo/README.ijg</a></li>
+</ul></details>
+<details><summary>libogg 1.3.5 - BSD-3-Clause</summary><ul>
+<li><a href="third-party/libogg/AUTHORS">third-party/libogg/AUTHORS</a></li>
+<li><a href="third-party/libogg/COPYING">third-party/libogg/COPYING</a></li>
+</ul></details>
+<details><summary>libpng 1.6.56 - libpng-2.0</summary><ul>
+<li><a href="third-party/libpng/AUTHORS">third-party/libpng/AUTHORS</a></li>
+<li><a href="third-party/libpng/LICENSE">third-party/libpng/LICENSE</a></li>
+</ul></details>
+<details><summary>libvorbis 1.3.7 - BSD-3-Clause</summary><ul>
+<li><a href="third-party/libvorbis/AUTHORS">third-party/libvorbis/AUTHORS</a></li>
+<li><a href="third-party/libvorbis/COPYING">third-party/libvorbis/COPYING</a></li>
+</ul></details>
+<details><summary>mpg123 1.32.7 - LGPL-2.1-or-later</summary><ul>
+<li><a href="third-party/mpg123/AUTHORS">third-party/mpg123/AUTHORS</a></li>
+<li><a href="third-party/mpg123/COPYING">third-party/mpg123/COPYING</a></li>
+</ul></details>
+<details><summary>opus 1.5.2 - BSD-3-Clause</summary><ul>
+<li><a href="third-party/opus/AUTHORS">third-party/opus/AUTHORS</a></li>
+<li><a href="third-party/opus/COPYING">third-party/opus/COPYING</a></li>
+</ul></details>
+<details><summary>orc 0.4.42 - BSD-2-Clause AND BSD-3-Clause</summary><ul>
+<li><a href="third-party/orc/COPYING">third-party/orc/COPYING</a></li>
+</ul></details>
+<details><summary>pcre2 10.42 - BSD-3-Clause WITH PCRE2-exception</summary><ul>
+<li><a href="third-party/pcre2/AUTHORS">third-party/pcre2/AUTHORS</a></li>
+<li><a href="third-party/pcre2/COPYING">third-party/pcre2/COPYING</a></li>
+<li><a href="third-party/pcre2/LICENCE">third-party/pcre2/LICENCE</a></li>
+</ul></details>
+<details><summary>zlib 1.3.1 - Zlib</summary><ul>
+<li><a href="third-party/zlib/LICENSE">third-party/zlib/LICENSE</a></li>
+</ul></details>
+<details><summary>flac 1.4.3 - BSD-3-Clause</summary><ul>
+<li><a href="third-party/flac/AUTHORS">third-party/flac/AUTHORS</a></li>
+<li><a href="third-party/flac/COPYING.Xiph">third-party/flac/COPYING.Xiph</a></li>
+</ul></details>
+<details><summary>mesa 11.2.2 / LLVM 3.6.2 - MIT AND NCSA</summary><ul>
+<li><a href="third-party/llvm/LICENSE.TXT">third-party/llvm/LICENSE.TXT</a></li>
+<li><a href="third-party/llvm/include/llvm/Support/LICENSE.TXT">third-party/llvm/include/llvm/Support/LICENSE.TXT</a></li>
+<li><a href="third-party/llvm/lib/Support/COPYRIGHT.regex">third-party/llvm/lib/Support/COPYRIGHT.regex</a></li>
+<li><a href="third-party/mesa/NOTICE-HEADERS.txt">third-party/mesa/NOTICE-HEADERS.txt</a></li>
+<li><a href="third-party/mesa/docs/license.html">third-party/mesa/docs/license.html</a></li>
+</ul></details>
+<details><summary>msvc 14.44.35211.0 - Microsoft Visual Studio redistribution terms</summary><ul>
+<li><a href="third-party/microsoft/Visual-Studio-2022-Community-License-EN.docx">third-party/microsoft/Visual-Studio-2022-Community-License-EN.docx</a></li>
+</ul></details>
+<details><summary>d3dcompiler 6.3.9600.16384 - Microsoft Windows 8.1 SDK redistribution terms</summary><ul>
+<li><a href="third-party/microsoft/DirectXShaderCompiler-NOTICES.txt">third-party/microsoft/DirectXShaderCompiler-NOTICES.txt</a></li>
+<li><a href="third-party/microsoft/Windows 8.1 SDK License.rtf">third-party/microsoft/Windows 8.1 SDK License.rtf</a></li>
+<li><a href="third-party/microsoft/Windows-10-SDK-license.rtf">third-party/microsoft/Windows-10-SDK-license.rtf</a></li>
+</ul></details>
+<details><summary>dxc dxcompiler 1.9.2602.17 / dxil 1.9.2602.17 - Microsoft Windows SDK redistribution terms; included LLVM/MIT notices</summary><ul>
+<li><a href="third-party/microsoft/DirectXShaderCompiler-NOTICES.txt">third-party/microsoft/DirectXShaderCompiler-NOTICES.txt</a></li>
+<li><a href="third-party/microsoft/Windows 8.1 SDK License.rtf">third-party/microsoft/Windows 8.1 SDK License.rtf</a></li>
+<li><a href="third-party/microsoft/Windows-10-SDK-license.rtf">third-party/microsoft/Windows-10-SDK-license.rtf</a></li>
+</ul></details>
+<details><summary>inno-setup 6.7.3 - Inno Setup License</summary><ul>
+<li><a href="third-party/inno-setup/LICENSE.txt">third-party/inno-setup/LICENSE.txt</a></li>
+</ul></details>
+<details><summary>graphene 1.10.8 - MIT</summary><ul>
+<li><a href="third-party/graphene/LICENSE.txt">third-party/graphene/LICENSE.txt</a></li>
+</ul></details>
+<details><summary>gst-plugins-rs 0.15.4 (tag gstreamer-1.28.9, commit 5d373ca6853603b5ca7a3167098c75847683d0b9) - MPL-2.0</summary><ul>
+<li><a href="third-party/gst-plugins-rs/CRATES.md">third-party/gst-plugins-rs/CRATES.md</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/anyhow-1.0.104/LICENSE-APACHE">third-party/gst-plugins-rs/crates/anyhow-1.0.104/LICENSE-APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/anyhow-1.0.104/LICENSE-MIT">third-party/gst-plugins-rs/crates/anyhow-1.0.104/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/atomic_refcell-0.1.14/LICENSE.APACHE">third-party/gst-plugins-rs/crates/atomic_refcell-0.1.14/LICENSE.APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/atomic_refcell-0.1.14/LICENSE.MIT">third-party/gst-plugins-rs/crates/atomic_refcell-0.1.14/LICENSE.MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/bitflags-2.13.2/LICENSE-APACHE">third-party/gst-plugins-rs/crates/bitflags-2.13.2/LICENSE-APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/bitflags-2.13.2/LICENSE-MIT">third-party/gst-plugins-rs/crates/bitflags-2.13.2/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/byte-slice-cast-1.2.3/LICENSE">third-party/gst-plugins-rs/crates/byte-slice-cast-1.2.3/LICENSE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/byteorder-1.5.0/COPYING">third-party/gst-plugins-rs/crates/byteorder-1.5.0/COPYING</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/byteorder-1.5.0/LICENSE-MIT">third-party/gst-plugins-rs/crates/byteorder-1.5.0/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/byteorder-1.5.0/UNLICENSE">third-party/gst-plugins-rs/crates/byteorder-1.5.0/UNLICENSE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/cfg-if-1.0.5/LICENSE-APACHE">third-party/gst-plugins-rs/crates/cfg-if-1.0.5/LICENSE-APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/cfg-if-1.0.5/LICENSE-MIT">third-party/gst-plugins-rs/crates/cfg-if-1.0.5/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/data-encoding-2.11.1/LICENSE">third-party/gst-plugins-rs/crates/data-encoding-2.11.1/LICENSE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/either-1.18.0/LICENSE-APACHE">third-party/gst-plugins-rs/crates/either-1.18.0/LICENSE-APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/either-1.18.0/LICENSE-MIT">third-party/gst-plugins-rs/crates/either-1.18.0/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/futures-channel-0.3.34/LICENSE-APACHE">third-party/gst-plugins-rs/crates/futures-channel-0.3.34/LICENSE-APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/futures-channel-0.3.34/LICENSE-MIT">third-party/gst-plugins-rs/crates/futures-channel-0.3.34/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/futures-core-0.3.34/LICENSE-APACHE">third-party/gst-plugins-rs/crates/futures-core-0.3.34/LICENSE-APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/futures-core-0.3.34/LICENSE-MIT">third-party/gst-plugins-rs/crates/futures-core-0.3.34/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/futures-executor-0.3.34/LICENSE-APACHE">third-party/gst-plugins-rs/crates/futures-executor-0.3.34/LICENSE-APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/futures-executor-0.3.34/LICENSE-MIT">third-party/gst-plugins-rs/crates/futures-executor-0.3.34/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/futures-io-0.3.34/LICENSE-APACHE">third-party/gst-plugins-rs/crates/futures-io-0.3.34/LICENSE-APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/futures-io-0.3.34/LICENSE-MIT">third-party/gst-plugins-rs/crates/futures-io-0.3.34/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/futures-macro-0.3.34/LICENSE-APACHE">third-party/gst-plugins-rs/crates/futures-macro-0.3.34/LICENSE-APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/futures-macro-0.3.34/LICENSE-MIT">third-party/gst-plugins-rs/crates/futures-macro-0.3.34/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/futures-sink-0.3.34/LICENSE-APACHE">third-party/gst-plugins-rs/crates/futures-sink-0.3.34/LICENSE-APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/futures-sink-0.3.34/LICENSE-MIT">third-party/gst-plugins-rs/crates/futures-sink-0.3.34/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/futures-task-0.3.34/LICENSE-APACHE">third-party/gst-plugins-rs/crates/futures-task-0.3.34/LICENSE-APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/futures-task-0.3.34/LICENSE-MIT">third-party/gst-plugins-rs/crates/futures-task-0.3.34/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/futures-util-0.3.34/LICENSE-APACHE">third-party/gst-plugins-rs/crates/futures-util-0.3.34/LICENSE-APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/futures-util-0.3.34/LICENSE-MIT">third-party/gst-plugins-rs/crates/futures-util-0.3.34/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/gio-sys-0.22.10/LICENSE">third-party/gst-plugins-rs/crates/gio-sys-0.22.10/LICENSE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/glib-0.22.10/COPYRIGHT">third-party/gst-plugins-rs/crates/glib-0.22.10/COPYRIGHT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/glib-0.22.10/LICENSE">third-party/gst-plugins-rs/crates/glib-0.22.10/LICENSE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/glib-macros-0.22.10/COPYRIGHT">third-party/gst-plugins-rs/crates/glib-macros-0.22.10/COPYRIGHT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/glib-macros-0.22.10/LICENSE">third-party/gst-plugins-rs/crates/glib-macros-0.22.10/LICENSE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/glib-sys-0.22.10/LICENSE">third-party/gst-plugins-rs/crates/glib-sys-0.22.10/LICENSE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/gobject-sys-0.22.10/LICENSE">third-party/gst-plugins-rs/crates/gobject-sys-0.22.10/LICENSE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/gstreamer-0.25.3/COPYRIGHT">third-party/gst-plugins-rs/crates/gstreamer-0.25.3/COPYRIGHT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/gstreamer-0.25.3/LICENSE-APACHE">third-party/gst-plugins-rs/crates/gstreamer-0.25.3/LICENSE-APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/gstreamer-0.25.3/LICENSE-MIT">third-party/gst-plugins-rs/crates/gstreamer-0.25.3/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/gstreamer-audio-0.25.3/COPYRIGHT">third-party/gst-plugins-rs/crates/gstreamer-audio-0.25.3/COPYRIGHT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/gstreamer-audio-0.25.3/LICENSE-APACHE">third-party/gst-plugins-rs/crates/gstreamer-audio-0.25.3/LICENSE-APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/gstreamer-audio-0.25.3/LICENSE-MIT">third-party/gst-plugins-rs/crates/gstreamer-audio-0.25.3/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/gstreamer-audio-sys-0.25.3/COPYRIGHT">third-party/gst-plugins-rs/crates/gstreamer-audio-sys-0.25.3/COPYRIGHT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/gstreamer-audio-sys-0.25.3/LICENSE">third-party/gst-plugins-rs/crates/gstreamer-audio-sys-0.25.3/LICENSE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/gstreamer-base-0.25.3/COPYRIGHT">third-party/gst-plugins-rs/crates/gstreamer-base-0.25.3/COPYRIGHT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/gstreamer-base-0.25.3/LICENSE-APACHE">third-party/gst-plugins-rs/crates/gstreamer-base-0.25.3/LICENSE-APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/gstreamer-base-0.25.3/LICENSE-MIT">third-party/gst-plugins-rs/crates/gstreamer-base-0.25.3/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/gstreamer-base-sys-0.25.3/COPYRIGHT">third-party/gst-plugins-rs/crates/gstreamer-base-sys-0.25.3/COPYRIGHT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/gstreamer-base-sys-0.25.3/LICENSE">third-party/gst-plugins-rs/crates/gstreamer-base-sys-0.25.3/LICENSE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/gstreamer-sys-0.25.3/COPYRIGHT">third-party/gst-plugins-rs/crates/gstreamer-sys-0.25.3/COPYRIGHT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/gstreamer-sys-0.25.3/LICENSE">third-party/gst-plugins-rs/crates/gstreamer-sys-0.25.3/LICENSE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/gstreamer-video-0.25.3/COPYRIGHT">third-party/gst-plugins-rs/crates/gstreamer-video-0.25.3/COPYRIGHT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/gstreamer-video-0.25.3/LICENSE-APACHE">third-party/gst-plugins-rs/crates/gstreamer-video-0.25.3/LICENSE-APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/gstreamer-video-0.25.3/LICENSE-MIT">third-party/gst-plugins-rs/crates/gstreamer-video-0.25.3/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/gstreamer-video-sys-0.25.3/COPYRIGHT">third-party/gst-plugins-rs/crates/gstreamer-video-sys-0.25.3/COPYRIGHT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/gstreamer-video-sys-0.25.3/LICENSE">third-party/gst-plugins-rs/crates/gstreamer-video-sys-0.25.3/LICENSE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/itertools-0.15.0/LICENSE-APACHE">third-party/gst-plugins-rs/crates/itertools-0.15.0/LICENSE-APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/itertools-0.15.0/LICENSE-MIT">third-party/gst-plugins-rs/crates/itertools-0.15.0/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/kstring-2.0.2/LICENSE-APACHE">third-party/gst-plugins-rs/crates/kstring-2.0.2/LICENSE-APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/kstring-2.0.2/LICENSE-MIT">third-party/gst-plugins-rs/crates/kstring-2.0.2/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/libc-0.2.189/LICENSE-APACHE">third-party/gst-plugins-rs/crates/libc-0.2.189/LICENSE-APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/libc-0.2.189/LICENSE-MIT">third-party/gst-plugins-rs/crates/libc-0.2.189/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/libloading-0.9.0/LICENSE">third-party/gst-plugins-rs/crates/libloading-0.9.0/LICENSE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/libm-0.2.16/LICENSE.txt">third-party/gst-plugins-rs/crates/libm-0.2.16/LICENSE.txt</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/memchr-2.8.3/COPYING">third-party/gst-plugins-rs/crates/memchr-2.8.3/COPYING</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/memchr-2.8.3/LICENSE-MIT">third-party/gst-plugins-rs/crates/memchr-2.8.3/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/memchr-2.8.3/UNLICENSE">third-party/gst-plugins-rs/crates/memchr-2.8.3/UNLICENSE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/muldiv-1.0.1/LICENSE">third-party/gst-plugins-rs/crates/muldiv-1.0.1/LICENSE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/num-bigint-0.4.8/LICENSE-APACHE">third-party/gst-plugins-rs/crates/num-bigint-0.4.8/LICENSE-APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/num-bigint-0.4.8/LICENSE-MIT">third-party/gst-plugins-rs/crates/num-bigint-0.4.8/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/num-integer-0.1.47/LICENSE-APACHE">third-party/gst-plugins-rs/crates/num-integer-0.1.47/LICENSE-APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/num-integer-0.1.47/LICENSE-MIT">third-party/gst-plugins-rs/crates/num-integer-0.1.47/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/num-rational-0.4.2/LICENSE-APACHE">third-party/gst-plugins-rs/crates/num-rational-0.4.2/LICENSE-APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/num-rational-0.4.2/LICENSE-MIT">third-party/gst-plugins-rs/crates/num-rational-0.4.2/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/num-traits-0.2.19/LICENSE-APACHE">third-party/gst-plugins-rs/crates/num-traits-0.2.19/LICENSE-APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/num-traits-0.2.19/LICENSE-MIT">third-party/gst-plugins-rs/crates/num-traits-0.2.19/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/option-operations-0.6.1/LICENSE-APACHE">third-party/gst-plugins-rs/crates/option-operations-0.6.1/LICENSE-APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/option-operations-0.6.1/LICENSE-MIT">third-party/gst-plugins-rs/crates/option-operations-0.6.1/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/pastey-0.2.3/LICENSE-APACHE">third-party/gst-plugins-rs/crates/pastey-0.2.3/LICENSE-APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/pastey-0.2.3/LICENSE-MIT">third-party/gst-plugins-rs/crates/pastey-0.2.3/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/pin-project-lite-0.2.17/LICENSE-APACHE">third-party/gst-plugins-rs/crates/pin-project-lite-0.2.17/LICENSE-APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/pin-project-lite-0.2.17/LICENSE-MIT">third-party/gst-plugins-rs/crates/pin-project-lite-0.2.17/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/quick-xml-0.42.0/LICENSE-MIT.md">third-party/gst-plugins-rs/crates/quick-xml-0.42.0/LICENSE-MIT.md</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/serde-1.0.229/LICENSE-APACHE">third-party/gst-plugins-rs/crates/serde-1.0.229/LICENSE-APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/serde-1.0.229/LICENSE-MIT">third-party/gst-plugins-rs/crates/serde-1.0.229/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/serde_bytes-0.11.19/LICENSE-APACHE">third-party/gst-plugins-rs/crates/serde_bytes-0.11.19/LICENSE-APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/serde_bytes-0.11.19/LICENSE-MIT">third-party/gst-plugins-rs/crates/serde_bytes-0.11.19/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/serde_core-1.0.229/LICENSE-APACHE">third-party/gst-plugins-rs/crates/serde_core-1.0.229/LICENSE-APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/serde_core-1.0.229/LICENSE-MIT">third-party/gst-plugins-rs/crates/serde_core-1.0.229/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/serde_derive-1.0.229/LICENSE-APACHE">third-party/gst-plugins-rs/crates/serde_derive-1.0.229/LICENSE-APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/serde_derive-1.0.229/LICENSE-MIT">third-party/gst-plugins-rs/crates/serde_derive-1.0.229/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/slab-0.4.12/LICENSE">third-party/gst-plugins-rs/crates/slab-0.4.12/LICENSE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/smallvec-1.16.1/LICENSE-APACHE">third-party/gst-plugins-rs/crates/smallvec-1.16.1/LICENSE-APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/smallvec-1.16.1/LICENSE-MIT">third-party/gst-plugins-rs/crates/smallvec-1.16.1/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/static_assertions-1.1.0/LICENSE-APACHE">third-party/gst-plugins-rs/crates/static_assertions-1.1.0/LICENSE-APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/static_assertions-1.1.0/LICENSE-MIT">third-party/gst-plugins-rs/crates/static_assertions-1.1.0/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/thiserror-2.0.20/LICENSE-APACHE">third-party/gst-plugins-rs/crates/thiserror-2.0.20/LICENSE-APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/thiserror-2.0.20/LICENSE-MIT">third-party/gst-plugins-rs/crates/thiserror-2.0.20/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/thiserror-impl-2.0.20/LICENSE-APACHE">third-party/gst-plugins-rs/crates/thiserror-impl-2.0.20/LICENSE-APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/thiserror-impl-2.0.20/LICENSE-MIT">third-party/gst-plugins-rs/crates/thiserror-impl-2.0.20/LICENSE-MIT</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/windows-link-0.2.1/license-apache-2.0">third-party/gst-plugins-rs/crates/windows-link-0.2.1/license-apache-2.0</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/windows-link-0.2.1/license-mit">third-party/gst-plugins-rs/crates/windows-link-0.2.1/license-mit</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/windows-sys-0.61.2/license-apache-2.0">third-party/gst-plugins-rs/crates/windows-sys-0.61.2/license-apache-2.0</a></li>
+<li><a href="third-party/gst-plugins-rs/crates/windows-sys-0.61.2/license-mit">third-party/gst-plugins-rs/crates/windows-sys-0.61.2/license-mit</a></li>
+<li><a href="third-party/gst-plugins-rs/net/ndi/LICENSE-MPL-2.0">third-party/gst-plugins-rs/net/ndi/LICENSE-MPL-2.0</a></li>
+<li><a href="third-party/gst-plugins-rs/rust-std/COPYRIGHT">third-party/gst-plugins-rs/rust-std/COPYRIGHT</a></li>
+<li><a href="third-party/gst-plugins-rs/rust-std/LICENSE-APACHE">third-party/gst-plugins-rs/rust-std/LICENSE-APACHE</a></li>
+<li><a href="third-party/gst-plugins-rs/rust-std/LICENSE-MIT">third-party/gst-plugins-rs/rust-std/LICENSE-MIT</a></li>
+</ul></details>
+<details><summary>python-elgato-streamdeck master d48c65d4b49d47e9b31a0cf79b0a6b5257934a61 (LICENSE checked 2026-12-04) - MIT (HPND-style permission notice)</summary><ul>
+<li><a href="third-party/python-elgato-streamdeck/LICENSE">third-party/python-elgato-streamdeck/LICENSE</a></li>
+</ul></details>
+</html>

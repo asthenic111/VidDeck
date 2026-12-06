@@ -1,0 +1,1530 @@
+{
+  "schemaVersion": 1,
+  "auditedOn": "2026-12-04",
+  "payloadVersion": "1.35.3",
+  "components": {
+    "qtbase": {
+      "version": "6.8.3",
+      "license": "LGPL-3.0-only",
+      "sources": [
+        "qtbase"
+      ],
+      "notices": [
+        "third-party/qt/ATTRIBUTIONS.md",
+        "third-party/qt/BSD-3-Clause.txt",
+        "third-party/qt/GPL-3.0-only.txt",
+        "third-party/qt/LGPL-3.0-only.txt",
+        "third-party/qt/aglfn/AGLFN_LICENSE.txt",
+        "third-party/qt/aglfn/attribution.json",
+        "third-party/qt/blake2/COPYING",
+        "third-party/qt/blake2/attribution.json",
+        "third-party/qt/d3d12memoryallocator/LICENSE.txt",
+        "third-party/qt/d3d12memoryallocator/attribution.json",
+        "third-party/qt/doubleconversion/LICENSE",
+        "third-party/qt/doubleconversion/attribution.json",
+        "third-party/qt/easing/LICENSE",
+        "third-party/qt/easing/attribution.json",
+        "third-party/qt/freetype-bdf/BDF-LICENSE.txt",
+        "third-party/qt/freetype-bdf/attribution.json",
+        "third-party/qt/freetype-pcf/PCF-LICENSE.txt",
+        "third-party/qt/freetype-pcf/attribution.json",
+        "third-party/qt/freetype-zlib/ZLIB-LICENSE.txt",
+        "third-party/qt/freetype-zlib/attribution.json",
+        "third-party/qt/freetype/LICENSE.txt",
+        "third-party/qt/freetype/attribution.json",
+        "third-party/qt/grayraster/LICENSE.txt",
+        "third-party/qt/grayraster/attribution.json",
+        "third-party/qt/harfbuzz-ng/COPYING",
+        "third-party/qt/harfbuzz-ng/attribution.json",
+        "third-party/qt/iaccessible2/LICENSE",
+        "third-party/qt/iaccessible2/attribution.json",
+        "third-party/qt/icc-srgb-color-profile/LICENSE.txt",
+        "third-party/qt/icc-srgb-color-profile/attribution.json",
+        "third-party/qt/libjpeg/BSD-3-Clause.txt",
+        "third-party/qt/libjpeg/COPYRIGHT.txt",
+        "third-party/qt/libjpeg/IJG.txt",
+        "third-party/qt/libjpeg/LICENSE",
+        "third-party/qt/libjpeg/attribution.json",
+        "third-party/qt/libjpeg/ijg-license.txt",
+        "third-party/qt/libpng/LICENSE",
+        "third-party/qt/libpng/attribution.json",
+        "third-party/qt/libpsl/LICENSE.chromium",
+        "third-party/qt/libpsl/attribution.json",
+        "third-party/qt/md4/CC0-1.0.txt",
+        "third-party/qt/md4/attribution.json",
+        "third-party/qt/md4c/LICENSE.md",
+        "third-party/qt/md4c/attribution.json",
+        "third-party/qt/md5/CC0-1.0.txt",
+        "third-party/qt/md5/attribution.json",
+        "third-party/qt/opengl-es2-headers/KHRONOS_LICENSE.txt",
+        "third-party/qt/opengl-es2-headers/attribution.json",
+        "third-party/qt/opengl-headers/KHRONOS_LICENSE.txt",
+        "third-party/qt/opengl-headers/attribution.json",
+        "third-party/qt/pcre2-sljit/LICENCE-SLJIT",
+        "third-party/qt/pcre2-sljit/attribution.json",
+        "third-party/qt/pcre2/LICENCE.md",
+        "third-party/qt/pcre2/attribution.json",
+        "third-party/qt/psl-data/PSL-LICENSE.txt",
+        "third-party/qt/psl-data/attribution.json",
+        "third-party/qt/rfc6234/LICENSE",
+        "third-party/qt/rfc6234/attribution.json",
+        "third-party/qt/rhi-miniengine-d3d12-mipmap/MiniEngine_LICENSE.txt",
+        "third-party/qt/rhi-miniengine-d3d12-mipmap/attribution.json",
+        "third-party/qt/sha1/LicenseRef-SHA1-Public-Domain.txt",
+        "third-party/qt/sha1/attribution.json",
+        "third-party/qt/sha3_endian/BRG_ENDIAN_LICENSE",
+        "third-party/qt/sha3_endian/attribution.json",
+        "third-party/qt/sha3_keccak/CC0_LICENSE",
+        "third-party/qt/sha3_keccak/attribution.json",
+        "third-party/qt/siphash/CC0-1.0.txt",
+        "third-party/qt/siphash/attribution.json",
+        "third-party/qt/smooth-scaling-algorithm/QIMAGETRANSFORM_LICENSE.txt",
+        "third-party/qt/smooth-scaling-algorithm/attribution.json",
+        "third-party/qt/tika-mimetypes/Apache-2.0.txt",
+        "third-party/qt/tika-mimetypes/attribution.json",
+        "third-party/qt/tinycbor/LICENSE",
+        "third-party/qt/tinycbor/attribution.json",
+        "third-party/qt/unicode-character-database/Unicode-3.0.txt",
+        "third-party/qt/unicode-character-database/attribution.json",
+        "third-party/qt/unicode-cldr/Unicode-3.0.txt",
+        "third-party/qt/unicode-cldr/attribution.json",
+        "third-party/qt/vulkan-xml-spec/LICENSE.txt",
+        "third-party/qt/vulkan-xml-spec/attribution.json",
+        "third-party/qt/vulkanmemoryallocator/LICENSE.txt",
+        "third-party/qt/vulkanmemoryallocator/attribution.json",
+        "third-party/qt/webgradients/WEBGRADIENTS_LICENSE.txt",
+        "third-party/qt/webgradients/attribution.json",
+        "third-party/qt/wintab/LicenseRef-Lcs-Telegraphics.txt",
+        "third-party/qt/wintab/attribution.json",
+        "third-party/qt/xserverhelper/XCONSORTIUM_LICENSE.txt",
+        "third-party/qt/xserverhelper/attribution.json",
+        "third-party/qt/xsvg/XSVG_LICENSE.txt",
+        "third-party/qt/xsvg/attribution.json",
+        "third-party/qt/zlib/LICENSE",
+        "third-party/qt/zlib/attribution.json"
+      ],
+      "notes": "Qt EntryPoint is BSD-3-Clause. Bundled code has the separate notices in qt/ATTRIBUTIONS.md."
+    },
+    "qtsvg": {
+      "version": "6.8.3",
+      "license": "LGPL-3.0-only",
+      "sources": [
+        "qtsvg"
+      ],
+      "notices": [
+        "third-party/qt/ATTRIBUTIONS.md",
+        "third-party/qt/BSD-3-Clause.txt",
+        "third-party/qt/GPL-3.0-only.txt",
+        "third-party/qt/LGPL-3.0-only.txt",
+        "third-party/qt/aglfn/AGLFN_LICENSE.txt",
+        "third-party/qt/aglfn/attribution.json",
+        "third-party/qt/blake2/COPYING",
+        "third-party/qt/blake2/attribution.json",
+        "third-party/qt/d3d12memoryallocator/LICENSE.txt",
+        "third-party/qt/d3d12memoryallocator/attribution.json",
+        "third-party/qt/doubleconversion/LICENSE",
+        "third-party/qt/doubleconversion/attribution.json",
+        "third-party/qt/easing/LICENSE",
+        "third-party/qt/easing/attribution.json",
+        "third-party/qt/freetype-bdf/BDF-LICENSE.txt",
+        "third-party/qt/freetype-bdf/attribution.json",
+        "third-party/qt/freetype-pcf/PCF-LICENSE.txt",
+        "third-party/qt/freetype-pcf/attribution.json",
+        "third-party/qt/freetype-zlib/ZLIB-LICENSE.txt",
+        "third-party/qt/freetype-zlib/attribution.json",
+        "third-party/qt/freetype/LICENSE.txt",
+        "third-party/qt/freetype/attribution.json",
+        "third-party/qt/grayraster/LICENSE.txt",
+        "third-party/qt/grayraster/attribution.json",
+        "third-party/qt/harfbuzz-ng/COPYING",
+        "third-party/qt/harfbuzz-ng/attribution.json",
+        "third-party/qt/iaccessible2/LICENSE",
+        "third-party/qt/iaccessible2/attribution.json",
+        "third-party/qt/icc-srgb-color-profile/LICENSE.txt",
+        "third-party/qt/icc-srgb-color-profile/attribution.json",
+        "third-party/qt/libjpeg/BSD-3-Clause.txt",
+        "third-party/qt/libjpeg/COPYRIGHT.txt",
+        "third-party/qt/libjpeg/IJG.txt",
+        "third-party/qt/libjpeg/LICENSE",
+        "third-party/qt/libjpeg/attribution.json",
+        "third-party/qt/libjpeg/ijg-license.txt",
+        "third-party/qt/libpng/LICENSE",
+        "third-party/qt/libpng/attribution.json",
+        "third-party/qt/libpsl/LICENSE.chromium",
+        "third-party/qt/libpsl/attribution.json",
+        "third-party/qt/md4/CC0-1.0.txt",
+        "third-party/qt/md4/attribution.json",
+        "third-party/qt/md4c/LICENSE.md",
+        "third-party/qt/md4c/attribution.json",
+        "third-party/qt/md5/CC0-1.0.txt",
+        "third-party/qt/md5/attribution.json",
+        "third-party/qt/opengl-es2-headers/KHRONOS_LICENSE.txt",
+        "third-party/qt/opengl-es2-headers/attribution.json",
+        "third-party/qt/opengl-headers/KHRONOS_LICENSE.txt",
+        "third-party/qt/opengl-headers/attribution.json",
+        "third-party/qt/pcre2-sljit/LICENCE-SLJIT",
+        "third-party/qt/pcre2-sljit/attribution.json",
+        "third-party/qt/pcre2/LICENCE.md",
+        "third-party/qt/pcre2/attribution.json",
+        "third-party/qt/psl-data/PSL-LICENSE.txt",
+        "third-party/qt/psl-data/attribution.json",
+        "third-party/qt/rfc6234/LICENSE",
+        "third-party/qt/rfc6234/attribution.json",
+        "third-party/qt/rhi-miniengine-d3d12-mipmap/MiniEngine_LICENSE.txt",
+        "third-party/qt/rhi-miniengine-d3d12-mipmap/attribution.json",
+        "third-party/qt/sha1/LicenseRef-SHA1-Public-Domain.txt",
+        "third-party/qt/sha1/attribution.json",
+        "third-party/qt/sha3_endian/BRG_ENDIAN_LICENSE",
+        "third-party/qt/sha3_endian/attribution.json",
+        "third-party/qt/sha3_keccak/CC0_LICENSE",
+        "third-party/qt/sha3_keccak/attribution.json",
+        "third-party/qt/siphash/CC0-1.0.txt",
+        "third-party/qt/siphash/attribution.json",
+        "third-party/qt/smooth-scaling-algorithm/QIMAGETRANSFORM_LICENSE.txt",
+        "third-party/qt/smooth-scaling-algorithm/attribution.json",
+        "third-party/qt/tika-mimetypes/Apache-2.0.txt",
+        "third-party/qt/tika-mimetypes/attribution.json",
+        "third-party/qt/tinycbor/LICENSE",
+        "third-party/qt/tinycbor/attribution.json",
+        "third-party/qt/unicode-character-database/Unicode-3.0.txt",
+        "third-party/qt/unicode-character-database/attribution.json",
+        "third-party/qt/unicode-cldr/Unicode-3.0.txt",
+        "third-party/qt/unicode-cldr/attribution.json",
+        "third-party/qt/vulkan-xml-spec/LICENSE.txt",
+        "third-party/qt/vulkan-xml-spec/attribution.json",
+        "third-party/qt/vulkanmemoryallocator/LICENSE.txt",
+        "third-party/qt/vulkanmemoryallocator/attribution.json",
+        "third-party/qt/webgradients/WEBGRADIENTS_LICENSE.txt",
+        "third-party/qt/webgradients/attribution.json",
+        "third-party/qt/wintab/LicenseRef-Lcs-Telegraphics.txt",
+        "third-party/qt/wintab/attribution.json",
+        "third-party/qt/xserverhelper/XCONSORTIUM_LICENSE.txt",
+        "third-party/qt/xserverhelper/attribution.json",
+        "third-party/qt/xsvg/XSVG_LICENSE.txt",
+        "third-party/qt/xsvg/attribution.json",
+        "third-party/qt/zlib/LICENSE",
+        "third-party/qt/zlib/attribution.json"
+      ]
+    },
+    "gstreamer": {
+      "version": "1.28.9",
+      "license": "LGPL-2.1-or-later",
+      "sources": [
+        "gstreamer",
+        "cerbero"
+      ],
+      "notices": [
+        "third-party/gstreamer-distribution/gst-plugins-bad-1.0/LGPL-2.0-or-later.txt",
+        "third-party/gstreamer-distribution/gst-plugins-bad-1.0/README-LICENSE-INFO.txt",
+        "third-party/gstreamer-distribution/gst-plugins-base-1.0/LGPL-2.0-or-later.txt",
+        "third-party/gstreamer-distribution/gst-plugins-base-1.0/README-LICENSE-INFO.txt",
+        "third-party/gstreamer-distribution/gstreamer-1.0/LGPL-2.0-or-later.txt",
+        "third-party/gstreamer-distribution/gstreamer-1.0/README-LICENSE-INFO.txt",
+        "third-party/gstreamer/COPYING",
+        "third-party/gstreamer/COPYRIGHT-NOTICES.txt"
+      ]
+    },
+    "gst-plugins-base": {
+      "version": "1.28.9",
+      "license": "LGPL-2.1-or-later",
+      "sources": [
+        "gst-plugins-base",
+        "cerbero"
+      ],
+      "notices": [
+        "third-party/gst-plugins-base/COPYING",
+        "third-party/gst-plugins-base/COPYRIGHT-NOTICES.txt",
+        "third-party/gstreamer-distribution/gst-plugins-bad-1.0/LGPL-2.0-or-later.txt",
+        "third-party/gstreamer-distribution/gst-plugins-bad-1.0/README-LICENSE-INFO.txt",
+        "third-party/gstreamer-distribution/gst-plugins-base-1.0/LGPL-2.0-or-later.txt",
+        "third-party/gstreamer-distribution/gst-plugins-base-1.0/README-LICENSE-INFO.txt",
+        "third-party/gstreamer-distribution/gstreamer-1.0/LGPL-2.0-or-later.txt",
+        "third-party/gstreamer-distribution/gstreamer-1.0/README-LICENSE-INFO.txt"
+      ]
+    },
+    "gst-plugins-good": {
+      "version": "1.28.9",
+      "license": "LGPL-2.1-or-later",
+      "sources": [
+        "gst-plugins-good",
+        "cerbero"
+      ],
+      "notices": [
+        "third-party/gst-plugins-good/COPYING",
+        "third-party/gst-plugins-good/COPYRIGHT-NOTICES.txt",
+        "third-party/gstreamer-distribution/gst-plugins-bad-1.0/LGPL-2.0-or-later.txt",
+        "third-party/gstreamer-distribution/gst-plugins-bad-1.0/README-LICENSE-INFO.txt",
+        "third-party/gstreamer-distribution/gst-plugins-base-1.0/LGPL-2.0-or-later.txt",
+        "third-party/gstreamer-distribution/gst-plugins-base-1.0/README-LICENSE-INFO.txt",
+        "third-party/gstreamer-distribution/gstreamer-1.0/LGPL-2.0-or-later.txt",
+        "third-party/gstreamer-distribution/gstreamer-1.0/README-LICENSE-INFO.txt"
+      ]
+    },
+    "gst-plugins-bad": {
+      "version": "1.28.9",
+      "license": "LGPL-2.1-or-later",
+      "sources": [
+        "gst-plugins-bad",
+        "cerbero"
+      ],
+      "notices": [
+        "third-party/gst-plugins-bad/COPYING",
+        "third-party/gst-plugins-bad/COPYRIGHT-NOTICES.txt",
+        "third-party/gst-plugins-bad/gst-libs/gst/codecparsers/dboolhuff.AUTHORS",
+        "third-party/gst-plugins-bad/gst-libs/gst/codecparsers/dboolhuff.LICENSE",
+        "third-party/gstreamer-distribution/gst-plugins-bad-1.0/LGPL-2.0-or-later.txt",
+        "third-party/gstreamer-distribution/gst-plugins-bad-1.0/README-LICENSE-INFO.txt",
+        "third-party/gstreamer-distribution/gst-plugins-base-1.0/LGPL-2.0-or-later.txt",
+        "third-party/gstreamer-distribution/gst-plugins-base-1.0/README-LICENSE-INFO.txt",
+        "third-party/gstreamer-distribution/gstreamer-1.0/LGPL-2.0-or-later.txt",
+        "third-party/gstreamer-distribution/gstreamer-1.0/README-LICENSE-INFO.txt"
+      ]
+    },
+    "gst-libav": {
+      "version": "1.28.9",
+      "license": "LGPL-2.1-or-later",
+      "sources": [
+        "gst-libav",
+        "cerbero"
+      ],
+      "notices": [
+        "third-party/gst-libav/COPYING",
+        "third-party/gst-libav/COPYRIGHT-NOTICES.txt",
+        "third-party/gstreamer-distribution/gst-plugins-bad-1.0/LGPL-2.0-or-later.txt",
+        "third-party/gstreamer-distribution/gst-plugins-bad-1.0/README-LICENSE-INFO.txt",
+        "third-party/gstreamer-distribution/gst-plugins-base-1.0/LGPL-2.0-or-later.txt",
+        "third-party/gstreamer-distribution/gst-plugins-base-1.0/README-LICENSE-INFO.txt",
+        "third-party/gstreamer-distribution/gstreamer-1.0/LGPL-2.0-or-later.txt",
+        "third-party/gstreamer-distribution/gstreamer-1.0/README-LICENSE-INFO.txt"
+      ]
+    },
+    "bzip2": {
+      "version": "1.0.8",
+      "license": "bzip2-1.0.6",
+      "sources": [
+        "bzip2",
+        "cerbero"
+      ],
+      "notices": [
+        "third-party/bzip2/LICENSE"
+      ]
+    },
+    "ffmpeg": {
+      "version": "7.1",
+      "license": "LGPL-2.1-or-later",
+      "sources": [
+        "ffmpeg",
+        "cerbero"
+      ],
+      "notices": [
+        "third-party/ffmpeg/COPYING.LGPLv2.1",
+        "third-party/ffmpeg/COPYRIGHT-NOTICES.txt",
+        "third-party/ffmpeg/LICENSE.md",
+        "third-party/ffmpeg/doc/authors.texi"
+      ],
+      "runtimeEvidence": [
+        {
+          "file": "avcodec-61.dll",
+          "license": "LGPL version 2.1 or later",
+          "configuration": "-Ddebug=true -Doptimization=2 -Dpkgconfig.relocatable=true -Db_vscrt=md -Davdevice=disabled -Dprograms=disabled -Dflac_encoder=disabled -Dprotocols=disabled -Ddevices=disabled -Dnetwork=disabled -Dhwaccels=disabled -Ddxva2=disabled -Dvdpau=disabled -Dfilters=disabled -Dpsnr_filter=enabled -Dssim_filter=enabled -Dscale_filter=enabled -Dyadif_filter=enabled -Dd3d11va=disabled -Daudiotoolbox=disabled -Dvideotoolbox=disabled -Dvaapi=disabled -Dcrystalhd=disabled -Dmediacodec=disabled -Dmediafoundation=disabled -Dnvenc=disabled -Dmmal=disabled -Domx=disabled -Domx_rpi=disabled -Dcuda=disabled -Dcuvid=disabled -Dlibmfx=disabled -Dlibnpp=disabled -Diconv=disabled -Djni=disabled -Dv4l2_m2m=disabled -Dvulkan=disabled -Dtests=disabled -Dnonfree=disabled -Dversion3=disabled -Dprefix=C:/projects/repos/cerbero.git/1.28/build/dist/msvc_x86_64 -Dlibdir=lib -Dbackend=ninja -Ddefault_library=both -Dwrap_mode=nodownload --native-file=C:/projects/repos/cerbero.git/1.28/build/sources/msvc_x86_64/ffmpeg-7.1/b/meson-native-file.txt",
+          "libraryVersion": "61.19.100"
+        },
+        {
+          "file": "avfilter-10.dll",
+          "license": "LGPL version 2.1 or later",
+          "configuration": "-Ddebug=true -Doptimization=2 -Dpkgconfig.relocatable=true -Db_vscrt=md -Davdevice=disabled -Dprograms=disabled -Dflac_encoder=disabled -Dprotocols=disabled -Ddevices=disabled -Dnetwork=disabled -Dhwaccels=disabled -Ddxva2=disabled -Dvdpau=disabled -Dfilters=disabled -Dpsnr_filter=enabled -Dssim_filter=enabled -Dscale_filter=enabled -Dyadif_filter=enabled -Dd3d11va=disabled -Daudiotoolbox=disabled -Dvideotoolbox=disabled -Dvaapi=disabled -Dcrystalhd=disabled -Dmediacodec=disabled -Dmediafoundation=disabled -Dnvenc=disabled -Dmmal=disabled -Domx=disabled -Domx_rpi=disabled -Dcuda=disabled -Dcuvid=disabled -Dlibmfx=disabled -Dlibnpp=disabled -Diconv=disabled -Djni=disabled -Dv4l2_m2m=disabled -Dvulkan=disabled -Dtests=disabled -Dnonfree=disabled -Dversion3=disabled -Dprefix=C:/projects/repos/cerbero.git/1.28/build/dist/msvc_x86_64 -Dlibdir=lib -Dbackend=ninja -Ddefault_library=both -Dwrap_mode=nodownload --native-file=C:/projects/repos/cerbero.git/1.28/build/sources/msvc_x86_64/ffmpeg-7.1/b/meson-native-file.txt",
+          "libraryVersion": "10.4.100"
+        },
+        {
+          "file": "avformat-61.dll",
+          "license": "LGPL version 2.1 or later",
+          "configuration": "-Ddebug=true -Doptimization=2 -Dpkgconfig.relocatable=true -Db_vscrt=md -Davdevice=disabled -Dprograms=disabled -Dflac_encoder=disabled -Dprotocols=disabled -Ddevices=disabled -Dnetwork=disabled -Dhwaccels=disabled -Ddxva2=disabled -Dvdpau=disabled -Dfilters=disabled -Dpsnr_filter=enabled -Dssim_filter=enabled -Dscale_filter=enabled -Dyadif_filter=enabled -Dd3d11va=disabled -Daudiotoolbox=disabled -Dvideotoolbox=disabled -Dvaapi=disabled -Dcrystalhd=disabled -Dmediacodec=disabled -Dmediafoundation=disabled -Dnvenc=disabled -Dmmal=disabled -Domx=disabled -Domx_rpi=disabled -Dcuda=disabled -Dcuvid=disabled -Dlibmfx=disabled -Dlibnpp=disabled -Diconv=disabled -Djni=disabled -Dv4l2_m2m=disabled -Dvulkan=disabled -Dtests=disabled -Dnonfree=disabled -Dversion3=disabled -Dprefix=C:/projects/repos/cerbero.git/1.28/build/dist/msvc_x86_64 -Dlibdir=lib -Dbackend=ninja -Ddefault_library=both -Dwrap_mode=nodownload --native-file=C:/projects/repos/cerbero.git/1.28/build/sources/msvc_x86_64/ffmpeg-7.1/b/meson-native-file.txt",
+          "libraryVersion": "61.7.100"
+        },
+        {
+          "file": "avutil-59.dll",
+          "license": "LGPL version 2.1 or later",
+          "configuration": "-Ddebug=true -Doptimization=2 -Dpkgconfig.relocatable=true -Db_vscrt=md -Davdevice=disabled -Dprograms=disabled -Dflac_encoder=disabled -Dprotocols=disabled -Ddevices=disabled -Dnetwork=disabled -Dhwaccels=disabled -Ddxva2=disabled -Dvdpau=disabled -Dfilters=disabled -Dpsnr_filter=enabled -Dssim_filter=enabled -Dscale_filter=enabled -Dyadif_filter=enabled -Dd3d11va=disabled -Daudiotoolbox=disabled -Dvideotoolbox=disabled -Dvaapi=disabled -Dcrystalhd=disabled -Dmediacodec=disabled -Dmediafoundation=disabled -Dnvenc=disabled -Dmmal=disabled -Domx=disabled -Domx_rpi=disabled -Dcuda=disabled -Dcuvid=disabled -Dlibmfx=disabled -Dlibnpp=disabled -Diconv=disabled -Djni=disabled -Dv4l2_m2m=disabled -Dvulkan=disabled -Dtests=disabled -Dnonfree=disabled -Dversion3=disabled -Dprefix=C:/projects/repos/cerbero.git/1.28/build/dist/msvc_x86_64 -Dlibdir=lib -Dbackend=ninja -Ddefault_library=both -Dwrap_mode=nodownload --native-file=C:/projects/repos/cerbero.git/1.28/build/sources/msvc_x86_64/ffmpeg-7.1/b/meson-native-file.txt",
+          "libraryVersion": "59.39.100"
+        },
+        {
+          "file": "swresample-5.dll",
+          "license": "LGPL version 2.1 or later",
+          "configuration": "-Ddebug=true -Doptimization=2 -Dpkgconfig.relocatable=true -Db_vscrt=md -Davdevice=disabled -Dprograms=disabled -Dflac_encoder=disabled -Dprotocols=disabled -Ddevices=disabled -Dnetwork=disabled -Dhwaccels=disabled -Ddxva2=disabled -Dvdpau=disabled -Dfilters=disabled -Dpsnr_filter=enabled -Dssim_filter=enabled -Dscale_filter=enabled -Dyadif_filter=enabled -Dd3d11va=disabled -Daudiotoolbox=disabled -Dvideotoolbox=disabled -Dvaapi=disabled -Dcrystalhd=disabled -Dmediacodec=disabled -Dmediafoundation=disabled -Dnvenc=disabled -Dmmal=disabled -Domx=disabled -Domx_rpi=disabled -Dcuda=disabled -Dcuvid=disabled -Dlibmfx=disabled -Dlibnpp=disabled -Diconv=disabled -Djni=disabled -Dv4l2_m2m=disabled -Dvulkan=disabled -Dtests=disabled -Dnonfree=disabled -Dversion3=disabled -Dprefix=C:/projects/repos/cerbero.git/1.28/build/dist/msvc_x86_64 -Dlibdir=lib -Dbackend=ninja -Ddefault_library=both -Dwrap_mode=nodownload --native-file=C:/projects/repos/cerbero.git/1.28/build/sources/msvc_x86_64/ffmpeg-7.1/b/meson-native-file.txt",
+          "libraryVersion": "5.3.100"
+        },
+        {
+          "file": "swscale-8.dll",
+          "license": "LGPL version 2.1 or later",
+          "configuration": "-Ddebug=true -Doptimization=2 -Dpkgconfig.relocatable=true -Db_vscrt=md -Davdevice=disabled -Dprograms=disabled -Dflac_encoder=disabled -Dprotocols=disabled -Ddevices=disabled -Dnetwork=disabled -Dhwaccels=disabled -Ddxva2=disabled -Dvdpau=disabled -Dfilters=disabled -Dpsnr_filter=enabled -Dssim_filter=enabled -Dscale_filter=enabled -Dyadif_filter=enabled -Dd3d11va=disabled -Daudiotoolbox=disabled -Dvideotoolbox=disabled -Dvaapi=disabled -Dcrystalhd=disabled -Dmediacodec=disabled -Dmediafoundation=disabled -Dnvenc=disabled -Dmmal=disabled -Domx=disabled -Domx_rpi=disabled -Dcuda=disabled -Dcuvid=disabled -Dlibmfx=disabled -Dlibnpp=disabled -Diconv=disabled -Djni=disabled -Dv4l2_m2m=disabled -Dvulkan=disabled -Dtests=disabled -Dnonfree=disabled -Dversion3=disabled -Dprefix=C:/projects/repos/cerbero.git/1.28/build/dist/msvc_x86_64 -Dlibdir=lib -Dbackend=ninja -Ddefault_library=both -Dwrap_mode=nodownload --native-file=C:/projects/repos/cerbero.git/1.28/build/sources/msvc_x86_64/ffmpeg-7.1/b/meson-native-file.txt",
+          "libraryVersion": "8.3.100"
+        }
+      ],
+      "notes": "Cerbero 1.28.9 builds FFmpeg 7.1 with its Meson port patches. The upstream tarball alone omits those patches; obtain Cerbero too. VidDeck does not modify these DLLs."
+    },
+    "glib": {
+      "version": "2.82.4",
+      "license": "LGPL-2.1-or-later",
+      "sources": [
+        "glib",
+        "cerbero"
+      ],
+      "notices": [
+        "third-party/glib/COPYRIGHT-NOTICES.txt",
+        "third-party/glib/LICENSES/LGPL-2.1-or-later.txt",
+        "third-party/glib/docs/reference/AUTHORS",
+        "third-party/glib/subprojects/gvdb/COPYING"
+      ]
+    },
+    "libffi": {
+      "version": "3.2.9999.5",
+      "license": "MIT",
+      "sources": [
+        "libffi",
+        "cerbero"
+      ],
+      "notices": [
+        "third-party/libffi/LICENSE"
+      ]
+    },
+    "proxy-libintl": {
+      "version": "0.5",
+      "license": "LGPL-2.1-or-later",
+      "sources": [
+        "proxy-libintl",
+        "cerbero"
+      ],
+      "notices": [
+        "third-party/proxy-libintl/COPYING",
+        "third-party/proxy-libintl/COPYRIGHT-NOTICES.txt"
+      ]
+    },
+    "libjpeg-turbo": {
+      "version": "3.1.0",
+      "license": "IJG AND BSD-3-Clause AND Zlib",
+      "sources": [
+        "libjpeg-turbo",
+        "cerbero"
+      ],
+      "notices": [
+        "third-party/libjpeg-turbo/LICENSE.md",
+        "third-party/libjpeg-turbo/README.ijg"
+      ]
+    },
+    "libogg": {
+      "version": "1.3.5",
+      "license": "BSD-3-Clause",
+      "sources": [
+        "libogg",
+        "cerbero"
+      ],
+      "notices": [
+        "third-party/libogg/AUTHORS",
+        "third-party/libogg/COPYING"
+      ]
+    },
+    "libpng": {
+      "version": "1.6.56",
+      "license": "libpng-2.0",
+      "sources": [
+        "libpng",
+        "cerbero"
+      ],
+      "notices": [
+        "third-party/libpng/AUTHORS",
+        "third-party/libpng/LICENSE"
+      ]
+    },
+    "libvorbis": {
+      "version": "1.3.7",
+      "license": "BSD-3-Clause",
+      "sources": [
+        "libvorbis",
+        "cerbero"
+      ],
+      "notices": [
+        "third-party/libvorbis/AUTHORS",
+        "third-party/libvorbis/COPYING"
+      ]
+    },
+    "mpg123": {
+      "version": "1.32.7",
+      "license": "LGPL-2.1-or-later",
+      "sources": [
+        "mpg123",
+        "cerbero"
+      ],
+      "notices": [
+        "third-party/mpg123/AUTHORS",
+        "third-party/mpg123/COPYING"
+      ]
+    },
+    "opus": {
+      "version": "1.5.2",
+      "license": "BSD-3-Clause",
+      "sources": [
+        "opus",
+        "cerbero"
+      ],
+      "notices": [
+        "third-party/opus/AUTHORS",
+        "third-party/opus/COPYING"
+      ]
+    },
+    "orc": {
+      "version": "0.4.42",
+      "license": "BSD-2-Clause AND BSD-3-Clause",
+      "sources": [
+        "orc",
+        "cerbero"
+      ],
+      "notices": [
+        "third-party/orc/COPYING"
+      ]
+    },
+    "pcre2": {
+      "version": "10.42",
+      "license": "BSD-3-Clause WITH PCRE2-exception",
+      "sources": [
+        "pcre2",
+        "cerbero"
+      ],
+      "notices": [
+        "third-party/pcre2/AUTHORS",
+        "third-party/pcre2/COPYING",
+        "third-party/pcre2/LICENCE"
+      ]
+    },
+    "zlib": {
+      "version": "1.3.1",
+      "license": "Zlib",
+      "sources": [
+        "zlib",
+        "cerbero"
+      ],
+      "notices": [
+        "third-party/zlib/LICENSE"
+      ]
+    },
+    "flac": {
+      "version": "1.4.3",
+      "license": "BSD-3-Clause",
+      "sources": [
+        "flac",
+        "cerbero"
+      ],
+      "notices": [
+        "third-party/flac/AUTHORS",
+        "third-party/flac/COPYING.Xiph"
+      ]
+    },
+    "mesa": {
+      "version": "11.2.2 / LLVM 3.6.2",
+      "license": "MIT AND NCSA",
+      "sources": [
+        "mesa",
+        "llvm"
+      ],
+      "notices": [
+        "third-party/llvm/LICENSE.TXT",
+        "third-party/llvm/include/llvm/Support/LICENSE.TXT",
+        "third-party/llvm/lib/Support/COPYRIGHT.regex",
+        "third-party/mesa/NOTICE-HEADERS.txt",
+        "third-party/mesa/docs/license.html"
+      ],
+      "notes": "opengl32sw.dll matches Qt official opengl32sw-64-mesa_11_2_2-signed_sha256.7z byte for byte."
+    },
+    "msvc": {
+      "version": "14.44.35211.0",
+      "license": "Microsoft Visual Studio redistribution terms",
+      "sources": [],
+      "notices": [
+        "third-party/microsoft/Visual-Studio-2022-Community-License-EN.docx"
+      ],
+      "notes": "Unmodified files from Visual Studio 2022 Build Tools VC/Redist/MSVC/14.44.35112/x64/Microsoft.VC143.CRT."
+    },
+    "d3dcompiler": {
+      "version": "6.3.9600.16384",
+      "license": "Microsoft Windows 8.1 SDK redistribution terms",
+      "sources": [],
+      "notices": [
+        "third-party/microsoft/DirectXShaderCompiler-NOTICES.txt",
+        "third-party/microsoft/Windows 8.1 SDK License.rtf",
+        "third-party/microsoft/Windows-10-SDK-license.rtf"
+      ]
+    },
+    "dxc": {
+      "version": "dxcompiler 1.9.2602.17 / dxil 1.9.2602.17",
+      "license": "Microsoft Windows SDK redistribution terms; included LLVM/MIT notices",
+      "sources": [],
+      "notices": [
+        "third-party/microsoft/DirectXShaderCompiler-NOTICES.txt",
+        "third-party/microsoft/Windows 8.1 SDK License.rtf",
+        "third-party/microsoft/Windows-10-SDK-license.rtf"
+      ],
+      "notes": "Unmodified files matching Windows SDK 10.0.26100 Redist/D3D/x64; the DirectXShaderCompiler notices match that SDK installation's sdk_third_party_notices.rtf."
+    },
+    "inno-setup": {
+      "version": "6.7.3",
+      "license": "Inno Setup License",
+      "sources": [],
+      "notices": [
+        "third-party/inno-setup/LICENSE.txt"
+      ],
+      "notes": "Used by the installer only; not a DLL dependency of the application."
+    },
+    "graphene": {
+      "version": "1.10.8",
+      "license": "MIT",
+      "sources": [
+        "graphene",
+        "cerbero"
+      ],
+      "notices": [
+        "third-party/graphene/LICENSE.txt"
+      ],
+      "notes": "Dependency of gstgl-1.0-0.dll (gst-plugins-base OpenGL library)."
+    },
+    "gst-plugins-rs": {
+      "version": "0.15.4 (tag gstreamer-1.28.9, commit 5d373ca6853603b5ca7a3167098c75847683d0b9)",
+      "license": "MPL-2.0",
+      "sources": [
+        "gst-plugins-rs",
+        "gtk-rs-core",
+        "gstreamer-rs",
+        "cerbero"
+      ],
+      "notices": [
+        "third-party/gst-plugins-rs/CRATES.md",
+        "third-party/gst-plugins-rs/crates/anyhow-1.0.104/LICENSE-APACHE",
+        "third-party/gst-plugins-rs/crates/anyhow-1.0.104/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/atomic_refcell-0.1.14/LICENSE.APACHE",
+        "third-party/gst-plugins-rs/crates/atomic_refcell-0.1.14/LICENSE.MIT",
+        "third-party/gst-plugins-rs/crates/bitflags-2.13.2/LICENSE-APACHE",
+        "third-party/gst-plugins-rs/crates/bitflags-2.13.2/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/byte-slice-cast-1.2.3/LICENSE",
+        "third-party/gst-plugins-rs/crates/byteorder-1.5.0/COPYING",
+        "third-party/gst-plugins-rs/crates/byteorder-1.5.0/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/byteorder-1.5.0/UNLICENSE",
+        "third-party/gst-plugins-rs/crates/cfg-if-1.0.5/LICENSE-APACHE",
+        "third-party/gst-plugins-rs/crates/cfg-if-1.0.5/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/data-encoding-2.11.1/LICENSE",
+        "third-party/gst-plugins-rs/crates/either-1.18.0/LICENSE-APACHE",
+        "third-party/gst-plugins-rs/crates/either-1.18.0/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/futures-channel-0.3.34/LICENSE-APACHE",
+        "third-party/gst-plugins-rs/crates/futures-channel-0.3.34/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/futures-core-0.3.34/LICENSE-APACHE",
+        "third-party/gst-plugins-rs/crates/futures-core-0.3.34/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/futures-executor-0.3.34/LICENSE-APACHE",
+        "third-party/gst-plugins-rs/crates/futures-executor-0.3.34/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/futures-io-0.3.34/LICENSE-APACHE",
+        "third-party/gst-plugins-rs/crates/futures-io-0.3.34/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/futures-macro-0.3.34/LICENSE-APACHE",
+        "third-party/gst-plugins-rs/crates/futures-macro-0.3.34/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/futures-sink-0.3.34/LICENSE-APACHE",
+        "third-party/gst-plugins-rs/crates/futures-sink-0.3.34/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/futures-task-0.3.34/LICENSE-APACHE",
+        "third-party/gst-plugins-rs/crates/futures-task-0.3.34/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/futures-util-0.3.34/LICENSE-APACHE",
+        "third-party/gst-plugins-rs/crates/futures-util-0.3.34/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/gio-sys-0.22.10/LICENSE",
+        "third-party/gst-plugins-rs/crates/glib-0.22.10/COPYRIGHT",
+        "third-party/gst-plugins-rs/crates/glib-0.22.10/LICENSE",
+        "third-party/gst-plugins-rs/crates/glib-macros-0.22.10/COPYRIGHT",
+        "third-party/gst-plugins-rs/crates/glib-macros-0.22.10/LICENSE",
+        "third-party/gst-plugins-rs/crates/glib-sys-0.22.10/LICENSE",
+        "third-party/gst-plugins-rs/crates/gobject-sys-0.22.10/LICENSE",
+        "third-party/gst-plugins-rs/crates/gstreamer-0.25.3/COPYRIGHT",
+        "third-party/gst-plugins-rs/crates/gstreamer-0.25.3/LICENSE-APACHE",
+        "third-party/gst-plugins-rs/crates/gstreamer-0.25.3/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/gstreamer-audio-0.25.3/COPYRIGHT",
+        "third-party/gst-plugins-rs/crates/gstreamer-audio-0.25.3/LICENSE-APACHE",
+        "third-party/gst-plugins-rs/crates/gstreamer-audio-0.25.3/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/gstreamer-audio-sys-0.25.3/COPYRIGHT",
+        "third-party/gst-plugins-rs/crates/gstreamer-audio-sys-0.25.3/LICENSE",
+        "third-party/gst-plugins-rs/crates/gstreamer-base-0.25.3/COPYRIGHT",
+        "third-party/gst-plugins-rs/crates/gstreamer-base-0.25.3/LICENSE-APACHE",
+        "third-party/gst-plugins-rs/crates/gstreamer-base-0.25.3/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/gstreamer-base-sys-0.25.3/COPYRIGHT",
+        "third-party/gst-plugins-rs/crates/gstreamer-base-sys-0.25.3/LICENSE",
+        "third-party/gst-plugins-rs/crates/gstreamer-sys-0.25.3/COPYRIGHT",
+        "third-party/gst-plugins-rs/crates/gstreamer-sys-0.25.3/LICENSE",
+        "third-party/gst-plugins-rs/crates/gstreamer-video-0.25.3/COPYRIGHT",
+        "third-party/gst-plugins-rs/crates/gstreamer-video-0.25.3/LICENSE-APACHE",
+        "third-party/gst-plugins-rs/crates/gstreamer-video-0.25.3/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/gstreamer-video-sys-0.25.3/COPYRIGHT",
+        "third-party/gst-plugins-rs/crates/gstreamer-video-sys-0.25.3/LICENSE",
+        "third-party/gst-plugins-rs/crates/itertools-0.15.0/LICENSE-APACHE",
+        "third-party/gst-plugins-rs/crates/itertools-0.15.0/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/kstring-2.0.2/LICENSE-APACHE",
+        "third-party/gst-plugins-rs/crates/kstring-2.0.2/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/libc-0.2.189/LICENSE-APACHE",
+        "third-party/gst-plugins-rs/crates/libc-0.2.189/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/libloading-0.9.0/LICENSE",
+        "third-party/gst-plugins-rs/crates/libm-0.2.16/LICENSE.txt",
+        "third-party/gst-plugins-rs/crates/memchr-2.8.3/COPYING",
+        "third-party/gst-plugins-rs/crates/memchr-2.8.3/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/memchr-2.8.3/UNLICENSE",
+        "third-party/gst-plugins-rs/crates/muldiv-1.0.1/LICENSE",
+        "third-party/gst-plugins-rs/crates/num-bigint-0.4.8/LICENSE-APACHE",
+        "third-party/gst-plugins-rs/crates/num-bigint-0.4.8/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/num-integer-0.1.47/LICENSE-APACHE",
+        "third-party/gst-plugins-rs/crates/num-integer-0.1.47/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/num-rational-0.4.2/LICENSE-APACHE",
+        "third-party/gst-plugins-rs/crates/num-rational-0.4.2/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/num-traits-0.2.19/LICENSE-APACHE",
+        "third-party/gst-plugins-rs/crates/num-traits-0.2.19/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/option-operations-0.6.1/LICENSE-APACHE",
+        "third-party/gst-plugins-rs/crates/option-operations-0.6.1/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/pastey-0.2.3/LICENSE-APACHE",
+        "third-party/gst-plugins-rs/crates/pastey-0.2.3/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/pin-project-lite-0.2.17/LICENSE-APACHE",
+        "third-party/gst-plugins-rs/crates/pin-project-lite-0.2.17/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/quick-xml-0.42.0/LICENSE-MIT.md",
+        "third-party/gst-plugins-rs/crates/serde-1.0.229/LICENSE-APACHE",
+        "third-party/gst-plugins-rs/crates/serde-1.0.229/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/serde_bytes-0.11.19/LICENSE-APACHE",
+        "third-party/gst-plugins-rs/crates/serde_bytes-0.11.19/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/serde_core-1.0.229/LICENSE-APACHE",
+        "third-party/gst-plugins-rs/crates/serde_core-1.0.229/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/serde_derive-1.0.229/LICENSE-APACHE",
+        "third-party/gst-plugins-rs/crates/serde_derive-1.0.229/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/slab-0.4.12/LICENSE",
+        "third-party/gst-plugins-rs/crates/smallvec-1.16.1/LICENSE-APACHE",
+        "third-party/gst-plugins-rs/crates/smallvec-1.16.1/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/static_assertions-1.1.0/LICENSE-APACHE",
+        "third-party/gst-plugins-rs/crates/static_assertions-1.1.0/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/thiserror-2.0.20/LICENSE-APACHE",
+        "third-party/gst-plugins-rs/crates/thiserror-2.0.20/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/thiserror-impl-2.0.20/LICENSE-APACHE",
+        "third-party/gst-plugins-rs/crates/thiserror-impl-2.0.20/LICENSE-MIT",
+        "third-party/gst-plugins-rs/crates/windows-link-0.2.1/license-apache-2.0",
+        "third-party/gst-plugins-rs/crates/windows-link-0.2.1/license-mit",
+        "third-party/gst-plugins-rs/crates/windows-sys-0.61.2/license-apache-2.0",
+        "third-party/gst-plugins-rs/crates/windows-sys-0.61.2/license-mit",
+        "third-party/gst-plugins-rs/net/ndi/LICENSE-MPL-2.0",
+        "third-party/gst-plugins-rs/rust-std/COPYRIGHT",
+        "third-party/gst-plugins-rs/rust-std/LICENSE-APACHE",
+        "third-party/gst-plugins-rs/rust-std/LICENSE-MIT"
+      ],
+      "notes": "gstndi.dll (gst-plugin-ndi) built with Rust 1.96.0; statically links the Rust crates and Rust standard library listed in gst-plugins-rs/CRATES.md (MIT / Apache-2.0 / ISC / Unlicense). The crate list is derived from Cargo.lock and may include optional dependencies that are not linked. The NDI SDK/runtime is not shipped; the plug-in loads the user-installed NDI runtime."
+    },
+    "python-elgato-streamdeck": {
+      "version": "master d48c65d4b49d47e9b31a0cf79b0a6b5257934a61 (LICENSE checked 2026-12-04)",
+      "license": "MIT (HPND-style permission notice)",
+      "sources": [],
+      "notices": [
+        "third-party/python-elgato-streamdeck/LICENSE"
+      ],
+      "notes": "No binary. VidDeck apps/desktop/streamdeck_protocol.h reimplements the Stream Deck USB HID protocol in C++ from python-elgato-streamdeck by Dean Camera; the code is compiled into viddeck.exe. The exact upstream revision used during reimplementation was not recorded."
+    }
+  },
+  "projectBinaries": [
+    "viddeck.exe",
+    "viddeck-pfl-output.exe",
+    "viddeck-addon-manager.exe",
+    "viddeck-addon-runtime-probe.exe"
+  ],
+  "files": [
+    {
+      "path": "concrt140.dll",
+      "sha256": "2405355f0a58067b258f8df33c327e3a3d716eaac5a3a5aebb757842d85bd376",
+      "component": "msvc"
+    },
+    {
+      "path": "D3Dcompiler_47.dll",
+      "sha256": "e994847e01a6f1e4cbdc5a864616ac262f67ee4f14db194984661a8d927ab7f4",
+      "component": "d3dcompiler"
+    },
+    {
+      "path": "dxcompiler.dll",
+      "sha256": "5da37a35d53123274e2e4e7e247148350871df8ae9ecc05778bf2ac2057932be",
+      "component": "dxc"
+    },
+    {
+      "path": "dxil.dll",
+      "sha256": "ba2f78f784b39b6e1af3a90ec99ab794953b09f4f617a5db765f800bec22d360",
+      "component": "dxc"
+    },
+    {
+      "path": "generic/qtuiotouchplugin.dll",
+      "sha256": "8e123c011d13ddf884d33f6fba50182d6525a3a7504b7eac0788ef45ab2f2cb1",
+      "component": "qtbase"
+    },
+    {
+      "path": "gstreamer/bin/avcodec-61.dll",
+      "sha256": "333570defc094e5af84a7886eac6f906e74ad085d6e5c71c1847b20977ed1c92",
+      "component": "ffmpeg"
+    },
+    {
+      "path": "gstreamer/bin/avfilter-10.dll",
+      "sha256": "b14df5989a6dd80f0300c1ce6c42c1ada53189f4a47d123d667c6e76ca695390",
+      "component": "ffmpeg"
+    },
+    {
+      "path": "gstreamer/bin/avformat-61.dll",
+      "sha256": "cba1cea35a655361044fbbb10d8b686d62eac15e28e3bed47e6502e7ea678143",
+      "component": "ffmpeg"
+    },
+    {
+      "path": "gstreamer/bin/avutil-59.dll",
+      "sha256": "ab9812715737d7d43c9d6a3ba1517caf46eceff2bb94b5076d996bfe5ceef236",
+      "component": "ffmpeg"
+    },
+    {
+      "path": "gstreamer/bin/bz2.dll",
+      "sha256": "9e077a4168b07c007c3045f42d47fb26d68f8db97dff3ea3645fe37e31a2aa3d",
+      "component": "bzip2"
+    },
+    {
+      "path": "gstreamer/bin/ffi-7.dll",
+      "sha256": "4ecf5f88b179103206f5b49e8a425bd489124b46c90dbdf489b147119b96c558",
+      "component": "libffi"
+    },
+    {
+      "path": "gstreamer/bin/FLAC-8.dll",
+      "sha256": "9d9bd618b854a3c8c676310eaee695fd98ff616db4bf37f50451bcc82794e481",
+      "component": "flac"
+    },
+    {
+      "path": "gstreamer/bin/gio-2.0-0.dll",
+      "sha256": "37c13fbe3516e5d8e7d9816550a2e313f86a4e161b06c6561312d060c9c6faf8",
+      "component": "glib"
+    },
+    {
+      "path": "gstreamer/bin/glib-2.0-0.dll",
+      "sha256": "d0ac72ae4c3b204742c56b5d9c1b74428b04ec9445bc67a5db54c8800010ec10",
+      "component": "glib"
+    },
+    {
+      "path": "gstreamer/bin/gmodule-2.0-0.dll",
+      "sha256": "2178864cfe8de39e9a49db14cffdd2c7f776bd6b7f2e5f1c2bc2dc3e560d623b",
+      "component": "glib"
+    },
+    {
+      "path": "gstreamer/bin/gobject-2.0-0.dll",
+      "sha256": "b43379235ef702d08c80108a6171434c3792f1ecdf843226127be26e3bed0a65",
+      "component": "glib"
+    },
+    {
+      "path": "gstreamer/bin/graphene-1.0-0.dll",
+      "sha256": "17a8b917bc6162e76bd3993be7d668ae8c6334e47d282b6faf0dde6bf7452126",
+      "component": "graphene"
+    },
+    {
+      "path": "gstreamer/bin/gstapp-1.0-0.dll",
+      "sha256": "46c223bba1dfc54e49092622ede63f3a42b4f727c9f1eafee21701fbba049b92",
+      "component": "gst-plugins-base"
+    },
+    {
+      "path": "gstreamer/bin/gstaudio-1.0-0.dll",
+      "sha256": "337878a9a20873e3a20bb22660a20656b373807faa42557c4f3e1a55763e4505",
+      "component": "gst-plugins-base"
+    },
+    {
+      "path": "gstreamer/bin/gstbase-1.0-0.dll",
+      "sha256": "040164d15e312d3b561fbf22eaffcf6830ee9f57c92b9517e6f9ed26f963db98",
+      "component": "gstreamer"
+    },
+    {
+      "path": "gstreamer/bin/gstcodecparsers-1.0-0.dll",
+      "sha256": "d524bba987b7652814792b8df5976805df833521954693c672179a8b53b974eb",
+      "component": "gst-plugins-bad"
+    },
+    {
+      "path": "gstreamer/bin/gstcodecs-1.0-0.dll",
+      "sha256": "dcdd4e3736a2442eb252f0a55651173b72ffa3655a8eb4dee910ec2bc087cecf",
+      "component": "gst-plugins-bad"
+    },
+    {
+      "path": "gstreamer/bin/gstcontroller-1.0-0.dll",
+      "sha256": "57648e21b5805d8b49c42a111a15786bccce30446d4fca3da70a1af66ef7aef6",
+      "component": "gstreamer"
+    },
+    {
+      "path": "gstreamer/bin/gstd3d11-1.0-0.dll",
+      "sha256": "1525f2cff7a69b6e731c3e11c6b8534d01e43aac28ed9c6876c87cd43076cd32",
+      "component": "gst-plugins-bad"
+    },
+    {
+      "path": "gstreamer/bin/gstd3dshader-1.0-0.dll",
+      "sha256": "1238d9661aff5bb79d2a08b30db19ea223cfab8fe20770face99d125da73d88e",
+      "component": "gst-plugins-bad"
+    },
+    {
+      "path": "gstreamer/bin/gstdxva-1.0-0.dll",
+      "sha256": "64f43c5ab919e88cb398a27b13179774c76e3eafbacaa1753e33f7e90203e597",
+      "component": "gst-plugins-bad"
+    },
+    {
+      "path": "gstreamer/bin/gstfft-1.0-0.dll",
+      "sha256": "3677bdd604742061b92e09835114ccfca425ba722b6388864b321814134ca9fa",
+      "component": "gst-plugins-base"
+    },
+    {
+      "path": "gstreamer/bin/gstgl-1.0-0.dll",
+      "sha256": "4bff6256f48cf6607fdab37e341cb25a3d2c8ca2f47adc723e3c00d85b1868f1",
+      "component": "gst-plugins-base"
+    },
+    {
+      "path": "gstreamer/bin/gstmpegts-1.0-0.dll",
+      "sha256": "8fb5d60fb7144cf38620ce9fd6cabc31b4e3b3bb3a62792e3fe5eeb0e8cc4f29",
+      "component": "gst-plugins-bad"
+    },
+    {
+      "path": "gstreamer/bin/gstpbutils-1.0-0.dll",
+      "sha256": "59eaa002a9092a5033cfa0990a2133bc327e3e366d1cb2e3b191b1ea5231d57b",
+      "component": "gst-plugins-base"
+    },
+    {
+      "path": "gstreamer/bin/gstreamer-1.0-0.dll",
+      "sha256": "87b7c83e8b32a8b7cf01cddf89050a31876282334f54880ab2f9c0452f498271",
+      "component": "gstreamer"
+    },
+    {
+      "path": "gstreamer/bin/gstriff-1.0-0.dll",
+      "sha256": "d4e2a8fbeadafbc5981c45cf33c158c1757526e8089b73e1f54704b88dd28fe7",
+      "component": "gst-plugins-base"
+    },
+    {
+      "path": "gstreamer/bin/gstrtp-1.0-0.dll",
+      "sha256": "997bd0fb1d704209051ad3e5c94ca0732ba6f402d49d9af63f43362a8368ff97",
+      "component": "gst-plugins-base"
+    },
+    {
+      "path": "gstreamer/bin/gsttag-1.0-0.dll",
+      "sha256": "e118d2560ca61fcd95faa95fb7dc96642cc1428f2f75aeff42a9b96cb3897172",
+      "component": "gst-plugins-base"
+    },
+    {
+      "path": "gstreamer/bin/gstvideo-1.0-0.dll",
+      "sha256": "4bbcec3ac18943685792e21910e1878bfc61ecc165b64daf5341b9fff9f216af",
+      "component": "gst-plugins-base"
+    },
+    {
+      "path": "gstreamer/bin/gstwinrt-1.0-0.dll",
+      "sha256": "804f5a92bf6c2c718b84bace278aa3dbbb120283ce02a8dfcde70c9b8c6aaf3f",
+      "component": "gst-plugins-bad"
+    },
+    {
+      "path": "gstreamer/bin/intl-8.dll",
+      "sha256": "1aff8185477a49b715e86e92b9d355f8b07b2050769f7093a2089af19cc0274c",
+      "component": "proxy-libintl"
+    },
+    {
+      "path": "gstreamer/bin/jpeg8.dll",
+      "sha256": "99c91057112d48ffe533f2d31e2b7c43c40e06e72a39f3f25d01641476ac1d3b",
+      "component": "libjpeg-turbo"
+    },
+    {
+      "path": "gstreamer/bin/libmpg123-1.dll",
+      "sha256": "60e5d88dcb53d0321c417cb90ada3019ba572a518db2b17713f137e4c24a9d39",
+      "component": "mpg123"
+    },
+    {
+      "path": "gstreamer/bin/ogg-0.dll",
+      "sha256": "b2cb71da37ee649206e2dc6dbcb7401a542f0dfa301521e03b84ecd8e0d30e09",
+      "component": "libogg"
+    },
+    {
+      "path": "gstreamer/bin/opus-0.dll",
+      "sha256": "2ed3a99bd764ea239d1d05bc2426760cae4c0320cedf0ba5c4a83b0d3e476e90",
+      "component": "opus"
+    },
+    {
+      "path": "gstreamer/bin/orc-0.4-0.dll",
+      "sha256": "5ff631a8a3117c112f7a82ecc02b24670444761445f6076ca5c5eb96fdae4caf",
+      "component": "orc"
+    },
+    {
+      "path": "gstreamer/bin/pcre2-8-0.dll",
+      "sha256": "a20dd98a455b5bd6600e2114bac68dd974540a0b29b107b39448d5a103df5866",
+      "component": "pcre2"
+    },
+    {
+      "path": "gstreamer/bin/png16.dll",
+      "sha256": "e27c95df8ce2a8d7a977737f7fd535daef5302e548644c6e50fec2532b585691",
+      "component": "libpng"
+    },
+    {
+      "path": "gstreamer/bin/swresample-5.dll",
+      "sha256": "58f851717d486a54e1c5443d07d3488ee2a346a59bc8d917ca7b286278bae887",
+      "component": "ffmpeg"
+    },
+    {
+      "path": "gstreamer/bin/swscale-8.dll",
+      "sha256": "1f80a2c972a9f1322bdc71fd0cb8a5fd8a295db76c7e35fb74d1e83be3894957",
+      "component": "ffmpeg"
+    },
+    {
+      "path": "gstreamer/bin/vorbis-0.dll",
+      "sha256": "5bc42b5d2e571e59d213a034ae55ba6da99e021c5a140b11f8c09a26985771aa",
+      "component": "libvorbis"
+    },
+    {
+      "path": "gstreamer/bin/vorbisenc-2.dll",
+      "sha256": "4437ffeff28456696521b0af04a2fcd402ecc988fc81f2dd3d4759cc1ac51f56",
+      "component": "libvorbis"
+    },
+    {
+      "path": "gstreamer/bin/z-1.dll",
+      "sha256": "d8658da4c813cc6b616ad7bbe315c246929179ae5baa07ac8b76df89040b0fca",
+      "component": "zlib"
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstapp.dll",
+      "sha256": "cda81fcd0e2ccba5a2158fa18767fc0d2a913b7d40374c964cc264b9c13df3a0",
+      "component": "gst-plugins-base",
+      "gstInspect": {
+        "source": "gst-plugins-base",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstaudioconvert.dll",
+      "sha256": "71bd76c52365882682def7c093afad8f53ceaa8ec52d51c6c07acd5938287c84",
+      "component": "gst-plugins-base",
+      "gstInspect": {
+        "source": "gst-plugins-base",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstaudiofx.dll",
+      "sha256": "dafe995c050aa3ecfb86f668ae88498f8b24d71c14c2ca1e9d75080cf264f9fc",
+      "component": "gst-plugins-good",
+      "gstInspect": {
+        "source": "gst-plugins-good",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstaudiomixer.dll",
+      "sha256": "47dc52fcc61fbd5b1557e91eb651dcb002accb96a9cb6adce6c525f6daf1161f",
+      "component": "gst-plugins-base",
+      "gstInspect": {
+        "source": "gst-plugins-base",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstaudioparsers.dll",
+      "sha256": "bed04fee49d02934d44163fe9317d9304d0e7abcfde6359ae026afff4ba362af",
+      "component": "gst-plugins-good",
+      "gstInspect": {
+        "source": "gst-plugins-good",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstaudioresample.dll",
+      "sha256": "690f4d32dc6b847b7f0f5dc2a9adbc3ac527b1d234bb1425c78f30d2af972511",
+      "component": "gst-plugins-base",
+      "gstInspect": {
+        "source": "gst-plugins-base",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstautodetect.dll",
+      "sha256": "67d073cb925eefa49e38d8ca096cea2b14c82a1678f1e5f915811a2e29270199",
+      "component": "gst-plugins-good",
+      "gstInspect": {
+        "source": "gst-plugins-good",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstavi.dll",
+      "sha256": "b0a7b3764928c0b2f7776abd78871ee2d14d5ca23e775b9a6f67de3b8252d83c",
+      "component": "gst-plugins-good",
+      "gstInspect": {
+        "source": "gst-plugins-good",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstcompositor.dll",
+      "sha256": "32cd88197b7cb0073fa89d0f587334d1c64a384683141484c938385ec8284e72",
+      "component": "gst-plugins-base",
+      "gstInspect": {
+        "source": "gst-plugins-base",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstcoreelements.dll",
+      "sha256": "45ace495e62849a50ea2c9116fb8da2533b499ae34988ca8eff5a627fc48bf26",
+      "component": "gstreamer",
+      "gstInspect": {
+        "source": "gstreamer",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstd3d11.dll",
+      "sha256": "178489dbccb3e9dcc92db20875176dca1df71892a9b1787ab4342f0465250b96",
+      "component": "gst-plugins-bad",
+      "gstInspect": {
+        "source": "gst-plugins-bad",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstdeinterlace.dll",
+      "sha256": "0ca63a0a9791d83c5385c16da1ff5c01977ce411c92429be3e3a751ed15f6773",
+      "component": "gst-plugins-good",
+      "gstInspect": {
+        "source": "gst-plugins-good",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstflac.dll",
+      "sha256": "a815fdfe9937d9c42c5fb7cfc853b35a4c06c8ad1b1b33933d6568f39d04eda4",
+      "component": "gst-plugins-good",
+      "gstInspect": {
+        "source": "gst-plugins-good",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstid3demux.dll",
+      "sha256": "ec09ff11c27e35ea96639fa8633972f0d987728a3723d46676d79686718af5fd",
+      "component": "gst-plugins-good",
+      "gstInspect": {
+        "source": "gst-plugins-good",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstimagefreeze.dll",
+      "sha256": "418eb100d48b03598df9279ba2461ddc924dcf07a348b56405c2f549de8e0b6f",
+      "component": "gst-plugins-good",
+      "gstInspect": {
+        "source": "gst-plugins-good",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstisomp4.dll",
+      "sha256": "4959e6f1f3ef01260dc9241abf4b17a8a0c9f5f464859cd5021586094b615042",
+      "component": "gst-plugins-good",
+      "gstInspect": {
+        "source": "gst-plugins-good",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstjpeg.dll",
+      "sha256": "bf793c8fb781407254a52f0d93b23565870aa502c95f51f0ac732fc067c7110d",
+      "component": "gst-plugins-good",
+      "gstInspect": {
+        "source": "gst-plugins-good",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstlevel.dll",
+      "sha256": "cb34eaeb28707cd5ed6d959e4f5066fd833e01ac84e7c49dcb1aaaa1052d2f61",
+      "component": "gst-plugins-good",
+      "gstInspect": {
+        "source": "gst-plugins-good",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstlibav.dll",
+      "sha256": "a705f0438f8aa7584386b4d30c2bd922025461b844a648ebe86b51c8850f8c2d",
+      "component": "gst-libav",
+      "gstInspect": {
+        "source": "gst-libav",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstmatroska.dll",
+      "sha256": "cf372400e42f56be2ee372d9c85b68c4fd017a52d71a1f2526d474645055ac7e",
+      "component": "gst-plugins-good",
+      "gstInspect": {
+        "source": "gst-plugins-good",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstmediafoundation.dll",
+      "sha256": "577712fc19901dcd4ab4cc906578e0f3b687d6d35bf6f1a541315405a3432bff",
+      "component": "gst-plugins-bad",
+      "gstInspect": {
+        "source": "gst-plugins-bad",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstmpegtsdemux.dll",
+      "sha256": "edcb02d5ab01612566c0469373aa88686a44822b5d6ab4ad6d6701e82e628537",
+      "component": "gst-plugins-bad",
+      "gstInspect": {
+        "source": "gst-plugins-bad",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstmpg123.dll",
+      "sha256": "13237da778c80c95aea513289487592a22573f68df9dce9e4d024f2f084f0530",
+      "component": "gst-plugins-good",
+      "gstInspect": {
+        "source": "gst-plugins-good",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstndi.dll",
+      "sha256": "8a185906cf49c92dd8c0171e3f0eb3871958f617e5fd1c33e60d02d6e26825c5",
+      "component": "gst-plugins-rs",
+      "gstInspect": {
+        "source": "gst-plugin-ndi",
+        "version": "0.15.4-5d373ca68",
+        "license": "MPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstogg.dll",
+      "sha256": "b460f48915721bf8cd36dc5ba5fdc672e0e63c4f02618b512c55d0c71f114dd7",
+      "component": "gst-plugins-base",
+      "gstInspect": {
+        "source": "gst-plugins-base",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstopengl.dll",
+      "sha256": "63b3248f3faa462770f4fba78a970d957dc40d31ac82c7dded569b14be9b0ada",
+      "component": "gst-plugins-base",
+      "gstInspect": {
+        "source": "gst-plugins-base",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstopus.dll",
+      "sha256": "5997942a2a7571b5468f13a4f16bd72bc55c6949739fd6daa91f02228eacbda7",
+      "component": "gst-plugins-base",
+      "gstInspect": {
+        "source": "gst-plugins-base",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstplayback.dll",
+      "sha256": "af4a172b33c18dc5bd0838d12be25c3d85bd1f28d75f2c112397ac79e7b77a04",
+      "component": "gst-plugins-base",
+      "gstInspect": {
+        "source": "gst-plugins-base",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstpng.dll",
+      "sha256": "468f9d668e546ddd089c59b1b174b8bc042834eea34bcdd424ebd19f7cf7975d",
+      "component": "gst-plugins-good",
+      "gstInspect": {
+        "source": "gst-plugins-good",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gsttypefindfunctions.dll",
+      "sha256": "71e8adcb7c9d68fdf3a31a6bbbcb39540d3a5aec1be4e8be2d9d1e04fddd1a52",
+      "component": "gst-plugins-base",
+      "gstInspect": {
+        "source": "gst-plugins-base",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstvideoconvertscale.dll",
+      "sha256": "de9b0d7697f2095f1d221b7842b09dc586500c7eb02a379697301143e9836816",
+      "component": "gst-plugins-base",
+      "gstInspect": {
+        "source": "gst-plugins-base",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstvideocrop.dll",
+      "sha256": "6c241c0bfd9b780532e2db4c964263b43b360cde1017d34b012db321d86aa334",
+      "component": "gst-plugins-good",
+      "gstInspect": {
+        "source": "gst-plugins-good",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstvideofilter.dll",
+      "sha256": "09848bdbb0086af45e00e89f480050b1778de500e0307a110a735bd5548cff4b",
+      "component": "gst-plugins-good",
+      "gstInspect": {
+        "source": "gst-plugins-good",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstvideoparsersbad.dll",
+      "sha256": "385d73ca995b9dba1c4edf4a097aa7bbdb7f25a3846310bf776a80b99b1a2f2f",
+      "component": "gst-plugins-bad",
+      "gstInspect": {
+        "source": "gst-plugins-bad",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstvideorate.dll",
+      "sha256": "68afd75465bafa88bd36545d9d846f2f0dd33b43f8e3f98d5a141147c1e9a412",
+      "component": "gst-plugins-base",
+      "gstInspect": {
+        "source": "gst-plugins-base",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstvideotestsrc.dll",
+      "sha256": "9a02fafcc7b6b10184c02ac74db65ed452d429d82bee67492aa9654cdfe049ce",
+      "component": "gst-plugins-base",
+      "gstInspect": {
+        "source": "gst-plugins-base",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstvolume.dll",
+      "sha256": "b0b7e30b424e6250bb13dc3f1355f10eaed9757b4aadea32b16b105548c359b4",
+      "component": "gst-plugins-base",
+      "gstInspect": {
+        "source": "gst-plugins-base",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstvorbis.dll",
+      "sha256": "a9960e7e9f333516c9e1321b1f647fae4cb73fab91ca8a79378c2ab5132f3ed8",
+      "component": "gst-plugins-base",
+      "gstInspect": {
+        "source": "gst-plugins-base",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstwasapi.dll",
+      "sha256": "9729d1f2ecc57c8851cb7b1f90f720201034a03b9e57d75d083d41ff85d69f1d",
+      "component": "gst-plugins-bad",
+      "gstInspect": {
+        "source": "gst-plugins-bad",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstwasapi2.dll",
+      "sha256": "b1ac43dbcb13e02a3a569c733c5caaccf5fc328c1c9689d4eb593b587a9fcd91",
+      "component": "gst-plugins-bad",
+      "gstInspect": {
+        "source": "gst-plugins-bad",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstwavparse.dll",
+      "sha256": "40037d06d078f66fb5a702f09f4a9027bb038152d6475fa21d7dee736cfe0d88",
+      "component": "gst-plugins-good",
+      "gstInspect": {
+        "source": "gst-plugins-good",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/lib/gstreamer-1.0/gstwinks.dll",
+      "sha256": "bfe403d95d21f6257edf0ac95dc991fb01bc9b4567125c8b64ae3c2d0e802168",
+      "component": "gst-plugins-bad",
+      "gstInspect": {
+        "source": "gst-plugins-bad",
+        "version": "1.28.9",
+        "license": "LGPL"
+      }
+    },
+    {
+      "path": "gstreamer/libexec/gstreamer-1.0/gst-plugin-scanner.exe",
+      "sha256": "4d494bc05fc46e1e68217a5e17651b161d06729c1ab6b4401223eab140d7673f",
+      "component": "gstreamer"
+    },
+    {
+      "path": "iconengines/qsvgicon.dll",
+      "sha256": "6418cb7f188af89fc6876059692d3940377a80bbdb55d70ab907406b46f671d0",
+      "component": "qtsvg"
+    },
+    {
+      "path": "imageformats/qgif.dll",
+      "sha256": "0ee32e5b48bf1404532842862045c523e0c915f223e34ea900c709e7c72b0b1e",
+      "component": "qtbase"
+    },
+    {
+      "path": "imageformats/qico.dll",
+      "sha256": "30b344703bccbf4bf70809cb9b6ce0075b74bdc765d18e539339190b095bb552",
+      "component": "qtbase"
+    },
+    {
+      "path": "imageformats/qjpeg.dll",
+      "sha256": "1c3f3996b18b9a6d3f2690ef333843c9195bec2a4eb08f6e68a3b3bc7f097c32",
+      "component": "qtbase"
+    },
+    {
+      "path": "imageformats/qsvg.dll",
+      "sha256": "d901931d7f5da8b408f9fcfcfe9e53a4d2247b5fa391fd67ac22a9e9f13c1636",
+      "component": "qtsvg"
+    },
+    {
+      "path": "msvcp140.dll",
+      "sha256": "0f885b509a685d2bbfa652fed26b5fb31d88fbdab0a978c641d1c7b8aa460aa9",
+      "component": "msvc"
+    },
+    {
+      "path": "msvcp140_1.dll",
+      "sha256": "bfad5aef4c63a669e3c140655cdfdf395b6c979b400a447bd5dcb65ed8826c3d",
+      "component": "msvc"
+    },
+    {
+      "path": "msvcp140_2.dll",
+      "sha256": "3ea06f0ee098b4823cb79599df3780e7f23cce52c19aac31d2a0d47efe33a5e9",
+      "component": "msvc"
+    },
+    {
+      "path": "msvcp140_atomic_wait.dll",
+      "sha256": "640b2aefced484d0368eea5bdd06addd0658a3a70a49256e560d6923b404a479",
+      "component": "msvc"
+    },
+    {
+      "path": "msvcp140_codecvt_ids.dll",
+      "sha256": "f2069a52880ec885ee7f0511186100eb7fada0411a2b4948fafea7735b878a18",
+      "component": "msvc"
+    },
+    {
+      "path": "networkinformation/qnetworklistmanager.dll",
+      "sha256": "9950a4a34df745df88b84bb605982999332f27217cba5802c2c30df5197db247",
+      "component": "qtbase"
+    },
+    {
+      "path": "opengl32sw.dll",
+      "sha256": "b04de4541863bc7d8879040a78889c4849c1b1da2784c4630f734c146c2998ce",
+      "component": "mesa"
+    },
+    {
+      "path": "platforms/qwindows.dll",
+      "sha256": "12577a7c4f2230bbea53f279573d7e3d1a08d631197855481e1e1580f61bb877",
+      "component": "qtbase"
+    },
+    {
+      "path": "Qt6Core.dll",
+      "sha256": "0cc62e841959fb8f6d366ea116c6f6bbc273e30f0ef90d8aa2e4adeb81fd63f8",
+      "component": "qtbase"
+    },
+    {
+      "path": "Qt6Gui.dll",
+      "sha256": "ca9f20d9b59d5bc321a87005b926b853ebcd6a2394823e14d3c8b5fc5702fa8c",
+      "component": "qtbase"
+    },
+    {
+      "path": "Qt6Network.dll",
+      "sha256": "2c2f65c70989646f06d668883c031f06fac3f8de1f459278c94cc50dfe89988d",
+      "component": "qtbase"
+    },
+    {
+      "path": "Qt6Svg.dll",
+      "sha256": "efaf94c5c757a430ec5b89fc209089b14171b5cce945db961c32264f1cc99f80",
+      "component": "qtsvg"
+    },
+    {
+      "path": "Qt6Widgets.dll",
+      "sha256": "d34ef78b3d3b5506ee8279ce6efbfc263d773b74860af76e66b0715346897a3a",
+      "component": "qtbase"
+    },
+    {
+      "path": "styles/qmodernwindowsstyle.dll",
+      "sha256": "33f30e3ed3159b607cac9fb13c478f3e1059b63b39201194ee5f67d239180f01",
+      "component": "qtbase"
+    },
+    {
+      "path": "tls/qcertonlybackend.dll",
+      "sha256": "063f369b7975c97fb989eda88f7a78896e7c6d5de2b73cccf30aefa92b608aff",
+      "component": "qtbase"
+    },
+    {
+      "path": "tls/qschannelbackend.dll",
+      "sha256": "c58ab3c5873d3d5187ff1e6703662810f555ebe60c532e025250c47bbac2e50c",
+      "component": "qtbase"
+    },
+    {
+      "path": "vccorlib140.dll",
+      "sha256": "19839407c3fdbc824e5bce189bf68ddf8097f12ec28b757797ffa0415c144ddd",
+      "component": "msvc"
+    },
+    {
+      "path": "vcruntime140.dll",
+      "sha256": "d5e4d9a3e835fa679450145d6a7d94e36573a509317111904d9b3712c30d9066",
+      "component": "msvc"
+    },
+    {
+      "path": "vcruntime140_1.dll",
+      "sha256": "1f2d41c4aa5db0bc33ebf7b66d72943a817d7ce6cbe880502a9403823633093f",
+      "component": "msvc"
+    },
+    {
+      "path": "vcruntime140_threads.dll",
+      "sha256": "219915cf20822f34d5e7c1fdd4e21ae7f3396881096c51036225fb8f84b47afa",
+      "component": "msvc"
+    },
+    {
+      "path": "z-1.dll",
+      "sha256": "d8658da4c813cc6b616ad7bbe315c246929179ae5baa07ac8b76df89040b0fca",
+      "component": "zlib"
+    }
+  ]
+}
