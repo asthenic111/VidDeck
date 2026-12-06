@@ -1062,7 +1062,7 @@ QPushButton#editPflButton:focus { border: 2px solid #2BD1BE; }
 
 /* Compact player background selector in the existing PROGRAM header. */
 QToolButton#programBackgroundColorButton {
-    padding: 1px 12px 1px 2px;
+    padding: 1px 2px;
     border: 1px solid transparent;
     border-radius: 2px;
     background: #262a2d;
@@ -1074,10 +1074,10 @@ QToolButton#programBackgroundColorButton:pressed {
 QToolButton#programBackgroundColorButton:focus {
     border: 1px solid #2BD1BE;
 }
+/* VidDeck 1.35.5: the arrow is part of the icon (centred on the swatch). */
 QToolButton#programBackgroundColorButton::menu-indicator {
-    subcontrol-origin: padding;
-    subcontrol-position: right center;
-    right: 2px;
+    image: none;
+    width: 0px;
 }
 
 QMenu#programBackgroundColorMenu {

@@ -921,6 +921,7 @@ int verifySkin(QApplication &application, const QStringList &stylePaths,
   CHECK(backgroundButton && backgroundButton->menu());
   CHECK(backgroundButton->size() == vtrpon::scaleSize(42, 22));
   CHECK(backgroundButton->popupMode() == QToolButton::InstantPopup);
+  if (!eqCapture.isEmpty()) CHECK(backgroundButton->grab().scaled(backgroundButton->size() * 6).save(eqCapture + "/background-button.png"));
   auto *backgroundTitle = programPanel.findChild<QLabel *>(QStringLiteral("programSectionTitle"));
   CHECK(backgroundTitle && backgroundButton->geometry().center().y() >= backgroundTitle->y());
   CHECK(backgroundButton->geometry().center().y() <= backgroundTitle->geometry().bottom());

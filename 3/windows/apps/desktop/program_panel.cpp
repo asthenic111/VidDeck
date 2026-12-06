@@ -70,14 +70,32 @@ QHBoxLayout *programTitleRow(QLabel *title, QWidget *parent) {
   return row;
 }
 
+// VidDeck 1.35.5: the drop-down arrow is drawn here, centred on the swatch
+// (the style's menu indicator sat lower than the swatch).
 QIcon backgroundSwatch(const QColor &color) {
-  QPixmap swatch(vtrpon::scaleSize(22, 12));
-  swatch.fill(Qt::transparent);
-  QPainter painter(&swatch);
+  const QSize logical = vtrpon::scaleSize(32, 12);
+  const qreal dpr = qApp ? qApp->devicePixelRatio() : 1.0;
+  QPixmap pixmap(logical * dpr);
+  pixmap.setDevicePixelRatio(dpr);
+  pixmap.fill(Qt::transparent);
+  QPainter painter(&pixmap);
+  painter.setRenderHint(QPainter::Antialiasing, true);
+  const qreal swatchWidth = vtrpon::scalePx(22);
+  const qreal height = logical.height();
   painter.setPen(QColor(QStringLiteral("#92999f")));
   painter.setBrush(color);
-  painter.drawRect(swatch.rect().adjusted(0, 0, -1, -1));
-  return QIcon(swatch);
+  painter.drawRect(QRectF(0.5, 0.5, swatchWidth - 1.0, height - 1.0));
+  // Arrow: a small downward triangle, vertically centred.
+  const qreal arrowWidth = vtrpon::scalePx(7);
+  const qreal arrowHeight = arrowWidth / 2.0 + 0.5;
+  const qreal left = swatchWidth + (logical.width() - swatchWidth - arrowWidth) / 2.0;
+  const qreal top = (height - arrowHeight) / 2.0;
+  const QPointF arrow[] = {{left, top}, {left + arrowWidth, top},
+                           {left + arrowWidth / 2.0, top + arrowHeight}};
+  painter.setPen(Qt::NoPen);
+  painter.setBrush(QColor(QStringLiteral("#c8cdd1")));
+  painter.drawPolygon(arrow, 3);
+  return QIcon(pixmap);
 }
 
 constexpr int kProgramSurfaceWidth = 592;
@@ -492,7 +510,7 @@ ProgramPanel::ProgramPanel(QWidget *parent, ControllerOperations *operations)
   backgroundColorButton_ = new QToolButton(this);
   backgroundColorButton_->setObjectName(QStringLiteral("programBackgroundColorButton"));
   backgroundColorButton_->setFixedSize(vtrpon::scaleSize(42, 22));
-  backgroundColorButton_->setIconSize(vtrpon::scaleSize(22, 12));
+  backgroundColorButton_->setIconSize(vtrpon::scaleSize(32, 12));  // swatch + arrow
   backgroundColorButton_->setFocusPolicy(Qt::StrongFocus);
   backgroundColorButton_->setPopupMode(QToolButton::InstantPopup);
   backgroundColorMenu_ = new QMenu(backgroundColorButton_);

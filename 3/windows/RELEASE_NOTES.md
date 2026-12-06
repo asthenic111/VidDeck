@@ -1,5 +1,10 @@
 # Windows release notes
 
+## VidDeck 1.35.6 (2026-12-06)
+
+- The arrow of the ON AIR preview background colour button is centred
+  on the colour box (it sat lower).
+
 ## VidDeck 1.35.5 (2026-12-06)
 
 - Ctrl+Shift+Delete (Delete Playlist) is no longer a shortcut, also in
