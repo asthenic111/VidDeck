@@ -30,8 +30,8 @@ VidDeck に含まれず、このリポジトリにも入れていません。
 ## Download / ダウンロード
 
 This repository holds the source code of the distributed builds (the
-version tags iddeck-v<version> match the installers). Installers are
-distributed separately. The user
+version tags `viddeck-v<version>` match the installers). Installers are
+distributed at **https://apps.fhs.co.jp/viddeck/** (download page / 配布ページ). The user
 manual (English / 日本語) is installed with the application: **Help > User
 Manual (PDF)**, also in [`windows/docs/manual`](windows/docs/manual).
 
