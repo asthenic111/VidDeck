@@ -12,7 +12,7 @@ VidDeck は Windows 11 x64 向けの送出アプリです。Tetsu Suzuki 氏（P
 
 ## 導入と更新
 
-1. [Releases](https://github.com/asthenic111/VidDeck/releases) からインストーラーを取得し、掲載された SHA-256 を照合します。
+1. 配布ページ（https://apps.fhs.co.jp/viddeck/）からインストーラーを取得し、掲載された SHA-256 を照合します。
 2. VidDeck を終了してからインストーラーを実行します。スタートメニューの「VidDeck」から起動します。
 3. 設定は `%APPDATA%\VidDeck\user.ini` に保存されます（VTR-PON3 の設定は読み込みません。1.29.0 で取り込み機能を削除しました）。
 4. 更新前に重要な設定とプレイリストをバックアップしてから、新しいインストーラーを実行します。設定・ログ・プロジェクトは残ります。

@@ -6,7 +6,7 @@ VidDeck は、Tetsu Suzuki 氏（Pondashi）が開発した VTR-PON3 のフォ�
 VTR-PON 本体の自作コード（Copyright (c) 2026 Tetsu Suzuki）と、それを改変・追加した VidDeck のコード（Copyright (c) 2026 TOSHIYA INOUE）には Mozilla Public License 2.0（MPL-2.0）が適用され、全文を以下に掲載します。テストパターンには別の条件があります。第三者製の構成要素にもそれぞれのライセンスが適用されます。対象範囲、通知、ライセンス全文はインストール後の LICENSE/README.html で確認できます。
 
 ソースコード
-VidDeck はオープンソースとして無償で配布します。ソースは GitHub（https://github.com/asthenic111/VidDeck）で公開し、公開先と対応するコミットをインストール後の LICENSE/LOCAL-BUILD.txt に記載します。
+VidDeck はオープンソースとして無償で配布します。配布ページは https://apps.fhs.co.jp/viddeck/ 、ソースは GitHub（https://github.com/toshiyaaa/VidDeck）で公開し、公開先と対応するコミットをインストール後の LICENSE/LOCAL-BUILD.txt に記載します。
 
 特許と商標
 同梱の FFmpeg は H.264・HEVC・AAC などのデコーダーを含みます。これらの方式には特許が存在し、国や利用形態によっては特許のライセンスが必要になる場合があります。VidDeck の配布は特許のライセンスを付与しません。Stream Deck と Elgato は Corsair Memory, Inc. の商標です。VidDeck は Corsair・Elgato の推奨・保証を受けたものではありません。Roland は Roland Corporation の商標です。VidDeck は Roland の推奨・保証を受けたものではありません。

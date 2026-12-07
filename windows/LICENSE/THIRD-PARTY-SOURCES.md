@@ -17,7 +17,7 @@
 
 ## バイナリ配布時のソース提供
 
-下表は対応ソースの版固定の上流取得先です。配布DLLに対応する版・SHA-256と、必要なCerberoのレシピ・修正を示します。VidDeck 本体のソースは GitHub（https://github.com/asthenic111/VidDeck）で公開し、その URL と配布版に対応するコミットは梱包時に同梱する `LOCAL-BUILD.txt` に記録します。元にした本家 VTR-PON のソースは [pondashicom/vtr-pon](https://github.com/pondashicom/vtr-pon/tree/main/3/windows) です。
+下表は対応ソースの版固定の上流取得先です。配布DLLに対応する版・SHA-256と、必要なCerberoのレシピ・修正を示します。VidDeck の配布ページは https://apps.fhs.co.jp/viddeck/ です。VidDeck 本体のソースは GitHub（https://github.com/toshiyaaa/VidDeck）で公開し、その URL と配布版に対応するコミットは梱包時に同梱する `LOCAL-BUILD.txt` に記録します。元にした本家 VTR-PON のソースは [pondashicom/vtr-pon](https://github.com/pondashicom/vtr-pon/tree/main/3/windows) です。
 
 配布した版の第三者ライブラリについて、対応するソースと適用した修正を請求に応じて提供します。この申し出はその版の最終配布日から少なくとも3年間有効です。製品名・版・必要なライブラリ名を添えて VidDeck の配布者（株式会社福岡市民ホールサービス）`viddeck@fhs.fukuoka.jp` へご連絡ください。電子的な提供は無償とし、物理媒体での提供を求められた場合も提供実費を超える料金は請求しません。上流の取得先が利用できなくなった場合も、この窓口から請求できます。
 

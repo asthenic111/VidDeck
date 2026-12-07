@@ -1,5 +1,13 @@
 # Windows release notes
 
+## VidDeck 1.35.8 (2026-12-07)
+
+- VidDeck is now distributed at https://apps.fhs.co.jp/viddeck/. The manual,
+  the installer agreement, INSTALL and the LICENSE documents point there
+  instead of the GitHub Releases page; the source is on GitHub under the
+  new account name (https://github.com/toshiyaaa/VidDeck).
+- Help > About VidDeck has a Website button that opens the download page.
+
 ## VidDeck 1.35.7 (2026-12-06)
 
 Fewer ways to disturb the programme by accident:

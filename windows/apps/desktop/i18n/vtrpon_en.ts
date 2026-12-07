@@ -634,6 +634,10 @@
         <source>Version %1</source>
         <translation>Version %1</translation>
     </message>
+    <message id="about.website">
+        <source>Website</source>
+        <translation>Website</translation>
+    </message>
     <message id="about.license">
         <source>License</source>
         <translation>License</translation>

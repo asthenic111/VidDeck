@@ -16,6 +16,10 @@
 
 namespace vtrpon {
 
+namespace {
+constexpr char kWebsiteUrl[] = "https://apps.fhs.co.jp/viddeck/";
+}
+
 AboutWindow::AboutWindow(QWidget *parent) : QDialog(parent) {
   setObjectName(QStringLiteral("aboutWindow"));
   setAttribute(Qt::WA_StyledBackground);
@@ -86,6 +90,8 @@ AboutWindow::AboutWindow(QWidget *parent) : QDialog(parent) {
     links->addWidget(button);
     return button;
   };
+  // VidDeck 1.35.8: the download page, where new versions are published.
+  website_ = addLink("aboutWebsiteLink");
   license_ = addLink("aboutLicenseLink");
   notices_ = addLink("aboutNoticesLink");
   links->addStretch();
@@ -123,6 +129,14 @@ AboutWindow::AboutWindow(QWidget *parent) : QDialog(parent) {
   footerLayout->addWidget(status_);
   outer->addWidget(footer);
 
+  connect(website_, &QPushButton::clicked, this, [this] {
+    if (QDesktopServices::openUrl(QUrl(QString::fromLatin1(kWebsiteUrl)))) {
+      status_->hide();
+      return;
+    }
+    status_->setText(uiText("about.open_failed").arg(QString::fromLatin1(kWebsiteUrl)));
+    status_->show();
+  });
   connect(license_, &QPushButton::clicked, this, [this] {
     openLocalDocument(QStringLiteral("README.html"));
   });
@@ -135,6 +149,8 @@ AboutWindow::AboutWindow(QWidget *parent) : QDialog(parent) {
 void AboutWindow::retranslate() {
   setWindowTitle(uiText("menu.help.about"));
   version_->setText(uiText("about.version").arg(QCoreApplication::applicationVersion()));
+  website_->setText(uiText("about.website"));
+  website_->setToolTip(QString::fromLatin1(kWebsiteUrl));
   license_->setText(uiText("about.license"));
   notices_->setText(uiText("about.notices"));
 }

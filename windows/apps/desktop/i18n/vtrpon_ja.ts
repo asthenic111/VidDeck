@@ -634,6 +634,10 @@
         <source>Version %1</source>
         <translation>バージョン %1</translation>
     </message>
+    <message id="about.website">
+        <source>Website</source>
+        <translation>Web サイト</translation>
+    </message>
     <message id="about.license">
         <source>License</source>
         <translation>ライセンス</translation>

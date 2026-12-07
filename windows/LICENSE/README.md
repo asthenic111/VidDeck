@@ -56,4 +56,4 @@ VidDeck はオープンソースとして無償で配布する。同梱の FFmpe
 
 Qt、GStreamer 等の共有ライブラリを利用しています。LGPL ライブラリを互換の改変版に交換し、その改変を調べるために必要なリバースエンジニアリングを行う権利を、VidDeck の条件で制限しません。アプリを終了して DLL・プラグインを交換してください。Qt は実行ファイル横と各プラグインディレクトリ、GStreamer は `gstreamer/bin/` と `gstreamer/lib/gstreamer-1.0/` に置いています。
 
-VidDeck のソースは GitHub（https://github.com/asthenic111/VidDeck）で公開する。公開先と、この配布物に対応するコミットは `LOCAL-BUILD.txt` に記載する。元にした本家 VTR-PON の[本体ソース](https://github.com/pondashicom/vtr-pon/tree/main/3/windows)と[ビルド手順](https://github.com/pondashicom/vtr-pon/blob/main/3/windows/BUILDING.md)、[第三者ソースの版固定取得先](THIRD-PARTY-SOURCES.md)を案内しています。
+VidDeck の配布ページは https://apps.fhs.co.jp/viddeck/ 。ソースは GitHub（https://github.com/toshiyaaa/VidDeck）で公開する。公開先と、この配布物に対応するコミットは `LOCAL-BUILD.txt` に記載する。元にした本家 VTR-PON の[本体ソース](https://github.com/pondashicom/vtr-pon/tree/main/3/windows)と[ビルド手順](https://github.com/pondashicom/vtr-pon/blob/main/3/windows/BUILDING.md)、[第三者ソースの版固定取得先](THIRD-PARTY-SOURCES.md)を案内しています。

@@ -787,6 +787,8 @@ constexpr auto kUiTextIds = std::to_array<const char *>({
     QT_TRID_NOOP("menu.help.about"),
     //% "Version %1"
     QT_TRID_NOOP("about.version"),
+    //% "Website"
+    QT_TRID_NOOP("about.website"),
     //% "License"
     QT_TRID_NOOP("about.license"),
     //% "Notices"

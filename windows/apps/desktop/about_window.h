@@ -18,6 +18,7 @@ private:
 
   QLabel *version_ = nullptr;
   QLabel *status_ = nullptr;
+  QPushButton *website_ = nullptr;
   QPushButton *license_ = nullptr;
   QPushButton *notices_ = nullptr;
 };

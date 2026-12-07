@@ -6,7 +6,7 @@ LICENSES
 The original VTR-PON application code (Copyright (c) 2026 Tetsu Suzuki) and the VidDeck modifications and additions (Copyright (c) 2026 TOSHIYA INOUE) are offered under the Mozilla Public License, version 2.0 (MPL-2.0), reproduced below. Test patterns have separate terms. Third-party components have their own licenses. Their scope, notices and license texts are available after installation in LICENSE/README.html.
 
 SOURCE CODE
-VidDeck is free, open source software. Its source code is published on GitHub (https://github.com/asthenic111/VidDeck); the address and the matching commit are recorded in LICENSE/LOCAL-BUILD.txt after installation.
+VidDeck is free, open source software. It is distributed at https://apps.fhs.co.jp/viddeck/, and its source code is published on GitHub (https://github.com/toshiyaaa/VidDeck); the address and the matching commit are recorded in LICENSE/LOCAL-BUILD.txt after installation.
 
 PATENTS AND TRADEMARKS
 The bundled FFmpeg libraries include decoders for formats such as H.264, HEVC and AAC. These formats are covered by patents, and depending on your country and use a patent license may be required. Distribution of VidDeck grants no patent license. Stream Deck and Elgato are trademarks of Corsair Memory, Inc. VidDeck is not endorsed by Corsair or Elgato. Roland is a trademark of Roland Corporation; VidDeck is not endorsed by Roland.
