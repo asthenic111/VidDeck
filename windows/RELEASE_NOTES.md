@@ -1,5 +1,16 @@
 # Windows release notes
 
+## VidDeck 1.35.9 (2026-12-09)
+
+- File > New Project… while a project is open: it always asks first whether
+  to save the open project (Save / Don't Save / Cancel), also when nothing
+  changed. While a clip is ON AIR or DSK is on, a new project cannot replace
+  the playlist; this is now said in a message before any dialog (it used to
+  end with an unrelated "before importing a playlist" notice).
+- End Mode Pause: the counter stays at the end. In files whose audio track
+  is a little longer than the video, the counter used to step back to where
+  the video stopped (for example 00.02 left).
+
 ## VidDeck 1.35.8 (2026-12-07)
 
 - VidDeck is now distributed at https://apps.fhs.co.jp/viddeck/. The manual,

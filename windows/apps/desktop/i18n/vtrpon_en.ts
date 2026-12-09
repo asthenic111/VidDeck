@@ -4832,6 +4832,14 @@ Double-click a clip to EDIT it.</translation>
         <source>Save the changes to &quot;%1&quot;?</source>
         <translation>Save the changes to &quot;%1&quot;?</translation>
     </message>
+    <message id="project.new_on_air">
+        <source>A clip is ON AIR or DSK is on. Go OFF AIR and turn DSK off, then create the new project.</source>
+        <translation>A clip is ON AIR or DSK is on. Go OFF AIR and turn DSK off, then create the new project.</translation>
+    </message>
+    <message id="project.new_save_question">
+        <source>Save &quot;%1&quot; before creating a new project?</source>
+        <translation>Save &quot;%1&quot; before creating a new project?</translation>
+    </message>
     <message id="project.save_failed">
         <source>Could not save the project.</source>
         <translation>Could not save the project.</translation>

@@ -2327,6 +2327,7 @@ private:
       openProjectPath(dialog.selectedPath());
       break;
     case vtrpon::ProjectLauncherDialog::Choice::New:
+      if (!startup && rejectNewProjectWhileOnAir()) break;
       newProject(dialog.newProjectName(), dialog.newProjectAudioOnly());
       break;
     case vtrpon::ProjectLauncherDialog::Choice::Empty:
@@ -2334,9 +2335,37 @@ private:
     }
   }
 
+  // VidDeck 1.35.9: a new project replaces the whole playlist, which is
+  // refused while a clip is ON AIR or DSK is on. Say so before any dialog.
+  bool rejectNewProjectWhileOnAir() {
+    if (!playlistModel_ || (playlistModel_->onAirItemId() == 0 && playlistModel_->dskItemId() == 0))
+      return false;
+    QMessageBox::warning(controlWindow_, vtrpon::uiText("menu.file.new_project"),
+                         vtrpon::uiText("project.new_on_air"));
+    return true;
+  }
+
+  // VidDeck 1.35.9: before New, always ask whether to save the open project
+  // (also when nothing changed). An untitled empty session is not asked.
+  bool confirmSaveBeforeNewProject() {
+    if (!playlistModel_) return true;
+    if (projectModified()) return confirmDiscardProjectChanges();
+    if (currentProjectPath_.isEmpty() && playlistModel_->snapshot().items.isEmpty()) return true;
+    QMessageBox box(QMessageBox::Question, vtrpon::uiText("menu.file.new_project"),
+        vtrpon::uiText("project.new_save_question").arg(currentProjectPath_.isEmpty()
+            ? vtrpon::uiText("project.untitled")
+            : vtrpon::projectNameFromPath(currentProjectPath_)),
+        QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, controlWindow_);
+    box.setDefaultButton(QMessageBox::Save);
+    const int answer = box.exec();
+    if (answer == QMessageBox::Save) return saveProject();
+    return answer == QMessageBox::Discard;
+  }
+
   void requestNewProject() {
     if (sync_ && !sync_->allowProjectChange()) return;  // VidDeck 1.23.2
-    if (!confirmDiscardProjectChanges()) return;
+    if (rejectNewProjectWhileOnAir()) return;
+    if (!confirmSaveBeforeNewProject()) return;
     const auto request = vtrpon::askNewProject(controlWindow_,
         vtrpon::uiText("menu.file.new_project"));
     if (!request) return;

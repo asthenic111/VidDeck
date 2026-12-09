@@ -2955,13 +2955,22 @@ void ProgramPlayoutController::updatePlaybackUi() {
   if (usesAlternatingRepeat() && !row_.active) {
     maybePrepareNextItem(position, endPosition);
   }
+  // VidDeck 1.35.9: a clip held at its end (End Mode Pause, or NEXT/GOTO
+  // waiting) shows the end. The last video frame can stop a little before
+  // the file's length (a longer audio track); the player then reports where
+  // the video stopped, and the counter would step back (e.g. 00.02 left).
+  qint64 shownPosition = position;
+  if (onAirMedia && endPosition >= 0 && position >= 0 && !programIsPlaying() &&
+      onAirStateMachine_.phase() == PlaylistItemPlayoutPhase::Ended) {
+    shownPosition = (std::max)(position, endPosition);
+  }
   if (!programPanel_->isTimelineSliderDown() && position >= 0) {
     if (seekLockMs_ && qAbs(position - *seekLockMs_) > 1000 &&
         --seekLockTicks_ > 0) {
       programPanel_->setTimelinePosition(*seekLockMs_);
     } else {
       seekLockMs_.reset();
-      programPanel_->setTimelinePosition(position);
+      programPanel_->setTimelinePosition(shownPosition);
     }
   }
   if (onAirMedia && endPosition >= 0 && position >= 0) {
