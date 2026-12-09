@@ -2,6 +2,7 @@
 #include "program_audio_output.h"
 
 #include <QCoreApplication>
+#include <atomic>
 #include <QDataStream>
 #include <QDateTime>
 #include <QDir>
@@ -1103,6 +1104,31 @@ int main(int argc, char **argv)
         (void)output.stop();
         gst_object_unref(clock);
         return 1;
+    }
+    if (!physicalOutput) {
+        // VidDeck 1.35.11: idle silence reaches the sink as ordinary silence
+        // (not GAP), so the sink keeps correcting clock skew while idle.
+        struct IdleCount { std::atomic<int> buffers{0}; std::atomic<int> gaps{0}; std::atomic<int> nonZero{0}; } idle;
+        GstElement *idleSink = gst_bin_get_by_name(GST_BIN(output.pipeline()), "program-audio-output");
+        GstPad *idlePad = idleSink ? gst_element_get_static_pad(idleSink, "sink") : nullptr;
+        const gulong idleProbe = idlePad ? gst_pad_add_probe(idlePad, GST_PAD_PROBE_TYPE_BUFFER,
+            [](GstPad *, GstPadProbeInfo *info, gpointer data) -> GstPadProbeReturn {
+                auto *count = static_cast<IdleCount *>(data);
+                GstBuffer *buffer = GST_PAD_PROBE_INFO_BUFFER(info);
+                count->buffers++;
+                if (GST_BUFFER_FLAG_IS_SET(buffer, GST_BUFFER_FLAG_GAP)) count->gaps++;
+                GstMapInfo map{};
+                if (gst_buffer_map(buffer, &map, GST_MAP_READ)) {
+                    if (std::any_of(map.data, map.data + map.size, [](guint8 b) { return b != 0; })) count->nonZero++;
+                    gst_buffer_unmap(buffer, &map);
+                }
+                return GST_PAD_PROBE_OK;
+            }, &idle, nullptr) : 0;
+        const bool counted = await([&] { return idle.buffers.load() >= 20; });
+        if (idlePad) { gst_pad_remove_probe(idlePad, idleProbe); gst_object_unref(idlePad); }
+        if (idleSink) gst_object_unref(idleSink);
+        ok &= require(counted && idle.gaps.load() == 0 && idle.nonZero.load() == 0,
+                      "idle PROGRAM silence reaches the sink as zero samples without the GAP flag");
     }
     if (physicalOutput) {
         GstElement *activeSink = gst_bin_get_by_name(GST_BIN(output.pipeline()), "program-audio-output");

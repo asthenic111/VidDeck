@@ -1,5 +1,19 @@
 # Windows release notes
 
+## VidDeck 1.35.11 (2026-12-09)
+
+- Audio crackle after a long idle is fixed. After VidDeck sat without
+  playing for 20 minutes or more, the first seconds of the next clip could
+  crackle. The word clock of an audio device differs very slightly from the
+  PC (about 40 parts per million on a USB interface). VidDeck keeps the two
+  in step by small adjustments, but these stopped while nothing played;
+  the difference built up and was then made up in several 20 ms steps right
+  after the clip started. The adjustment now keeps running during the
+  silence while idle, where it cannot be heard. This applies to every audio
+  device (onboard, USB interface, HDMI audio), to the extra multichannel
+  outputs and to the audio of outputs 2/3, which now also receive silence
+  while idle. NDI audio was not affected.
+
 ## VidDeck 1.35.10 (2026-12-09)
 
 - The New Project message while ON AIR no longer mentions DSK (DSK is

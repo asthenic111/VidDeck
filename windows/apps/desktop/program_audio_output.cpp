@@ -5,6 +5,7 @@
 #include "audio_delay.h"
 #include "audio_effects.h"
 #include "network_video.h"
+#include "audio_idle_silence.h"
 
 #include <QDebug>
 #include <QMetaObject>
@@ -218,6 +219,12 @@ bool ProgramAudioOutput::initialize(GstBusSyncHandler callback, gpointer userDat
         return false;
     }
 
+    vtrpon::keepSkewCorrectionWhileIdle(programOutput_, "program-audio-output");
+    for (int index = 0; index < extraOutputs_.size(); ++index) {
+        if (extraOutputs_.at(index).deviceId == vtrpon::ndiAudioDeviceId()) continue;
+        const QByteArray name = QStringLiteral("io-%1-output").arg(index + 1).toUtf8();
+        vtrpon::keepSkewCorrectionWhileIdle(programOutput_, name.constData());
+    }
     requestedProgramDevice_ = initialDeviceId;
     appliedProgramDevice_ = requestedProgramDevice_;
     if (GstElement *sink = gst_bin_get_by_name(GST_BIN(programOutput_),

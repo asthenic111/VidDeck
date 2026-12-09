@@ -1,4 +1,5 @@
 #include "aux_output_deck.h"
+#include "audio_idle_silence.h"
 #include "gpu_configuration.h"
 #include "audio_channel_map.h"
 #include "audio_routing_settings.h"
@@ -416,10 +417,16 @@ QString AuxOutputDeck::outputVideoDescription() {
 }
 
 QString AuxOutputDeck::outputAudioDescription() const {
+  // VidDeck 1.35.11: a live mixer keeps silence flowing to the device while
+  // no clip plays, so the sink keeps correcting the device clock drift
+  // (audio_idle_silence.h). Without it a long idle ended in crackle.
+  const QString stereo = QStringLiteral("audio/x-raw,format=F32LE,rate=48000,channels=2,layout=interleaved");
   const QString source = QStringLiteral(
       "appsrc name=aux-audio-src is-live=true format=time do-timestamp=false block=false "
       "max-bytes=4000000 min-latency=%1 ! queue max-size-time=500000000 max-size-buffers=0 max-size-bytes=0 ! "
-      "audioconvert ! volume name=aux-volume ! ").arg(kOutputHeadroom);
+      "audioconvert ! audioresample ! %2 ! aux-idle-mixer. "
+      "audiomixer name=aux-idle-mixer force-live=true ignore-inactive-pads=true ! %2 ! "
+      "volume name=aux-volume ! ").arg(kOutputHeadroom).arg(stereo);
   if (!config_.audioEnabled) return {};
   // continue-on-error: a lost device (HDMI unplugged) must not stop the
   // picture of this output; the sound is moved in audioDeviceFailed().
@@ -508,6 +515,7 @@ void AuxOutputDeck::buildAudioOutput() {
   }
   if (!pipeline) return;
   gst_element_set_name(pipeline, QStringLiteral("aux-audio-%1").arg(index_ + 2).toUtf8().constData());
+  vtrpon::keepSkewCorrectionWhileIdle(pipeline, "aux-audio-sink");
   gst_pipeline_use_clock(GST_PIPELINE(pipeline), systemClock());
   audioVolume_ = gst_bin_get_by_name(GST_BIN(pipeline), "aux-volume");
   if (audioVolume_) g_object_set(audioVolume_, "mute", blank_ ? TRUE : FALSE, nullptr);
