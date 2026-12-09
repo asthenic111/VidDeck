@@ -2336,7 +2336,8 @@ private:
   }
 
   // VidDeck 1.35.9: a new project replaces the whole playlist, which is
-  // refused while a clip is ON AIR or DSK is on. Say so before any dialog.
+  // refused while a clip is ON AIR. Say so before any dialog. (DSK is
+  // retired in VidDeck; its id is still checked as the restore does.)
   bool rejectNewProjectWhileOnAir() {
     if (!playlistModel_ || (playlistModel_->onAirItemId() == 0 && playlistModel_->dskItemId() == 0))
       return false;

@@ -4833,8 +4833,8 @@ Double-click a clip to EDIT it.</source>
         <translation>「%1」の変更を保存しますか？</translation>
     </message>
     <message id="project.new_on_air">
-        <source>A clip is ON AIR or DSK is on. Go OFF AIR and turn DSK off, then create the new project.</source>
-        <translation>ON AIR 中のクリップ、または DSK があります。OFF AIR にし、DSK を消してから新規作成してください。</translation>
+        <source>A clip is ON AIR. Go OFF AIR, then create the new project.</source>
+        <translation>ON AIR 中のクリップがあります。OFF AIR にしてから新規作成してください。</translation>
     </message>
     <message id="project.new_save_question">
         <source>Save &quot;%1&quot; before creating a new project?</source>

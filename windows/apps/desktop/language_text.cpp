@@ -2439,7 +2439,7 @@ constexpr auto kUiTextIds = std::to_array<const char *>({
     QT_TRID_NOOP("project.unsaved_title"),
     //% "Save the changes to \"%1\"?"
     QT_TRID_NOOP("project.unsaved_question"),
-    //% "A clip is ON AIR or DSK is on. Go OFF AIR and turn DSK off, then create the new project."
+    //% "A clip is ON AIR. Go OFF AIR, then create the new project."
     QT_TRID_NOOP("project.new_on_air"),
     //% "Save \"%1\" before creating a new project?"
     QT_TRID_NOOP("project.new_save_question"),
