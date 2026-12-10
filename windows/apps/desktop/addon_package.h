@@ -36,6 +36,7 @@ bool requestRestart(const QString &applicationRoot, const QStringList &arguments
 bool finishPendingOperations(const QString &applicationRoot, qint64 parentPid,
                              const QStringList &pendingIds, QString *error);
 QJsonObject installed(const QString &applicationRoot, const QString &id);
+bool installedFilesMissing(const QString &applicationRoot, const QString &id);
 bool readPackage(const QString &path, Package *package, QString *error);
 QJsonObject consentReceipt(const Package &package);
 bool queueInstall(const QString &applicationRoot, const QString &path,

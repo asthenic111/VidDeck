@@ -3912,6 +3912,7 @@ Adjust the slider to find a comfortable text size.</source>
     <message id="settings.addons.installed"><source>Installed version %1</source><translation>導入済みバージョン %1</translation></message>
     <message id="settings.addons.available"><source>Included version %1</source><translation>同梱バージョン %1</translation></message>
     <message id="settings.addons.manual"><source>Manually installed files are present. The version is unknown; only known add-on files can be removed.</source><translation>手動導入されたファイルがあります。版は不明です。既知のアドオンファイルのみ削除できます。</translation></message>
+    <message id="settings.addons.files_missing"><source>Version %1 was installed, but its files are missing (an earlier VidDeck update removed them). Install it again.</source><translation>バージョン %1 を導入済みですが、ファイルがありません（以前の VidDeck の更新で消えました）。もう一度インストールしてください。</translation></message>
     <message id="settings.addons.waiting"><source>Waiting for VidDeck to exit</source><translation>VidDeckの終了待ち</translation></message>
     <message id="numpad_entry.number">
         <source>Clip %1 (keypad Enter: standby)</source>

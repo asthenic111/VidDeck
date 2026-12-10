@@ -3912,6 +3912,7 @@ Adjust the slider to find a comfortable text size.</translation>
     <message id="settings.addons.installed"><source>Installed version %1</source><translation>Installed version %1</translation></message>
     <message id="settings.addons.available"><source>Included version %1</source><translation>Included version %1</translation></message>
     <message id="settings.addons.manual"><source>Manually installed files are present. The version is unknown; only known add-on files can be removed.</source><translation>Manually installed files are present. The version is unknown; only known add-on files can be removed.</translation></message>
+    <message id="settings.addons.files_missing"><source>Version %1 was installed, but its files are missing (an earlier VidDeck update removed them). Install it again.</source><translation>Version %1 was installed, but its files are missing (an earlier VidDeck update removed them). Install it again.</translation></message>
     <message id="settings.addons.waiting"><source>Waiting for VidDeck to exit</source><translation>Waiting for VidDeck to exit</translation></message>
     <message id="numpad_entry.number">
         <source>Clip %1 (keypad Enter: standby)</source>

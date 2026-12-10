@@ -14,12 +14,19 @@ VidDeck は Windows 11 x64 向けの映像送出アプリです。x64（Intel・
 **Use VidDeck 1.36.5 or later.** Earlier versions can make crackling noise
 in the ON AIR sound and have other problems found in field tests. They are
 no longer distributed. If an earlier version is installed on a PC, install
-1.36.5 over it before the next show.
+the latest version over it before the next show.
+
+**Use VidDeck 1.36.6 or later.** Updating to 1.36.5 removes the NDI add-on.
+After installing 1.36.6 over it, click Install for NDI in Settings > Add-ons.
 
 **VidDeck 1.36.5 以降を使ってください。** それより前の版では、オンエアの音に
 ブツブツとノイズが入るなど、実地の試験で見つかった問題があります。古い版の
-配布は終了しました。古い版が入っている PC は、次の本番の前に 1.36.5 を上書き
+配布は終了しました。古い版が入っている PC は、次の本番の前に最新版を上書き
 インストールしてください。
+
+**VidDeck 1.36.6 以降を使ってください。** 1.36.5 に更新すると NDI アドオンが
+消えます。1.36.6 を上書きしたあと、設定 > アドオンで NDI の「インストール」を
+押してください。
 
 ## A fork of VTR-PON3 / VTR-PON3 のフォーク
 

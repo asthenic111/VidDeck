@@ -236,6 +236,8 @@ constexpr auto kUiTextIds = std::to_array<const char *>({
     QT_TRID_NOOP("settings.addons.available"),
     //% "Manually installed files are present. The version is unknown; only known add-on files can be removed."
     QT_TRID_NOOP("settings.addons.manual"),
+    //% "Version %1 was installed, but its files are missing (an earlier VidDeck update removed them). Install it again."
+    QT_TRID_NOOP("settings.addons.files_missing"),
     //% "Waiting for VidDeck to exit"
     QT_TRID_NOOP("settings.addons.waiting"),
     //% "Clip %1 (keypad Enter: standby)"

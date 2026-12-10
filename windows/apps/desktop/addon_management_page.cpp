@@ -184,8 +184,11 @@ void AddonManagementPage::reload() {
                                             vtrpon::addons::entryPath(row.id));
     const QString current = record.value(QStringLiteral("manifest")).toObject()
                                 .value(QStringLiteral("version")).toString();
+    const bool missing = vtrpon::addons::installedFilesMissing(root, row.id);
     QString status;
     if (pending) status = vtrpon::uiText("settings.addons.waiting");
+    else if (missing)
+      status = vtrpon::uiText("settings.addons.files_missing").arg(current);
     else if (!record.isEmpty())
       status = vtrpon::uiText("settings.addons.installed").arg(current);
     else if (present) status = vtrpon::uiText("settings.addons.manual");
@@ -200,11 +203,11 @@ void AddonManagementPage::reload() {
       status += QStringLiteral("  ·  ") +
                 vtrpon::uiText("settings.addons.available").arg(row.availableVersion);
     row.status->setText(status);
-    const bool newer = record.isEmpty() ||
+    const bool newer = record.isEmpty() || missing ||
         vtrpon::addons::compareVersions(current, row.availableVersion) < 0;
     row.install->setEnabled(!busy_ && !pending && !row.bundledPath.isEmpty() &&
                             (!present || !record.isEmpty()) && newer);
-    row.install->setText(vtrpon::uiText(record.isEmpty() ?
+    row.install->setText(vtrpon::uiText((record.isEmpty() || missing) ?
                            "settings.addons.install" : "settings.addons.update"));
     row.uninstall->setEnabled(!busy_ && !pending &&
                                (!record.isEmpty() || present));

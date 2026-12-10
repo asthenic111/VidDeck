@@ -510,6 +510,21 @@ QJsonObject installed(const QString &applicationRoot, const QString &id) {
   return object;
 }
 
+// VidDeck 1.36.6: 1.22.0–1.36.5 installers deleted the NDI add-on's DLL on
+// every update but left its record. A recorded file that is gone is treated
+// as "needs reinstalling": it may be installed again (same version) and
+// uninstalled; a file that is present but different is still refused.
+bool installedFilesMissing(const QString &applicationRoot, const QString &id) {
+  const auto record = installed(applicationRoot, id);
+  if (record.isEmpty()) return false;
+  const QString root = canonicalRoot(applicationRoot);
+  for (const auto &item : record.value(QStringLiteral("files")).toArray()) {
+    const QString relative = item.toObject().value(QStringLiteral("path")).toString();
+    if (!QFileInfo::exists(root + QLatin1Char('/') + relative)) return true;
+  }
+  return false;
+}
+
 bool readPackage(const QString &path, Package *package, QString *error) {
   if (!package) return fail(error, QStringLiteral("No package destination."));
   QFile file(path);
@@ -706,7 +721,7 @@ bool queueInstall(const QString &applicationRoot, const QString &path,
   if (QFileInfo::exists(jobPath(root, id)))
     return fail(error, QStringLiteral("An operation is already waiting for this add-on."));
   const auto old = installed(root, id);
-  if (!old.isEmpty() &&
+  if (!old.isEmpty() && !installedFilesMissing(root, id) &&
       compareVersions(old.value(QStringLiteral("manifest")).toObject()
                           .value(QStringLiteral("version")).toString(),
                       package.manifest.value(QStringLiteral("version")).toString()) >= 0)
@@ -723,8 +738,10 @@ bool queueInstall(const QString &applicationRoot, const QString &path,
   for (const auto &item : old.value(QStringLiteral("files")).toArray()) {
     const auto object = item.toObject();
     const QString relative = object.value(QStringLiteral("path")).toString();
-    if (!ownedPath(id, relative) || !safeDestination(root, relative, error) ||
-        !fileMatches(root + QLatin1Char('/') + relative,
+    if (!ownedPath(id, relative) || !safeDestination(root, relative, error))
+      return fail(error, QStringLiteral("An installed file was changed: %1").arg(relative));
+    if (!QFileInfo::exists(root + QLatin1Char('/') + relative)) continue;  // gone: reinstall
+    if (!fileMatches(root + QLatin1Char('/') + relative,
                      object.value(QStringLiteral("sha256")).toString()))
       return fail(error, QStringLiteral("An installed file was changed: %1").arg(relative));
   }
@@ -856,6 +873,7 @@ int applyJobImpl(const QString &path, qint64 parentPid, QString *error,
     fail(error, QStringLiteral("The staged package changed or is invalid.")); return 1;
   }
   if (operation == QLatin1String("install") && !old.isEmpty() &&
+      !installedFilesMissing(root, id) &&
       compareVersions(old.value(QStringLiteral("manifest")).toObject()
                           .value(QStringLiteral("version")).toString(),
                       package.manifest.value(QStringLiteral("version")).toString()) >= 0) {
@@ -865,6 +883,9 @@ int applyJobImpl(const QString &path, qint64 parentPid, QString *error,
   for (const auto &item : filesToRemove) {
     const auto record = item.toObject();
     const QString relative = record.value(QStringLiteral("path")).toString();
+    if (ownedPath(id, relative) && safeDestination(root, relative, error) &&
+        !QFileInfo::exists(root + QLatin1Char('/') + relative))
+      continue;  // already gone (deleted by an older installer): nothing to remove
     if (!ownedPath(id, relative) || !safeDestination(root, relative, error) ||
         !fileMatches(root + QLatin1Char('/') + relative,
                      record.value(QStringLiteral("sha256")).toString())) {

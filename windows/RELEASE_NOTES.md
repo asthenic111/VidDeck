@@ -1,5 +1,14 @@
 # Windows release notes
 
+## VidDeck 1.36.6 (2026-12-10)
+
+- Updating VidDeck no longer removes an installed NDI add-on. Installers
+  from 1.22.0 to 1.36.5 deleted its file on every update but kept the
+  record, so Settings > Add-ons showed it as installed while NDI was
+  gone, and neither Install nor Uninstall worked.
+- Settings > Add-ons now says when an installed add-on's files are
+  missing and lets you install it again (or uninstall it).
+
 ## VidDeck 1.36.5 (2026-12-10)
 
 - F11 switches the Controller fullscreen on and off. Settings >

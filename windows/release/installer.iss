@@ -76,7 +76,6 @@ Type: files; Name: "{app}\vtr-pon-*.exe"
 Type: files; Name: "{app}\vtr-pon-distribution.txt"
 ; VidDeck 1.28.0 removed the return monitor (its helper program).
 Type: files; Name: "{app}\viddeck-operator-monitor.exe"
-Type: files; Name: "{app}\network-video-addons\viddeck-network-video-addon.dll"
 ; VidDeck 1.29.0 removed ATEM, DeckLink and the virtual camera. The camera is
 ; unregistered first (RetireVirtualCamera); then its files go.
 Type: filesandordirs; Name: "{app}\virtual-camera"

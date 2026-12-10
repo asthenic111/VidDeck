@@ -313,6 +313,23 @@ int main(int argc, char **argv) {
              restoredDll.readAll() == QByteArrayLiteral("dummy dll v2"),
              "interrupted update was not restored")) return 1;
   restoredDll.close();
+  // VidDeck 1.36.6: an older installer deleted the DLL but kept the record.
+  // The same version installs again, and uninstall works without the file.
+  const QString ndiId = QStringLiteral("viddeck-network-video-addon");
+  if (!check(!vtrpon::addons::installedFilesMissing(root, ndiId) &&
+             QFile::remove(dll) &&
+             vtrpon::addons::installedFilesMissing(root, ndiId),
+             "missing file not detected")) return 1;
+  if (!check(write(zipPath, updated) &&
+             write(job, QJsonDocument(updateJob).toJson()) &&
+             vtrpon::addons::applyJob(job, 0, &error) == 0,
+             "reinstall after missing file failed")) return 1;
+  QFile reinstalledDll(dll);
+  if (!check(reinstalledDll.open(QIODevice::ReadOnly) &&
+             reinstalledDll.readAll() == QByteArrayLiteral("dummy dll v2") &&
+             !vtrpon::addons::installedFilesMissing(root, ndiId),
+             "reinstalled file wrong")) return 1;
+  reinstalledDll.close();
   const QJsonObject uninstallJob{{QStringLiteral("root"), QFileInfo(root).canonicalFilePath()},
                                  {QStringLiteral("id"), QStringLiteral("viddeck-network-video-addon")},
                                  {QStringLiteral("operation"), QStringLiteral("uninstall")}};
@@ -322,6 +339,7 @@ int main(int argc, char **argv) {
              QFileInfo::exists(dll) && QFileInfo::exists(note),
              "modified owned file was deleted")) return 1;
   if (!check(write(note, QByteArrayLiteral("owned note")), "restore owned file")) return 1;
+  if (!check(QFile::remove(dll), "remove DLL like an old installer")) return 1;
   if (!check(write(job, QJsonDocument(uninstallJob).toJson()), "uninstall job")) return 1;
   if (!check(vtrpon::addons::applyJob(job, 0, &error) == 0, "uninstall failed")) return 1;
   if (!check(!QFileInfo::exists(dll) && !QFileInfo::exists(note) &&
