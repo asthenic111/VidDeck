@@ -1,5 +1,99 @@
 # Windows release notes
 
+## VidDeck 1.36.5 (2026-12-10)
+
+- F11 switches the Controller fullscreen on and off. Settings >
+  Appearance > "Show the Controller fullscreen" starts it fullscreen
+  every time.
+- The redundancy footer shows a pilot lamp per PC like WC: "PRI ● SEC ●
+  +3ms". Green blinking slowly = in step; yellow blinking = catching up
+  (not in step, just after SEEK, takeover not ready, or more than 2
+  frames (33 ms) apart); red steady = the other PC is not connected or
+  the ON AIR state differs. Messages appear only while something needs
+  attention. The WC and redundancy lamps blink together.
+
+## VidDeck 1.36.4 (2026-12-10)
+
+- The left end of the status bar now shows whether the ON AIR audio
+  output is in step with the word clock of the audio device: a red band
+  "WC Syncing 40%" or "WC ✖" (not synced), or a pilot lamp "WC ●" once
+  synced: green blinking slowly (in step), yellow blinking (the error is
+  growing), steady red (close to the 25 ms limit where it pulls in again
+  and the red band is back).
+  While syncing the band fills as a bar; 100% is the 3 minute limit and
+  it turns green as soon as it is in step, often well before. Point at
+  it for the applied rate change and the remaining error. Right after
+  VidDeck starts or the audio device changes, following the device
+  settles over a few minutes (it always turns green within 3 minutes),
+  and a clip played in that time may have noise in its sound. Wait until
+  the status turns green before the show. Once synced it stays green
+  unless the device restarts.
+- Shorter status bar: the load is one value pair per metric (whole PC / VidDeck, for example
+  "CPU 12/3%"), and the fullscreen and preview rates are "OUT" and "PV".
+  The VidDeck version, the output resolution and VidDeck's disk rate are
+  in the tooltips.
+- Fixed: about a minute after VidDeck started, clips decoded without the
+  GPU (interlaced H.264, ProRes and other software-decoded media) could
+  play in slow motion with dropped frames, or (on Intel graphics) with
+  crackling sound that came closer and closer, and stayed that way until
+  VidDeck restarted, also for the clips played after them. The fullscreen
+  output no longer holds back the GPU work that uploads their frames.
+- Fixed: the ON AIR sound could crackle for a minute or longer at a time,
+  on any clip and at any place in it, while the word clock status was
+  green. When the audio device ran at almost exactly the speed of the PC
+  (a word clock rate change near 0 ppm), the rate change kept switching
+  between exactly 0 and one small step, and every switch made a click.
+  It no longer reaches exactly 0. The log also records sound that reaches
+  the output late (PROGRAM_AUDIO_DELIVERY).
+- Interlaced media is marked in the playlist (RES "60i ⚠"), and the
+  first time such a file is loaded the message bar says that it is
+  decoded without the GPU and loads the CPU more; for a show, use a
+  progressive copy if you can.
+- The VRAM load is right on integrated graphics (Intel Iris Xe, AMD
+  Radeon 700M): the shared memory they use as video memory is counted,
+  so VidDeck's own VRAM no longer reads 100%.
+- Manual: notes on the firewall of security software for NDI, the 60 Hz
+  output display, graphics driver features (frame generation, Anti-Lag),
+  4K output on integrated graphics, and waiting for the word clock
+  status after starting VidDeck.
+
+1.36.0 to 1.36.3 were not distributed; their changes are included in 1.36.4.
+
+## VidDeck 1.36.0 (2026-12-09)
+
+- Audio devices are now kept in step with the PC smoothly, without the
+  short clicks or crackle that could be heard about every 8 minutes during
+  playback. The word clock of an audio device differs very slightly from
+  the PC (about 40 parts per million on a USB interface: 20 ms in about
+  8 minutes). Until now the audio output made up the difference by
+  dropping or repeating 20 ms of sound at once. VidDeck now follows the
+  device's word clock continuously instead: it changes the playback rate
+  by a tiny, inaudible amount (on a USB interface within about 0.01 %) with
+  high-quality resampling, so the sound is never cut, and every sample
+  still leaves the device at its PC time (the picture stays in sync).
+  Only a large offset, such as after the device restarts, is set in one
+  step. This applies to the main audio output, the extra multichannel
+  outputs and the audio of outputs 2/3 (onboard, USB interface, HDMI
+  audio). NDI audio is timed by the PC and was not affected. The
+  measured rate change is written to the log every 10 minutes.
+- Starting playback after a long idle no longer makes the audio output
+  resynchronise at the start of the clip. When a source starts, the audio
+  mixer sends one block of silence that lies almost entirely in the past;
+  it is now ignored instead of being taken as a step back in time.
+
+Known issues of earlier versions, fixed in this version (recorded for
+reference; versions 1.35.10 and earlier are no longer distributed):
+
+- 1.35.11 and earlier: during long playback on an audio device whose word
+  clock differs from the PC (typically a USB interface), a short click
+  could be heard about every 8 minutes, because 20 ms of sound was dropped
+  or repeated at once to stay in step. Fixed by the smooth rate change
+  above.
+- 1.35.10 and earlier: after VidDeck sat idle for 20 minutes or more, the
+  first seconds of the next clip could crackle (the adjustment stopped
+  during silence). Fixed in 1.35.11; in this version the device's word
+  clock is also followed smoothly during silence.
+
 ## VidDeck 1.35.11 (2026-12-09)
 
 - Audio crackle after a long idle is fixed. After VidDeck sat without

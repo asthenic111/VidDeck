@@ -1039,7 +1039,7 @@ private:
                     << " published=" << double(serial - timingSerial) / seconds
                     << " loops=" << timingLoops << " mailboxMisses=" << timingMisses
                     << " latencyTimeouts=" << latencyTimeouts
-                    << " busy=" << busyPresents_ << " occluded=" << occludedPresents_
+                    << " busy=" << busyPresents_ << " copyWaitTimeouts=" << copyWaitTimeouts_.exchange(0) << " occluded=" << occludedPresents_
                     << " avgMs(frame/latency/consume/present)="
                     << timingMs[0] / timingLoops << '/' << timingMs[1] / timingLoops
                     << '/' << timingMs[2] / timingLoops << '/' << timingMs[3] / timingLoops
@@ -1163,7 +1163,35 @@ private:
         if (consumed) {
             presenterContext_->CopyResource(
                 latestTexture_.Get(), consumerTextures_[newestIndex].Get());
-            presenterContext_->Flush();
+            // VidDeck 1.36.1: hand the slot back only after this copy has run
+            // on the GPU. ReleaseSync(0) otherwise lets the producer's GPU
+            // queue (the shared GStreamer device) wait on presenter work that
+            // sits behind flips. CPU maps on that device (d3d11upload of
+            // software-decoded clips: interlaced H.264, ProRes) then waited
+            // 50-300 ms per frame about a minute after start, and such clips
+            // played in slow motion until the app restarted (AMD 740M).
+            if (!copyDoneQuery_) {
+                D3D11_QUERY_DESC queryDesc = {D3D11_QUERY_EVENT, 0};
+                presenterDevice_->CreateQuery(&queryDesc, &copyDoneQuery_);
+            }
+            if (copyDoneQuery_) {
+                presenterContext_->End(copyDoneQuery_.Get());
+                presenterContext_->Flush();
+                const auto start = std::chrono::steady_clock::now();
+                BOOL done = FALSE;
+                while (presenterContext_->GetData(copyDoneQuery_.Get(), &done,
+                                                  sizeof(done), 0) == S_FALSE) {
+                    const auto waited = std::chrono::steady_clock::now() - start;
+                    if (waited > std::chrono::milliseconds(100)) {
+                        copyWaitTimeouts_.fetch_add(1, std::memory_order_relaxed);
+                        break;
+                    }
+                    if (waited < std::chrono::milliseconds(1)) Sleep(0);
+                    else Sleep(1);
+                }
+            } else {
+                presenterContext_->Flush();
+            }
             latestBasePts_ = slots_[newestIndex].basePts;
         }
         if (!releaseAcquired()) {
@@ -1248,6 +1276,7 @@ private:
         keystoneSource_.Reset();
         keystoneReady_ = false;
         latestTexture_.Reset();
+        copyDoneQuery_.Reset();
         for (auto &mutex : consumerMutexes_) {
             mutex.Reset();
         }
@@ -1304,6 +1333,7 @@ private:
     std::array<ComPtr<IDXGIKeyedMutex>, kMailboxSlotCount>
         consumerMutexes_;
     ComPtr<ID3D11Texture2D> latestTexture_;
+    ComPtr<ID3D11Query> copyDoneQuery_;
     ComPtr<IDXGISwapChain1> swapChain_;
     HANDLE frameLatencyWaitable_ = nullptr;
     std::uint64_t lastConsumedSerial_ = 0;
@@ -1330,6 +1360,7 @@ private:
     std::array<GstClockTime, 2> presentedBasePts_{GST_CLOCK_TIME_NONE, GST_CLOCK_TIME_NONE};
     bool presentationSkipped_ = false;
     std::uint64_t busyPresents_ = 0;
+    std::atomic<std::uint64_t> copyWaitTimeouts_{0};
     std::uint64_t occludedPresents_ = 0;
     std::atomic_bool fatal_ = false;
 };

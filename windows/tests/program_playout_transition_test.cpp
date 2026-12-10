@@ -1,3 +1,4 @@
+#include "playout_resources.h"
 #include "program_playout_controller.h"
 #include "crash_backtrace.h"
 #include "async_shutdown_test_utils.h"

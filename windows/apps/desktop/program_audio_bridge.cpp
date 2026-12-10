@@ -3,7 +3,11 @@
 #include <gst/base/gstbasesink.h>
 #include <gst/base/gstpushsrc.h>
 
+#include <QDebug>
+#include <QString>
+
 #include <algorithm>
+#include <chrono>
 #include <atomic>
 #include <condition_variable>
 #include <deque>
@@ -71,6 +75,17 @@ struct Channel {
     bool discontinuity = true;
     guint64 generation = 0;
     GWeakRef source;
+    // VidDeck 1.36.3: delivery health for the log (guarded by mutex).
+    // PCM reaches the PROGRAM mixer this long after its play time; past the
+    // latency budget the mixer drops it (a click or a gap in the sound).
+    guint64 overflowClears = 0;
+    guint64 deliveredChunks = 0;
+    guint64 lateChunks = 0;
+    GstClockTimeDiff maxLateness = 0;
+    guint64 minQueuedBytes = G_MAXUINT64;
+    guint64 maxQueuedBytes = 0;
+    std::chrono::steady_clock::time_point lastReport{};
+    bool reportedProblem = false;
 };
 
 std::shared_ptr<Channel> findChannel(const std::string &name)
@@ -96,6 +111,10 @@ struct SinkState {
     std::atomic<guint> frameBytes{2 * sizeof(float)};
     std::string name = "default";
     std::shared_ptr<Channel> channel;
+    // VidDeck 1.36.3: send each block this long before its play time (its
+    // timestamp is kept, so PROGRAM still plays it on time). playbin resets
+    // ts-offset on its audio sink, hence a property of our own.
+    std::atomic<guint64> leadTime{0};
 };
 
 struct SourceState {
@@ -128,7 +147,7 @@ typedef struct _VtrponAudioSourceClass {
 G_DEFINE_TYPE(VtrponAudioSink, vtrpon_audio_sink, GST_TYPE_BASE_SINK)
 G_DEFINE_TYPE(VtrponAudioSource, vtrpon_audio_source, GST_TYPE_PUSH_SRC)
 
-enum Property : int { PropertyChannel = 1, PropertyBufferTime, PropertyLatencyTime, PropertyChannels };
+enum Property : int { PropertyChannel = 1, PropertyBufferTime, PropertyLatencyTime, PropertyChannels, PropertyLeadTime };
 
 void reportError(GstElement *element, GQuark domain, gint code,
                  const char *message, const char *detail = nullptr)
@@ -293,6 +312,7 @@ GstFlowReturn sinkRender(GstBaseSink *base, GstBuffer *input)
             // fail. Keep storage bounded and resume with current PCM rather
             // than replaying an old backlog when the receiver recovers.
             channel->clearLocked();
+            ++channel->overflowClears;
         }
         // Demuxers may deliver a single PCM block larger than buffer-time
         // (e.g. 500.5 ms from a PCM MOV). Keep that block intact: the bound is
@@ -312,6 +332,10 @@ GstFlowReturn sinkRender(GstBaseSink *base, GstBuffer *input)
 void sinkSetProperty(GObject *object, guint id, const GValue *value, GParamSpec *spec)
 {
     auto *sink = reinterpret_cast<VtrponAudioSink *>(object);
+    if (id == PropertyLeadTime) {
+        sink->state->leadTime = g_value_get_uint64(value);
+        return;
+    }
     if (id != PropertyChannel) {
         G_OBJECT_WARN_INVALID_PROPERTY_ID(object, id, spec);
         return;
@@ -327,6 +351,10 @@ void sinkSetProperty(GObject *object, guint id, const GValue *value, GParamSpec 
 void sinkGetProperty(GObject *object, guint id, GValue *value, GParamSpec *spec)
 {
     auto *sink = reinterpret_cast<VtrponAudioSink *>(object);
+    if (id == PropertyLeadTime) {
+        g_value_set_uint64(value, sink->state->leadTime.load());
+        return;
+    }
     if (id != PropertyChannel) {
         G_OBJECT_WARN_INVALID_PROPERTY_ID(object, id, spec);
         return;
@@ -429,6 +457,46 @@ gboolean sourceStop(GstBaseSrc *base)
     return TRUE;
 }
 
+// VidDeck 1.36.3: one log line per 10 s while PCM is late or dropped, and
+// one a minute otherwise, so a field log shows when the sound broke up.
+void reportDelivery(VtrponAudioSource *source, Channel &channel, GstClockTimeDiff lateness)
+{
+    GST_OBJECT_LOCK(source);
+    const std::string name = source->state->name;
+    const guint64 latencyTime = source->state->latencyTime;
+    GST_OBJECT_UNLOCK(source);
+    std::lock_guard<std::mutex> lock(channel.mutex);
+    const GstClockTimeDiff budget = GstClockTimeDiff(latencyTime + channel.producerLatency);
+    ++channel.deliveredChunks;
+    if (lateness > budget) ++channel.lateChunks;
+    channel.maxLateness = (std::max)(channel.maxLateness, lateness);
+    channel.minQueuedBytes = (std::min)(channel.minQueuedBytes, channel.queuedBytes);
+    channel.maxQueuedBytes = (std::max)(channel.maxQueuedBytes, channel.queuedBytes);
+    const auto now = std::chrono::steady_clock::now();
+    if (channel.lastReport == std::chrono::steady_clock::time_point{}) channel.lastReport = now;
+    const bool problem = channel.lateChunks || channel.overflowClears;
+    const auto interval = problem || channel.reportedProblem ? std::chrono::seconds(10)
+                                                             : std::chrono::seconds(60);
+    if (now - channel.lastReport < interval) return;
+    const double bytesPerMs = double(kRate) * channel.senderChannels * sizeof(float) / 1000.0;
+    const QString line = QStringLiteral(
+        "PROGRAM_AUDIO_DELIVERY %1 chunks=%2 late=%3 maxLateMs=%4 budgetMs=%5 "
+        "overflowClears=%6 queueMs=%7..%8")
+        .arg(QString::fromStdString(name)).arg(channel.deliveredChunks).arg(channel.lateChunks)
+        .arg(double(channel.maxLateness) / GST_MSECOND, 0, 'f', 1)
+        .arg(double(budget) / GST_MSECOND, 0, 'f', 1).arg(channel.overflowClears)
+        .arg(double(channel.minQueuedBytes) / bytesPerMs, 0, 'f', 0)
+        .arg(double(channel.maxQueuedBytes) / bytesPerMs, 0, 'f', 0);
+    if (problem) qWarning().noquote() << line;
+    else qInfo().noquote() << line;
+    channel.reportedProblem = problem;
+    channel.lastReport = now;
+    channel.deliveredChunks = channel.lateChunks = channel.overflowClears = 0;
+    channel.maxLateness = 0;
+    channel.minQueuedBytes = G_MAXUINT64;
+    channel.maxQueuedBytes = 0;
+}
+
 GstFlowReturn sourceCreate(GstPushSrc *base, GstBuffer **output)
 {
     auto *source = reinterpret_cast<VtrponAudioSource *>(base);
@@ -521,6 +589,14 @@ GstFlowReturn sourceCreate(GstPushSrc *base, GstBuffer **output)
             // media error. Wait for current PCM without stopping the producer.
             skippedOldAudio = true;
             continue;
+        }
+        {
+            // VidDeck 1.36.3: how late this PCM reaches the mixer (see Channel).
+            GstClock *clock = gst_element_get_clock(GST_ELEMENT(source));
+            const GstClockTimeDiff lateness = clock
+                ? GST_CLOCK_DIFF(GST_BUFFER_PTS(buffer.get()), gst_clock_get_time(clock)) : 0;
+            if (clock) gst_object_unref(clock);
+            reportDelivery(source, *channel, lateness);
         }
         GST_BUFFER_PTS(buffer.get()) -= baseTime;
         if (source->state->hasDelivered
@@ -653,6 +729,10 @@ void vtrpon_audio_sink_class_init(VtrponAudioSinkClass *klass)
         g_param_spec_string("channel", "Channel", "PROGRAM PCM channel", "default",
             static_cast<GParamFlags>(G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS
                                     | GST_PARAM_MUTABLE_READY)));
+    g_object_class_install_property(object, PropertyLeadTime,
+        g_param_spec_uint64("lead-time", "Lead time",
+            "Send PCM this long before its play time (nanoseconds); timestamps are kept",
+            0, GST_SECOND, 0, static_cast<GParamFlags>(G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS)));
     auto *element = GST_ELEMENT_CLASS(klass);
     element->send_event = sinkSendEvent;
     gst_element_class_set_static_metadata(element, "PROGRAM PCM sender", "Sink/Audio",
@@ -663,6 +743,15 @@ void vtrpon_audio_sink_class_init(VtrponAudioSinkClass *klass)
     base->stop = sinkStop;
     base->event = sinkEvent;
     base->render = sinkRender;
+    base->get_times = [](GstBaseSink *base, GstBuffer *buffer, GstClockTime *start, GstClockTime *end) {
+        // Sync on the play time minus the lead (see SinkState::leadTime).
+        auto *sink = reinterpret_cast<VtrponAudioSink *>(base);
+        const GstClockTime pts = GST_BUFFER_PTS(buffer);
+        if (!GST_CLOCK_TIME_IS_VALID(pts)) return;
+        const guint64 lead = sink->state->leadTime.load();
+        *start = pts > lead ? pts - lead : 0;
+        if (GST_BUFFER_DURATION_IS_VALID(buffer)) *end = *start + GST_BUFFER_DURATION(buffer);
+    };
     base->set_caps = [](GstBaseSink *base, GstCaps *caps) -> gboolean {
         auto *sink = reinterpret_cast<VtrponAudioSink *>(base);
         const GstStructure *structure = gst_caps_get_structure(caps, 0);

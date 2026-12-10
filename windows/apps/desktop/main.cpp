@@ -7,6 +7,7 @@
 #include "gpu_configuration.h"
 #include "controller_scaling.h"
 #include "controller_window_scaling.h"
+#include "controller_fullscreen.h"
 #include "language_manager.h"
 #include "language_text.h"
 #include "main_controller.h"
@@ -29,6 +30,7 @@
 #include <QStandardPaths>
 #include <QStyleHints>
 #include <QScreen>
+#include <QShortcut>
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QWidget>
@@ -408,6 +410,15 @@ int main(int argc, char *argv[])
         });
 
     showControllerOnMainScreen(controlWindow);
+    // VidDeck 1.36.5: fullscreen Controller (Settings > Appearance), and F11
+    // to switch it for now.
+    if (vtrpon::savedControllerFullscreen()) controlWindow->showFullScreen();
+    auto *fullscreenShortcut = new QShortcut(QKeySequence(Qt::Key_F11), controlWindow);
+    fullscreenShortcut->setContext(Qt::WindowShortcut);
+    fullscreenShortcut->setAutoRepeat(false);
+    QObject::connect(fullscreenShortcut, &QShortcut::activated, controlWindow, [controlWindow] {
+        vtrpon::setControllerFullscreen(controlWindow, !controlWindow->isFullScreen());
+    });
     // Windows delivers the maximized client geometry after showMaximized().
     QTimer::singleShot(0, controlWindow, [controlWindow] {
         new vtrpon::ControllerWindowScaling(controlWindow);

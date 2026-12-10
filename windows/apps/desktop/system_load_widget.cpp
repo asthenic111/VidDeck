@@ -44,39 +44,37 @@ void setLoadWarning(QLabel *label, bool warning) {
   label->update();
 }
 
-void renderLoadSnapshot(const std::array<QLabel *, kMetricCount * 2> &labels,
+// VidDeck 1.36.1: one compact label per metric, "CPU 12/3%" = whole PC /
+// VidDeck (DISK: PC active time; VidDeck's MB/s is in the tooltip). A PC
+// value of 90% or more turns that metric red (cleared below 85%).
+void renderLoadSnapshot(const std::array<QLabel *, kMetricCount> &labels,
                         const std::array<QString, kMetricCount> &names,
-                        QLabel *systemTitle, const LoadSnapshot &snapshot) {
-  bool anyWarning = false;
-  for (size_t i = 0; i < labels.size(); ++i) {
-    const bool system = i < kMetricCount;
-    const size_t metric = i % kMetricCount;
-    const double value = system ? snapshot.system[metric] : snapshot.process[metric];
-    const bool available = value >= 0 && std::isfinite(value);
-    const bool warning = system && available &&
-        (value >= 90.0 || (labels[i]->property("loadWarning").toBool() && value >= 85.0));
-    setLoadWarning(labels[i], warning);
-    anyWarning = anyWarning || warning;
-    if (!system && metric == kDiskMetric) {
-      labels[i]->setText(names[metric] + QLatin1Char(' ')
-          + (available ? QString::number(value, 'f', 1) : QStringLiteral("--"))
-          + QStringLiteral(" MB/s"));
+                        const LoadSnapshot &snapshot) {
+  const auto number = [](double value) {
+    return value >= 0 && std::isfinite(value)
+        ? QString::number(std::clamp(value, 0.0, 100.0), 'f', 0) : QStringLiteral("--");
+  };
+  for (size_t metric = 0; metric < kMetricCount; ++metric) {
+    QLabel *label = labels[metric];
+    const double pc = snapshot.system[metric];
+    const double app = snapshot.process[metric];
+    const bool available = pc >= 0 && std::isfinite(pc);
+    setLoadWarning(label, available &&
+        (pc >= 90.0 || (label->property("loadWarning").toBool() && pc >= 85.0)));
+    if (metric == kDiskMetric) {
+      label->setText(names[metric] + QLatin1Char(' ') + number(pc) + QLatin1Char('%'));
+      const QString appRate = app >= 0 && std::isfinite(app)
+          ? QString::number(app, 'f', 1) : QStringLiteral("--");
+      label->setToolTip(vtrpon::uiText("system_load.disk_tooltip")
+          + QLatin1Char('\n') + vtrpon::uiText("system_load.process_disk_tooltip")
+          + QStringLiteral(": %1 MB/s").arg(appRate)
+          + (snapshot.diskDetail.isEmpty() ? QString()
+                                           : QStringLiteral("\n\n") + snapshot.diskDetail));
       continue;
     }
-    const QString percentage = available
-        ? QString::number(std::clamp(value, 0.0, 100.0), 'f', 1) : QStringLiteral("--");
-    labels[i]->setText(names[metric] + QLatin1Char(' ') + percentage + QLatin1Char('%'));
+    label->setText(names[metric] + QLatin1Char(' ') + number(pc) + QLatin1Char('/')
+                   + number(app) + QLatin1Char('%'));
   }
-  labels[kDiskMetric]->setToolTip(vtrpon::uiText("system_load.disk_tooltip")
-      + (snapshot.diskDetail.isEmpty() ? QString() : QStringLiteral("\n\n") + snapshot.diskDetail));
-  labels[kMetricCount + kDiskMetric]->setToolTip(vtrpon::uiText("system_load.process_disk_tooltip"));
-  const QString normal = vtrpon::uiText("system_load.pc");
-  const QString warning = vtrpon::uiText("system_load.pc_warning");
-  // Reserve the warning width so entering/leaving a warning never moves the metrics.
-  systemTitle->setMinimumWidth(std::max(systemTitle->fontMetrics().horizontalAdvance(normal),
-                                      systemTitle->fontMetrics().horizontalAdvance(warning)));
-  systemTitle->setText(anyWarning ? warning : normal);
-  setLoadWarning(systemTitle, anyWarning);
 }
 
 class Sampler {
@@ -87,6 +85,7 @@ public:
       PdhAddEnglishCounterW(query_, L"\\Processor(_Total)\\% Processor Time", 0, &cpu_);
       PdhAddEnglishCounterW(query_, L"\\GPU Engine(*)\\Utilization Percentage", 0, &gpu_);
       PdhAddEnglishCounterW(query_, L"\\GPU Adapter Memory(*)\\Dedicated Usage", 0, &memory_);
+      PdhAddEnglishCounterW(query_, L"\\GPU Adapter Memory(*)\\Shared Usage", 0, &sharedMemory_);
       PdhAddEnglishCounterW(query_, L"\\PhysicalDisk(*)\\% Idle Time", 0, &diskIdle_);
       PdhAddEnglishCounterW(query_, L"\\PhysicalDisk(*)\\Disk Read Bytes/sec", 0, &diskRead_);
       PdhAddEnglishCounterW(query_, L"\\PhysicalDisk(*)\\Disk Write Bytes/sec", 0, &diskWrite_);
@@ -177,9 +176,17 @@ public:
     }
 
     // Match dedicated usage to DXGI adapters; shared system RAM is not VRAM.
-    QHash<QString, double> usage;
-    if (collected)
+    // VidDeck 1.36.2: except on integrated GPUs (Intel Iris Xe: 128 MB
+    // "dedicated"), where video memory is the shared system RAM. There the
+    // dedicated size made VidDeck's own VRAM read 100% while it used well
+    // under a GB; count dedicated + shared usage against dedicated + shared.
+    QHash<QString, double> usage, sharedUsage;
+    if (collected) {
       read(memory_, [&usage](const QString &name, double value) { usage[name.toLower()] = value; });
+      read(sharedMemory_, [&sharedUsage](const QString &name, double value) {
+        sharedUsage[name.toLower()] = value;
+      });
+    }
     Microsoft::WRL::ComPtr<IDXGIFactory1> factory;
     double total = 0, used = 0, processUsed = 0;
     bool complete = true;
@@ -196,15 +203,18 @@ public:
         const QString key = QStringLiteral("luid_0x%1_0x%2_phys_0")
             .arg(static_cast<quint32>(desc.AdapterLuid.HighPart), 8, 16, QLatin1Char('0'))
             .arg(desc.AdapterLuid.LowPart, 8, 16, QLatin1Char('0'));
-        total += desc.DedicatedVideoMemory;
-        if (!usage.contains(key)) complete = false;
-        else used += usage.value(key);
         // DXGI reports the calling process, not all processes on the adapter.
         Microsoft::WRL::ComPtr<IDXGIAdapter3> adapter3;
         DXGI_QUERY_VIDEO_MEMORY_INFO memoryInfo{};
-        if (SUCCEEDED(adapter.As(&adapter3)) &&
-            SUCCEEDED(adapter3->QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &memoryInfo)))
-          processUsed += memoryInfo.CurrentUsage;
+        const bool processKnown = SUCCEEDED(adapter.As(&adapter3)) &&
+            SUCCEEDED(adapter3->QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &memoryInfo));
+        // Integrated: the OS gives far more "local" memory than is dedicated.
+        const bool integrated = processKnown
+            && double(memoryInfo.Budget) > 1.5 * double(desc.DedicatedVideoMemory);
+        total += double(desc.DedicatedVideoMemory) + (integrated ? double(desc.SharedSystemMemory) : 0.0);
+        if (!usage.contains(key)) complete = false;
+        else used += usage.value(key) + (integrated ? sharedUsage.value(key) : 0.0);
+        if (processKnown) processUsed += double(memoryInfo.CurrentUsage);
         else processComplete = false;
       }
       if (complete && total > 0) values[3] = 100.0 * used / total;
@@ -262,7 +272,7 @@ private:
   QElapsedTimer ioClock_;
   quint64 previousIoBytes_ = 0;
   PDH_HQUERY query_ = nullptr;
-  PDH_HCOUNTER cpu_ = nullptr, gpu_ = nullptr, memory_ = nullptr;
+  PDH_HCOUNTER cpu_ = nullptr, gpu_ = nullptr, memory_ = nullptr, sharedMemory_ = nullptr;
   PDH_HCOUNTER diskIdle_ = nullptr, diskRead_ = nullptr, diskWrite_ = nullptr;
 };
 } // namespace
@@ -275,26 +285,12 @@ SystemLoadWidget::SystemLoadWidget(QWidget *parent) : QWidget(parent) {
   const std::array<QString, kMetricCount> names{QStringLiteral("CPU"), QStringLiteral("GPU"),
                                    QStringLiteral("RAM"), QStringLiteral("VRAM"),
                                    QStringLiteral("DISK")};
-  auto *systemTitle = new QLabel(vtrpon::uiText("system_load.pc"), this);
-  systemTitle->setObjectName(QStringLiteral("systemLoadTitle"));
-  layout->addWidget(systemTitle);
-  std::array<QLabel *, kMetricCount * 2> labels{};
+  std::array<QLabel *, kMetricCount> labels{};
   for (size_t i = 0; i < labels.size(); ++i) {
-    if (i == kMetricCount) {
-      layout->addSpacing(vtrpon::scalePx(6));
-      layout->addWidget(new QLabel(QStringLiteral("|"), this));
-      layout->addSpacing(vtrpon::scalePx(6));
-      // VidDeck: the version is shown with the product name.
-      auto *processTitle = new QLabel(
-          QStringLiteral("VidDeck %1").arg(QCoreApplication::applicationVersion()), this);
-      layout->addWidget(processTitle);
-    }
-    const QString name = names[i % kMetricCount];
-    const bool processDisk = i == kMetricCount + kDiskMetric;
-    labels[i] = new QLabel(name + (processDisk ? QStringLiteral(" -- MB/s") : QStringLiteral(" --%")), this);
-    labels[i]->setObjectName((i < kMetricCount ? QStringLiteral("systemLoad") : QStringLiteral("processLoad")) + name);
+    labels[i] = new QLabel(this);
+    labels[i]->setObjectName(QStringLiteral("systemLoad") + names[i]);
     labels[i]->setMinimumWidth(labels[i]->fontMetrics().horizontalAdvance(
-        name + (processDisk ? QStringLiteral(" 999.9 MB/s") : QStringLiteral(" 100.0%"))));
+        names[i] + (i == kDiskMetric ? QStringLiteral(" 100%") : QStringLiteral(" 100/100%"))));
     layout->addWidget(labels[i]);
   }
   layout->addSpacing(vtrpon::scalePx(6));
@@ -317,9 +313,15 @@ SystemLoadWidget::SystemLoadWidget(QWidget *parent) : QWidget(parent) {
   frameDrops_->setObjectName(QStringLiteral("frameDropStatus"));
   setPlayoutHealth({});
   setFullscreenOutput(0, {});
-  renderLoadSnapshot(labels, names, systemTitle, LoadSnapshot{});
-  setToolTip(vtrpon::uiText("system_load.description"));
-  sampler_ = QThread::create([this, labels, names, systemTitle] {
+  renderLoadSnapshot(labels, names, LoadSnapshot{});
+  const auto description = [] {
+    return vtrpon::uiText("system_load.description") + QLatin1Char('\n')
+        + vtrpon::uiText("system_load.pair_note").arg(QCoreApplication::applicationVersion());
+  };
+  setToolTip(description());
+  for (QLabel *label : labels)
+    if (label != labels[kDiskMetric]) label->setToolTip(description());
+  sampler_ = QThread::create([this, labels, names] {
     Sampler sampler;
     while (!QThread::currentThread()->isInterruptionRequested()) {
       for (int i = 0; i < 10 && !QThread::currentThread()->isInterruptionRequested(); ++i)
@@ -327,9 +329,8 @@ SystemLoadWidget::SystemLoadWidget(QWidget *parent) : QWidget(parent) {
       if (QThread::currentThread()->isInterruptionRequested()) break;
       LoadSnapshot snapshot;
       snapshot = sampler.sample();
-      QMetaObject::invokeMethod(this, [this, labels, names, snapshot, systemTitle] {
-        setToolTip(vtrpon::uiText("system_load.description"));
-        renderLoadSnapshot(labels, names, systemTitle, snapshot);
+      QMetaObject::invokeMethod(this, [labels, names, snapshot] {
+        renderLoadSnapshot(labels, names, snapshot);
       }, Qt::QueuedConnection);
     }
   });
@@ -359,11 +360,13 @@ void SystemLoadWidget::setFullscreenOutput(quint64 presentedFrames,
   const QString fpsText = fps >= 0 ? locale().toString(fps, 'f', 1) : unavailable;
   const QString resolutionText = resolution.isEmpty() ? unavailable
       : QStringLiteral("%1\u00d7%2").arg(resolution.width()).arg(resolution.height());
-  fullscreenOutput_->setText(format.arg(fpsText, resolutionText));
+  // VidDeck 1.36.1: the resolution moved to the tooltip.
+  fullscreenOutput_->setText(format.arg(fpsText));
   // Reserve stable metric width across FPS updates, skins and UI languages.
   fullscreenOutput_->setMinimumWidth(fullscreenOutput_->fontMetrics().horizontalAdvance(
-      format.arg(locale().toString(999.9, 'f', 1), QStringLiteral("9999\u00d79999"))));
-  fullscreenOutput_->setToolTip(vtrpon::uiText("system_load.fullscreen_description"));
+      format.arg(locale().toString(999.9, 'f', 1))));
+  fullscreenOutput_->setToolTip(vtrpon::uiText("system_load.fullscreen_description")
+                                + QLatin1Char('\n') + resolutionText);
 }
 
 void SystemLoadWidget::setPreviewFrames(quint64 shownFrames, bool onAir) {

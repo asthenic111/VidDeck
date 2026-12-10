@@ -28,6 +28,7 @@
 #include <QDoubleSpinBox>
 #include <QEvent>
 #include <QFileInfo>
+#include <QSet>
 #include <QFont>
 #include <QFontDatabase>
 #include <QHBoxLayout>
@@ -1801,6 +1802,22 @@ void PlaylistPanel::refreshThumbnail(quint64 itemId)
     thumbnails_->request(itemId);
     updateItemDisplay(itemId);
     list_->viewport()->update(list_->visualItemRect(item));
+    // VidDeck 1.36.2: interlaced media is decoded without the GPU (more CPU
+    // load, and before 1.36.2 slow motion or crackling sound): say so once
+    // per file when it is loaded.
+    const QString scan = thumbnails_->sourceScan(itemId);
+    if (userInfoCenter_ && scan.endsWith(QLatin1Char('i')) && !state->filePath.isEmpty()) {
+        static QSet<QString> warnedFiles;
+        const QString key = QFileInfo(state->filePath).absoluteFilePath().toLower();
+        if (!warnedFiles.contains(key)) {
+            warnedFiles.insert(key);
+            userInfoCenter_->showWarning(
+                QStringLiteral("PLAYLIST"),
+                vtrpon::LocalizedText("playlist.interlaced_warning")
+                    .arg(QFileInfo(state->filePath).fileName())
+                    .arg(scan));
+        }
+    }
 }
 
 void PlaylistPanel::updateItemCount()
@@ -1867,8 +1884,11 @@ void PlaylistPanel::updateItemDisplay(quint64 itemId)
                   !controlsUnavailable && !sourceSize.isEmpty()
                       ? (scan.isEmpty()
                              ? QStringLiteral("%1x%2").arg(sourceSize.width()).arg(sourceSize.height())
-                             : QStringLiteral("%1x%2 %3").arg(sourceSize.width())
-                                   .arg(sourceSize.height()).arg(scan))
+                             : QStringLiteral("%1x%2 %3%4").arg(sourceSize.width())
+                                   .arg(sourceSize.height()).arg(scan)
+                                   // VidDeck 1.36.2: interlaced media is marked.
+                                   .arg(scan.endsWith(QLatin1Char('i'))
+                                            ? QStringLiteral(" ⚠") : QString()))
                       : unavailable);
     // VidDeck 1.9: audio channels of the media file.
     {

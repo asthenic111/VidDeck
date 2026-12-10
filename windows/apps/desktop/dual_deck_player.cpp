@@ -1062,6 +1062,11 @@ public:
     // Re-applied when the compositor is created again.
     std::array<std::pair<std::array<float, 9>, bool>, 2> extraKeystones_{};
     qint64 programAudioLatencyMs() const { return programAudioOutput_.latencyMs(); }
+    DualDeckPlayer::WordClockStatus programWordClockStatus() const
+    {
+        const auto status = programAudioOutput_.wordClockStatus();
+        return {status.available, status.active, status.synced, status.ppm, status.errorMs, status.progress};
+    }
 
     void setMasterClipLimit(bool enabled, double ceilingDb)
     {
@@ -1728,6 +1733,10 @@ void DualDeckPlayer::applyAudioRouting(const vtrpon::AudioRoutingConfig &config)
     impl_->applyAudioRouting(config);
 }
 qint64 DualDeckPlayer::programAudioLatencyMs() const { return impl_->programAudioLatencyMs(); }
+DualDeckPlayer::WordClockStatus DualDeckPlayer::programWordClockStatus() const
+{
+    return impl_->programWordClockStatus();
+}
 void DualDeckPlayer::setOutputKeystone(const std::array<float, 9> &homography, bool enabled)
 {
     impl_->setOutputKeystone(homography, enabled);

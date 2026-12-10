@@ -130,6 +130,13 @@ bool DeckSourceSession::initialize(int deckIndex, int width, int height,
         "level name=%1-input-audio-level post-messages=true "
         "interval=5000000 ! "
         "volume name=%1-item-audio-volume ! "
+        // (VidDeck 1.36.3 tried lead-time=50 ms here: handing each block to
+        // PROGRAM early. The field logs showed no late blocks, so 1.36.4 is
+        // back to the original timing; the property stays for diagnosis.)
+        // Before 1.36.3: blocks came just in time;
+        // the lead is room for a late wake-up of this deck's threads. Before,
+        // a block came just in time and PROGRAM dropped it when it was more
+        // than 10 ms late (crackling on slower PCs).
         "vtrponaudiosink name=%1-audio-output channel=%1-audio "
         "sync=true qos=false")
         .arg(deckName);

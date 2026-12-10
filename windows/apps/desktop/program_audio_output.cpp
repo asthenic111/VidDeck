@@ -5,6 +5,7 @@
 #include "audio_delay.h"
 #include "audio_effects.h"
 #include "network_video.h"
+#include "audio_drift_follow.h"
 #include "audio_idle_silence.h"
 
 #include <QDebug>
@@ -59,6 +60,22 @@ struct ProgramAudioOutput::DeviceChange {
     QString id;
 };
 
+ProgramAudioOutput::WordClockStatus ProgramAudioOutput::wordClockStatus() const
+{
+    WordClockStatus status;
+    if (!programOutput_ || !programOutputReady_) return status;
+    GstElement *follow = gst_bin_get_by_name(GST_BIN(programOutput_), "program-audio-follow");
+    if (!follow) return status;
+    gboolean active = FALSE, synced = FALSE;
+    g_object_get(follow, "active", &active, "synced", &synced, "ppm", &status.ppm,
+                 "error-ms", &status.errorMs, "progress", &status.progress, nullptr);
+    gst_object_unref(follow);
+    status.available = true;
+    status.active = active;
+    status.synced = active && synced;
+    return status;
+}
+
 ProgramAudioOutput::~ProgramAudioOutput()
 {
     if (!stop()) {
@@ -98,7 +115,8 @@ bool ProgramAudioOutput::initialize(GstBusSyncHandler callback, gpointer userDat
         return false;
     }
     if (!vtrpon::registerProgramAudioBridge() || !vtrpon::registerAudioDelay() || !vtrpon::registerAudioLimiter()
-        || !vtrpon::registerAudioLoudness() || !vtrpon::registerAudioChannelMap()) {
+        || !vtrpon::registerAudioLoudness() || !vtrpon::registerAudioChannelMap()
+        || !vtrpon::registerAudioDriftFollow()) {
         qWarning() << "Failed to register the PROGRAM audio transport";
         return false;
     }
@@ -142,6 +160,7 @@ bool ProgramAudioOutput::initialize(GstBusSyncHandler callback, gpointer userDat
     if (needMixTee) description += QStringLiteral("tee name=program-mix-tee ! ") + queue;
     description += QStringLiteral(
         "vtrponchannelmap name=program-io-delay pad-mode=true out-channels=2 delay-ms=%1 ! "
+        "vtrpondriftfollow name=program-audio-follow ! "
         "%2 name=program-audio-output ")
         .arg(routing_.mainDelayMs).arg(QString::fromLatin1(sinkFactory));
     for (const char *deck : {"deck-a", "deck-b"}) {
@@ -188,12 +207,16 @@ bool ProgramAudioOutput::initialize(GstBusSyncHandler callback, gpointer userDat
             const QString sink = toNdi
                 ? QStringLiteral("%1 ! fakesink sync=true async=false").arg(caps)
                 : QString::fromLatin1(sinkFactory);
+            // VidDeck 1.36.0: a device follows its word clock smoothly
+            // (audio_drift_follow.h); NDI is stamped from the PC clock.
+            const QString follow = toNdi ? QString()
+                : QStringLiteral("vtrpondriftfollow name=%1-follow ! ").arg(io);
             description += QStringLiteral(
                 "audiomixer name=%1-mixer force-live=true ignore-inactive-pads=true ! %2 ! "
                 "vtrponchannelmap name=%1-delay pad-mode=true out-channels=%3 delay-ms=%4 ! "
-                "audioconvert ! audioresample ! %5 name=%1-output ")
+                "%6audioconvert ! audioresample ! %5 name=%1-output ")
                 .arg(io, caps).arg(output.channels).arg(output.delayMs)
-                .arg(sink);
+                .arg(sink, follow);
             const QStringList tees{QStringLiteral("program-mc-tee"), QStringLiteral("program-mix-tee")};
             const QStringList kinds{QStringLiteral("deck"), QStringLiteral("mix")};
             for (int source = 0; source < vtrpon::kAudioRouteSourceCount; ++source) {

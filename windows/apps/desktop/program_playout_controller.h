@@ -54,6 +54,7 @@ public:
     refreshOnAirChannelTrims(); // automatic channel masks follow 2CH / 16CH
   }
   qint64 programAudioLatencyMs() const { return player_.programAudioLatencyMs(); }
+  DualDeckPlayer::WordClockStatus programWordClockStatus() const { return player_.programWordClockStatus(); }
   // VidDeck multi-output.
   double playbackRate() const { return playbackRate_; }
   bool onAirPlaying() const { return onAirStateMachine_.preparedMedia() && programIsPlaying(); }

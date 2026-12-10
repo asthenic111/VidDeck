@@ -120,6 +120,10 @@ bool endurance() {
                                  "(VIDDECK_ENDURANCE_FILES)"));
     return false;
   }
+  // VIDDECK_ENDURANCE_PRIORITY=1: the app's "prioritize playout" policy
+  // (high CPU/GPU priority, no power throttling, 1 ms timer).
+  if (qEnvironmentVariableIntValue("VIDDECK_ENDURANCE_PRIORITY") == 1)
+    enduranceLine(QStringLiteral("ENDURANCE priority: %1").arg(vtrpon::applyPlayoutResourcePolicy(true)));
   enduranceLine(QStringLiteral("ENDURANCE start mode=%1 files=%2 until=%3 onStall=%4 "
                                "audio=fakesink (wasapi2sink substituted)")
                     .arg(mode).arg(media.size())
@@ -235,7 +239,7 @@ bool endurance() {
         QStringLiteral("ENDURANCE %1 elapsedMin=%2 transitions=%3 (+%4) cut=%5 xfade=%6 jump=%7 "
                        "failures=%8 stalls=%9 renderFps=%10 presentFps=%11 dropped+=%12 late+=%13 "
                        "renderAgeMs=%14 private=%15MB ws=%16MB gpuLocal=%17MB gpuShared=%18MB "
-                       "handles=%19 gdi=%20 user=%21 threads=%22 auto=%23 manual=%24/%25")
+                       "handles=%19 gdi=%20 user=%21 threads=%22 auto=%23 manual=%24/%25 gpuBudget=%26MB")
             .arg(QLatin1String(phase))
             .arg(started.secsTo(QDateTime::currentDateTime()) / 60)
             .arg(transitions).arg(transitions - lastTransitions)
@@ -251,7 +255,8 @@ bool endurance() {
             .arg(s.privateMb, 0, 'f', 1).arg(s.workingSetMb, 0, 'f', 1)
             .arg(s.gpuLocalMb, 0, 'f', 1).arg(s.gpuNonLocalMb, 0, 'f', 1)
             .arg(s.handles).arg(s.gdiObjects).arg(s.userObjects).arg(s.threads)
-            .arg(autos).arg(manuals).arg(manualRequests));
+            .arg(autos).arg(manuals).arg(manualRequests)
+            .arg(s.gpuLocalBudgetMb, 0, 'f', 1));
     lastPresented = stats.presentedFrames;
     lastRender = health.renderCount;
     lastDropped = stats.onAirDroppedFrames;

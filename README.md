@@ -9,6 +9,18 @@ PCs with ARM CPUs are not supported.
 
 VidDeck は Windows 11 x64 向けの映像送出アプリです。x64（Intel・AMD の CPU）の PC 専用で、ARM の CPU を搭載した PC には対応していません。
 
+## Do not use VidDeck 1.36.4 or earlier / 1.36.4 以前は使用しないでください
+
+**Use VidDeck 1.36.5 or later.** Earlier versions can make crackling noise
+in the ON AIR sound and have other problems found in field tests. They are
+no longer distributed. If an earlier version is installed on a PC, install
+1.36.5 over it before the next show.
+
+**VidDeck 1.36.5 以降を使ってください。** それより前の版では、オンエアの音に
+ブツブツとノイズが入るなど、実地の試験で見つかった問題があります。古い版の
+配布は終了しました。古い版が入っている PC は、次の本番の前に 1.36.5 を上書き
+インストールしてください。
+
 ## A fork of VTR-PON3 / VTR-PON3 のフォーク
 
 VidDeck is a **fork of [VTR-PON3](https://github.com/pondashicom/vtr-pon)**,
@@ -29,8 +41,10 @@ VidDeck に含まれず、このリポジトリにも入れていません。
 
 ## Download / ダウンロード
 
-This repository holds the source code of the distributed builds (the
-version tags `viddeck-v<version>` match the installers). Installers are
+This repository holds the source code of the distributed build (the
+version tag `viddeck-v<version>` matches the installer). Only the current
+version is tagged; the source of earlier versions remains in the commit
+history as a record. Installers are
 distributed at **https://apps.fhs.co.jp/viddeck/** (download page / 配布ページ). The user
 manual (English / 日本語) is installed with the application: **Help > User
 Manual (PDF)**, also in [`windows/docs/manual`](windows/docs/manual).

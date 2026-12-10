@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "auditedOn": "2026-12-04",
-  "payloadVersion": "1.35.11",
+  "payloadVersion": "1.36.5",
   "components": {
     "qtbase": {
       "version": "6.8.3",

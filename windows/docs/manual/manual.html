@@ -428,15 +428,15 @@ ol.steps > li { margin: 3pt 0; }
 </figure>
 <table class="callouts">
 <tbody>
-<tr><td class="n"><span>1</span></td><td><span class="ui">PC</span>: load of the whole PC (CPU, GPU, RAM, VRAM, DISK). <span class="ui">PC High load</span> appears in red when a value reaches 90 %.</td>
-<td class="n"><span>4</span></td><td><span class="ui">A/V</span>: estimated audio/video offset of ON AIR (green within EBU R37).</td></tr>
-<tr><td class="n"><span>2</span></td><td><span class="ui">VidDeck</span> version and the load caused by VidDeck itself.</td>
+<tr><td class="n"><span>1</span></td><td>Load as whole PC / VidDeck, for example <span class="ui">CPU 12/3%</span> (CPU, GPU, RAM, VRAM, DISK). A metric turns red when the whole PC reaches 90 %.</td>
+<td class="n"><span>4</span></td><td><span class="ui">A/V</span>: audio/video offset of ON AIR as calculated in theory, not measured (green within EBU R37).</td></tr>
+<tr><td class="n"><span>2</span></td><td>DISK shows the whole PC only. Point at it for VidDeck's read and write rate; the version is in the tooltip.</td>
 <td class="n"><span>5</span></td><td><span class="ui">Drop</span>: frames dropped since the current clip went ON AIR.</td></tr>
-<tr><td class="n"><span>3</span></td><td><span class="ui">Fullscreen</span>: frames per second and resolution of the fullscreen output.</td>
+<tr><td class="n"><span>3</span></td><td><span class="ui">OUT</span>: frames per second of the fullscreen output (point at it for the resolution). <span class="ui">PV</span>: preview monitor.</td>
 <td class="n"><span>6</span></td><td>Gear button: opens Settings.</td></tr>
 </tbody>
 </table>
-<p>The left part of the status bar shows the redundancy state (<span class="ui">SYNC</span>) and, when extra audio outputs are used, <span class="ui">IO Δ</span>. See 14.1 for all fields.</p>
+<p>The left end of the status bar shows the word clock state (<span class="ui">WC</span>); the right part shows the redundancy state (for example <span class="ui">PRI ● SEC ●</span>) and, when extra audio outputs are used, <span class="ui">IO Δ</span>. See 14.1 for all fields.</p>
 
 <h2>4.7 Menus</h2>
 <figure>
@@ -741,16 +741,17 @@ ol.steps > li { margin: 3pt 0; }
   <li>Display <span class="ui">None (Controller only)</span>: the Player is not shown, only the Controller (the ON AIR monitor works as usual). Use it to prepare playlists on a computer without an output display. It is saved, so VidDeck also starts without the Player; choosing a display shows it again. NDI output is not affected.</li>
   <li><span class="ui">Fullscreen aspect ratio</span> (Settings &gt; Video Output, or <span class="ui">View &gt; Fullscreen &gt; Fullscreen aspect ratio</span>): <span class="ui">Stretch to the display</span> or <span class="ui">Keep 16:9 (black bars)</span> for 16:10, 4:3 or ultrawide displays.</li>
   <li>While multi-output is in use (9.2), <span class="ui">View &gt; Fullscreen</span> has one submenu per output. <span class="ui">Output 1</span> holds Always on Top, Minimize, Display Destination Window and Fullscreen aspect ratio. <span class="ui">Output 2</span> / <span class="ui">Output 3</span> (with the target in brackets) hold the same items for an output shown on a display; their display can also be <span class="ui">None (Controller only)</span>, which keeps the output on (the MULTI 3-column playlist can be edited) but opens no window (OUT2 / OUT3 of the 4-split monitor still show the picture); an NDI output shows <span class="ui">Not shown on a display (NDI)</span>, and an output that is off shows <span class="ui">Off (turn it on in Settings &gt; Multi-Output)</span>.</li>
-  <li><span class="ui">Maximum output resolution</span>: 1080p (1920 x 1080) or 4K (3840 x 2160); applies after restarting VidDeck. For 4K also set the display to 3840 x 2160 in Windows.</li>
+  <li><span class="ui">Maximum output resolution</span>: 1080p (1920 x 1080) or 4K (3840 x 2160); applies after restarting VidDeck. For 4K also set the display to 3840 x 2160 in Windows. 4K output needs a dedicated graphics card: on a PC with integrated graphics the output can stall for a fraction of a second, so use 1080p there.</li>
 </ul>
 <figure><img src="images/set_video_en.png" alt=""><figcaption>Figure 9-1 Settings &gt; Video Output</figcaption></figure>
 <p class="lead"><b>Set up the fullscreen output</b></p>
 <ol>
-  <li>Connect the projector or switcher input as a second display and set it in Windows (resolution, 100 % scale).</li>
+  <li>Connect the projector or switcher input as a second display and set it in Windows (resolution, 100 % scale, refresh rate <b>60 Hz</b>: Settings &gt; System &gt; Display &gt; Advanced display).</li>
   <li>Open <span class="ui">Settings &gt; Video Output</span> and choose the display under <span class="ui">Display Destination Window</span> (or press <kbd>Alt</kbd>+<kbd>W</kbd> until the Player is on it).</li>
   <li>Choose <span class="ui">Maximum output resolution</span> (restart needed) and, for a display that is not 16:9, <span class="ui">Fullscreen aspect ratio</span>.</li>
   <li>Turn on <span class="ui">Always on Top</span> if other windows must never cover the output, and check that the status bar shows the expected <span class="ui">Fullscreen</span> FPS and resolution.</li>
 </ol>
+<p class="note"><b>Display and graphics settings.</b> VidDeck makes the output at exactly 60 frames per second. Set the output display to <b>60 Hz</b>, not 59.94 Hz: at 59.94 Hz the frames drift against the display, and horizontal lines (tearing) or judder can appear on fast cuts. Also turn off the graphics driver features made for games that create or re-time frames: with AMD graphics, <span class="ui">AMD Fluid Motion Frames</span> and <span class="ui">Radeon Anti-Lag</span> in AMD Software (Gaming &gt; Graphics); other graphics drivers can have similar frame generation or low-latency features. Keep <span class="ui">Wait for Vertical Refresh</span> on (or the default). NDI output is not affected by these settings.</p>
 <h2>9.2 Multi-Output (outputs 2 and 3)</h2>
 <p><span class="ui">Settings &gt; Multi-Output</span> (or the SINGLE / MULTI button). The check box at the top, <span class="ui">Use multi-output (outputs 2 and 3; off: both are off)</span>, turns multi-output on: outputs 2 and 3 then play their own decks. While it is off, outputs 2 and 3 are off even if each of them is turned on with <span class="ui">Use</span>.</p>
 <ul>
@@ -773,6 +774,7 @@ ol.steps > li { margin: 3pt 0; }
 <figure><img src="images/keystone_en.png" alt=""><figcaption>Figure 9-3 Keystone: one entry per screen and for the NDI output</figcaption></figure>
 <h2>9.4 NDI® output <span class="small">(Network Video add-on)</span></h2>
 <p>Settings &gt; NDI (shown when the add-on is installed): <span class="ui">Enable NDI output</span>, <span class="ui">Source name</span>, and the output video: <span class="ui">Composite</span> (with background), <span class="ui">Fill</span>, <span class="ui">Key</span>, <span class="ui">Alpha</span>. Audio is the ON AIR stereo mix, or up to 16 channels when an extra output in Audio Channels uses <span class="ui">NDI (main NDI output)</span>.</p>
+<p class="note"><b>Firewall.</b> NDI receivers on other PCs need VidDeck to be allowed through the firewall, including the firewall of security software such as ESET. If the receiver lists the source but shows no picture, allow <code>%LOCALAPPDATA%\Programs\VidDeck\viddeck.exe</code> there. Some security software blocks it again after a VidDeck update: check NDI on the receiver after every update, before the show.</p>
 <h2>9.5 Test patterns</h2>
 <p>The <span class="ui">Test Pattern</span> menu adds a registered test pattern (e.g. SMPTE HD Color Bars); the list is edited in Settings &gt; Test Pattern.</p>
 
@@ -843,7 +845,7 @@ ol.steps > li { margin: 3pt 0; }
 <tr><td class="k"><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>Playlist: Undo Bulk Operation</td><td class="k"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd></td><td>Playlist: Clear Playlist</td></tr>
 <tr><td class="k">—</td><td>Playlist: Delete Playlist (Playlist menu; no key)</td><td class="k"><kbd>Alt</kbd>+<kbd>W</kbd></td><td>Cycle Fullscreen Output Display</td></tr>
 <tr><td class="k"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd></td><td>Open Settings</td><td class="k"><kbd>Ctrl</kbd>+<kbd>N</kbd> / <kbd>O</kbd> / <kbd>S</kbd></td><td>New / Open / Save Project</td></tr>
-<tr><td class="k"><kbd>Ctrl</kbd>+<kbd>Q</kbd></td><td>Exit</td><td class="k"></td><td></td></tr>
+<tr><td class="k"><kbd>Ctrl</kbd>+<kbd>Q</kbd></td><td>Exit</td><td class="k"><kbd>F11</kbd></td><td>Controller fullscreen on / off</td></tr>
 </tbody>
 </table>
 <div class="warn"><b>Note</b><kbd>Ctrl</kbd>+<kbd>D</kbd> duplicates a clip, but <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd> clears the whole playlist. Remove bindings you do not need on a show PC.</div>
@@ -958,14 +960,14 @@ ol.steps > li { margin: 3pt 0; }
 <h3>Check the connection</h3>
 <p>When the PCs are connected, the footer of each Controller (and the bottom line of the Redundancy page) shows the role and what is synchronised. Teal text means in step; orange means something is still being synchronised (<span class="ui">Settings syncing…</span>, <span class="ui">Media copying</span>, <span class="ui">Standby preparing…</span>); red bold <span class="ui">ASYNC</span> means the primary is ON AIR while the secondary is not in step. Hover over the text to see the round-trip time and the last reason for a disconnection.</p>
 <p>The bottom line of the Redundancy page also shows whether the other PC could take over right now, also while OFF AIR: <span class="ui">Takeover: OK</span>, or <span class="ui">Takeover: NOT READY</span> (orange) with the reasons. The footer shows it in short: <span class="ui">Takeover NG</span> (orange); point at the footer to see the reasons. The reasons are: the other PC is not connected, settings not applied, media still copying, standby clip not ready, a different clip or position, the switcher not connected, the backup PC's video output not running, the backup PC's audio output unavailable, or a PC whose output failed earlier and has not been restarted yet. Do not start the show while it shows NOT READY.</p>
-<figure><img src="images/sync_footer_en.png" alt=""><figcaption>Figure 12-3 Footer when synchronised: primary (top) <span class="ui">SYNC lead</span>, secondary (bottom) <span class="ui">SYNC follow</span>. From VidDeck 1.35.4 the footer is shorter: <span class="ui">SYNC lead PRI · All OK</span></figcaption></figure>
+<figure><img src="images/sync_footer_en.png" alt=""><figcaption>Figure 12-3 Footer when synchronised: primary (top) <span class="ui">SYNC lead</span>, secondary (bottom) <span class="ui">SYNC follow</span>. From VidDeck 1.36.5 the footer shows a lamp per PC: <span class="ui">PRI ● SEC ● +3ms</span></figcaption></figure>
 <div class="note"><b>Note</b>When you change the passphrase, click <span class="ui">Set</span> and then <span class="ui">Apply</span> on both PCs. VidDeck reconnects with the new key.</div>
 
 <h2>12.4 Operation</h2>
 <ul>
   <li>Operate the primary. The following PC does not accept playout or playlist operations made on it (EDIT preview and monitoring stay available).</li>
   <li>The project and media are copied by VidDeck over TCP, encrypted (AES-256-GCM) and checked with SHA-256. A file that is ON AIR is never replaced; nothing is copied while that PC is ON AIR unless the option is on.</li>
-  <li>The footer shows the mode and the role (<span class="ui">PRI</span> = primary, <span class="ui">SEC</span> = secondary), then <span class="ui">All OK</span> when settings, media and standby are in step and takeover is ready; otherwise only what is not (for example <span class="ui">Media copying 3 (40%)</span>, <span class="ui">Standby preparing…</span>, <span class="ui">Takeover NG</span>). Point at the footer to see the full status. While both PCs are ON AIR on the same clip, the footer also shows the offset of the secondary (<span class="ui">Δ+35ms</span> = 35 ms ahead of the primary), and <span class="ui">SEEK</span> (orange) for about 3 seconds after the secondary jumped to the primary's position. Going ON AIR while the secondary is not in step shows a red <span class="ui">ASYNC</span> banner with the reason.</li>
+  <li>The footer shows a lamp for each PC (<span class="ui">PRI</span> = primary, <span class="ui">SEC</span> = secondary): green blinking slowly when it is in step; yellow blinking while it is catching up (settings, media or standby not in step, just after SEEK, takeover not ready, or more than 2 frames (33 ms) apart); red steady when the other PC is not connected or the ON AIR state differs. After the lamps comes the offset of the secondary (<span class="ui">+3ms</span>), and a message only while something needs attention (for example <span class="ui">Media copying 3 (40%)</span>, <span class="ui">Standby preparing…</span>, <span class="ui">Takeover NG</span>). Point at the footer to see the full status. The offset is measured in 1 ms steps (<span class="ui">+35ms</span> = 35 ms ahead of the primary); <span class="ui">SEEK</span> is shown for about 3 seconds after the secondary jumped to the primary's position. Going ON AIR while the secondary is not in step shows a red <span class="ui">ASYNC</span> banner with the reason.</li>
   <li>If the primary is lost for 0.5 s, the secondary continues by itself without a break, shows <span class="ui">PRIMARY LOST</span> and can be operated; the switcher is switched to it if the option is on.</li>
   <li>If the primary is still connected but its ON AIR output fails (the picture stops or does not advance, see 12.1), the secondary takes over in the same way after about a second and both PCs show a notice. The primary is then <b>demoted</b>: it shows a red bar, follows the secondary, refuses project and playout operations, and does not take the lead back by itself (not even when the secondary goes OFF AIR). Restart VidDeck on the primary, then click <span class="ui">Return to primary</span> and confirm. The backup takes over only when it is ON AIR with the same clip and has received the project and media; otherwise it does not follow the failed output and shows a notice instead. If the backup PC is restarted while the other PC is demoted, the backup leads, not the PC whose output failed.</li>
   <li>With redundancy on, VidDeck does not show the project list at start. When the other PC is leading (after a failover), the restarted PC takes its project and ON AIR state, so it continues from the state before the restart; otherwise it opens the last project. The list appears only when there is no last project.</li>
@@ -1022,7 +1024,7 @@ ol.steps > li { margin: 3pt 0; }
 <tr><td>Stream Deck</td><td>Use, brightness, layouts and pages</td></tr>
 <tr><td>Roland Integration</td><td>Switcher links, Operation Check</td></tr>
 <tr><td>Redundancy</td><td>Primary / secondary (12)</td></tr>
-<tr><td rowspan="4">SYSTEM</td><td>Appearance</td><td>Controller skin (VidDeck Flat); Accessibility: UI text size; <span class="ui">Controller size on large monitors</span>: <span class="ui">Follow the Windows display scale (show more on a larger monitor)</span> (default) or <span class="ui">Enlarge with the resolution (same layout as 1920x1080)</span> (the behaviour before 1.23.0), applied when VidDeck is restarted. To make everything larger, raise Settings &gt; System &gt; Display &gt; Scale in Windows.</td></tr>
+<tr><td rowspan="4">SYSTEM</td><td>Appearance</td><td>Controller skin (VidDeck Flat); <span class="ui">Show the Controller fullscreen</span> (kept for the next start; <kbd>F11</kbd> switches it for now without changing the setting); Accessibility: UI text size; <span class="ui">Controller size on large monitors</span>: <span class="ui">Follow the Windows display scale (show more on a larger monitor)</span> (default) or <span class="ui">Enlarge with the resolution (same layout as 1920x1080)</span> (the behaviour before 1.23.0), applied when VidDeck is restarted. To make everything larger, raise Settings &gt; System &gt; Display &gt; Scale in Windows.</td></tr>
 <tr><td>Language &amp; Time</td><td>Display language; time zone, Synchronize time (NTP), default remaining timer (single clip / total), clock font and size</td></tr>
 <tr><td>Add-ons</td><td>Install, update, uninstall add-ons; runtime status</td></tr>
 <tr><td>Save / Reset</td><td>Export Settings to File, Restore Settings from File, Reset (all settings to defaults)</td></tr>
@@ -1041,20 +1043,21 @@ ol.steps > li { margin: 3pt 0; }
 <table>
 <thead><tr><th style="width:22%">Field</th><th>Meaning</th></tr></thead>
 <tbody>
-<tr><td>PC / VidDeck</td><td>CPU, GPU, RAM, VRAM, DISK, updated each second. PC warnings turn red at 90 %. DISK is the active time of the busiest physical disk; near 100 % playback may stall.</td></tr>
-<tr><td>Fullscreen FPS</td><td>Frames per second sent to the fullscreen output, and its resolution.</td></tr>
-<tr><td>Preview FPS</td><td>Frames per second the ON AIR preview monitor is showing (15 in the single view, 10 in the 4-split view; lower under load). -- when not ON AIR.</td></tr>
-<tr><td>A/V</td><td>Estimated audio/video offset of ON AIR (positive = sound later). Green within EBU R37 (-40 to +60 ms).</td></tr>
+<tr><td>CPU, GPU, RAM, VRAM, DISK</td><td>Load as whole PC / VidDeck, for example <span class="ui">CPU 12/3%</span>, updated each second. A metric turns red when the whole PC reaches 90 %. DISK shows the whole PC only: the active time of the busiest physical disk; near 100 % playback may stall (point at it for VidDeck's read and write rate).</td></tr>
+<tr><td>OUT</td><td>Frames per second sent to the fullscreen output (point at it for the resolution).</td></tr>
+<tr><td>PV</td><td>Frames per second the ON AIR preview monitor is showing (15 in the single view, 10 in the 4-split view; lower under load). -- when not ON AIR.</td></tr>
+<tr><td>A/V</td><td>Audio/video offset of ON AIR as calculated in theory (positive = sound later): the audio processing latency reported inside VidDeck plus the DLY settings, minus a fixed 25 ms for the picture. It is not measured: the delays of the display (TV, projector), the audio interface, amplifier and speakers are not included. Green within EBU R37 (-40 to +60 ms). To check lip sync on the real equipment, use the A/V sync test pattern and measure (for example with a camera), then correct with DLY.</td></tr>
 <tr><td>IO Δ</td><td>Largest audio timing difference between ON AIR and extra outputs.</td></tr>
 <tr><td>Drop</td><td>Frames dropped since the current clip went ON AIR (red when &gt; 0).</td></tr>
-<tr><td>SYNC</td><td>Redundancy state: off, alone, lead, follow, catching up, handover.</td></tr>
+<tr><td>PRI ● SEC ●</td><td>Redundancy: a lamp per PC (PRI = primary, SEC = secondary). Green blinking slowly = in step, yellow blinking = catching up or more than 2 frames apart, red steady = not connected or ON AIR differs. Then the offset of the secondary (1 ms steps) and a message only when needed. Point at it for the full status.</td></tr>
+<tr><td>Word clock (left end)</td><td>Whether the ON AIR audio output is in step with the word clock of the audio device. A red band (white text) shows <span class="ui">WC Syncing 40%</span> while it is still pulling in (the band fills as a bar; 100% is the 3 minute limit, and it turns green as soon as it is in step, often well before), or <span class="ui">WC ✖</span> when the audio output device is not running. Once in step a green lamp <span class="ui">WC ●</span> blinks slowly: it is ready. A yellow blinking lamp means the error is growing but it is still in step; a steady red lamp means it is close to the 25 ms limit. Beyond the limit it pulls in again (the sound may click once) and the red band is back. Point at it for the applied rate change (ppm) and the remaining error (ms). Right after VidDeck starts or the device changes, it takes up to 3 minutes to turn green (it always turns green within 3 minutes).</td></tr>
 </tbody>
 </table>
 <p class="small">Figure 4-7 shows the right part of the status bar.</p>
 <h2>14.2 Media tips</h2>
 <ul>
   <li>Test every file before the show, on the PC and outputs you will use. Support depends on the codecs inside the file, not on its extension.</li>
-  <li>Interlaced (field-coded) video is decoded in software and deinterlaced on ON AIR, AUX and EDIT; RES shows e.g. "60i". Other files use GPU decoding. If a file still plays badly, try <span class="ui">Use software video decoding</span> (restart needed).</li>
+  <li>Interlaced (field-coded) video is decoded in software and deinterlaced on ON AIR, AUX and EDIT; RES shows e.g. "60i ⚠", and the first time an interlaced file is loaded a warning is shown in the message bar under the playlist. Other files use GPU decoding. Interlaced media loads the CPU more; for a show, use a progressive copy if you can. If a file still plays badly, try <span class="ui">Use software video decoding</span> (restart needed).</li>
   <li>Still images keep transparency (PNG). Their duration is set when they are added.</li>
   <li>Keep media on a fast local disk; watch the DISK field.</li>
 </ul>
@@ -1062,6 +1065,8 @@ ol.steps > li { margin: 3pt 0; }
 <table class="long">
 <thead><tr><th style="width:32%">Symptom</th><th>What to do</th></tr></thead>
 <tbody>
+<tr><td>The first clip played right after starting VidDeck has crackling noise in its sound</td><td>Right after VidDeck starts or the audio output device changes, following the word clock of the audio device takes up to 3 minutes to settle, and a clip played in that time can have noise in its sound. Play clips once the left end of the status bar shows a green <span class="ui">WC ✔</span> (word clock synced; wait while the red band shows <span class="ui">WC Syncing</span>). For a show, start VidDeck at least 5 minutes before it begins.</td></tr>
+<tr><td>The left end of the status bar stays on the red band <span class="ui">WC ✖</span> (word clock not synced)</td><td>The ON AIR audio output device is not running. Check the device and its connection in Settings &gt; Audio OUTPUT, and restart VidDeck if needed.</td></tr>
 <tr><td>"Cannot go ON AIR because the ON AIR audio output device could not be opened"</td><td>Check Settings &gt; Audio OUTPUT and the device connection; choose an available device.</td></tr>
 <tr><td>Orange bar "Resumed from sleep or hibernation"</td><td>Click <span class="ui">Restart</span> when possible (VidDeck asks before stopping ON AIR and reopens the project) or <span class="ui">Later</span>.</td></tr>
 <tr><td>Message "ON AIR audio moved to the new default device: ..." / orange bar "The audio output device changed..."</td><td>The Windows default device used for ON AIR audio was unplugged or changed (for example the HDMI monitor). Audio continues on the named device; check that it is the right one, and restart VidDeck when possible. For productions, select a fixed audio interface in Settings &gt; Audio OUTPUT instead of System Default, and never the speakers of an HDMI monitor (10.1).</td></tr>
@@ -1072,9 +1077,12 @@ ol.steps > li { margin: 3pt 0; }
 <tr><td>Controller text is tiny / cut off</td><td>Give the Controller enough screen area: 1920 x 1080 or more at 100 % scale, or a higher resolution with a larger scale (for example 2560 x 1440 at 125 %). You can also adjust Settings &gt; Appearance &gt; UI text size.</td></tr>
 <tr><td>Controller looks small on a large monitor</td><td>Raise the Windows display scale (Settings &gt; System &gt; Display &gt; Scale), or choose Settings &gt; Appearance &gt; <span class="ui">Controller size on large monitors</span> &gt; <span class="ui">Enlarge with the resolution (same layout as 1920x1080)</span> and restart VidDeck. On a wide monitor the PLAYLIST panel widens to fill the width, so no empty margins are left at the sides (4.3).</td></tr>
 <tr><td>NDI does not work</td><td>Settings &gt; Add-ons shows the runtime status; install the NDI 6 Runtime, open NDI Tools once, restart VidDeck and click <span class="ui">Check again</span>.</td></tr>
+<tr><td>The receiver lists the VidDeck NDI source but shows no picture</td><td>A firewall blocks the video stream (finding the source still works). This is often the firewall of security software (for example ESET) rather than Windows Firewall. Allow <code>%LOCALAPPDATA%\Programs\VidDeck\viddeck.exe</code> for incoming and outgoing traffic in that firewall, and use a private (trusted) network profile. After updating VidDeck the program file changes, and some security software then blocks it again: check the rule after every update (9.4).</td></tr>
 <tr><td>Stream Deck keys change by themselves</td><td>Quit the Elgato Stream Deck software, also from the notification area.</td></tr>
 <tr><td>A clip cannot be deleted or trimmed</td><td>It is ON AIR. Wait until it ends.</td></tr>
 <tr><td>A clip never shows <span class="ui">Standby ready</span></td><td>Wait until <span class="ui">Analyzing media…</span> has finished; read the message bar under the playlist. Try the file in EDIT; if it does not play there, it will not play on air.</td></tr>
+<tr><td>Horizontal lines or judder on the fullscreen (HDMI) output on fast cuts</td><td>Set the output display to 60 Hz (not 59.94 Hz) in Windows, and turn off frame generation and low-latency features of the graphics driver (for AMD: AMD Fluid Motion Frames and Radeon Anti-Lag). See 9.1.</td></tr>
+<tr><td>The output stalls or stutters at 4K</td><td>The graphics are not fast enough for 4K at 60 frames per second (typical for graphics built into the CPU). Set <span class="ui">Maximum output resolution</span> to 1080p and the display to 1920 x 1080 (9.1).</td></tr>
 <tr><td>The fullscreen output is on the wrong display</td><td><span class="ui">View &gt; Fullscreen &gt; Display Destination Window</span>, or <kbd>Alt</kbd>+<kbd>W</kbd>.</td></tr>
 <tr><td>No sound on air</td><td>Check CLIP / MASTER <span class="ui">MUTE</span> and the faders, the clip's <span class="ui">AUDIO CH</span> boxes, the routing (10.2) and <span class="ui">Settings &gt; Audio OUTPUT</span>. Watch <span class="ui">SIG</span>: if it stays dark, the clip has no audio on the selected channels.</td></tr>
 <tr><td>EDIT sound is heard on air</td><td>The <span class="ui">EDIT PFL Output Device</span> is the same as the ON AIR device; choose another device.</td></tr>
@@ -1410,15 +1418,15 @@ ol.steps > li { margin: 3pt 0; }
 </figure>
 <table class="callouts">
 <tbody>
-<tr><td class="n"><span>1</span></td><td><span class="ui">PC全体</span>：PC 全体の負荷（CPU・GPU・RAM・VRAM・DISK）。どれかが 90% に達すると赤い<span class="ui">PC全体 高負荷</span>を表示します。</td>
-<td class="n"><span>4</span></td><td><span class="ui">A/V</span>：オンエアの音声と映像のずれの推定値（EBU R37 の範囲内なら緑）。</td></tr>
-<tr><td class="n"><span>2</span></td><td><span class="ui">VidDeck</span> のバージョンと、VidDeck 自身の負荷。</td>
+<tr><td class="n"><span>1</span></td><td><span class="ui">CPU 12/3%</span> のように「PC 全体／VidDeck」の負荷（CPU・GPU・RAM・VRAM・DISK）。PC 全体が 90% に達した項目は赤くなります。</td>
+<td class="n"><span>4</span></td><td><span class="ui">A/V</span>：オンエアの音声と映像のずれの、計算上の理論値（実測ではありません。EBU R37 の範囲内なら緑）。</td></tr>
+<tr><td class="n"><span>2</span></td><td>DISK は PC 全体のみ。VidDeck の読み書きの量とバージョンは、マウスを重ねると表示します。</td>
 <td class="n"><span>5</span></td><td><span class="ui">コマ落ち</span>：いまのクリップをオンエアしてから落ちたコマ数。</td></tr>
-<tr><td class="n"><span>3</span></td><td><span class="ui">フルスクリーン</span>：フルスクリーン出力のフレームレートと解像度。</td>
+<tr><td class="n"><span>3</span></td><td><span class="ui">OUT</span>：フルスクリーン出力のフレームレート（解像度はマウスを重ねると表示）。<span class="ui">PV</span>：プレビューモニター。</td>
 <td class="n"><span>6</span></td><td>歯車のボタン：設定を開きます。</td></tr>
 </tbody>
 </table>
-<p>ステータスバーの左側には、二重化の状態（<span class="ui">同期</span>）や、追加の音声出力を使うときの <span class="ui">IO Δ</span> を表示します。全項目は 14.1 を参照してください。</p>
+<p>ステータスバーの左端にはワードクロックの状態（<span class="ui">WC</span>）、右側には二重化の状態（<span class="ui">PRI ● SEC ●</span> など）や、追加の音声出力を使うときの <span class="ui">IO Δ</span> を表示します。全項目は 14.1 を参照してください。</p>
 
 <h2>4.7 メニュー</h2>
 <figure>
@@ -1723,16 +1731,17 @@ ol.steps > li { margin: 3pt 0; }
   <li>表示先を<span class="ui">なし（コントローラーのみ）</span>にすると、プレーヤーを表示せず、コントローラーだけになります（オンエアモニターは通常どおり映ります）。出力用の画面がないパソコンで事前にプレイリストを作るときに使います。設定は保存され、次回も表示せずに起動します。ディスプレイを選び直すと元どおり表示されます。NDI の出力は変わりません。</li>
   <li><span class="ui">フルスクリーンの比率</span>（設定 &gt; ビデオアウトプット、または<span class="ui">表示 &gt; フルスクリーン &gt; フルスクリーンの比率</span>）：16:10・4:3・ウルトラワイドの画面向けに、<span class="ui">画面に合わせて引き伸ばす</span>か<span class="ui">16:9を保持（黒帯を付ける）</span>を選びます。</li>
   <li>マルチ出力を使っている間（9.2）は、<span class="ui">表示 &gt; フルスクリーン</span>に出力ごとのサブメニューが並びます。<span class="ui">出力 1</span>には常に最前面・最小化・表示先ウインドウ・フルスクリーンの比率があります。<span class="ui">出力 2</span>／<span class="ui">出力 3</span>（かっこ内は出力先）には、画面に出す出力なら同じ項目があります。出力 2／出力 3 の表示先にも<span class="ui">なし（コントローラーのみ）</span>があり、選ぶと出力を有効のまま（MULTI の 3 列プレイリストは編集できます）ウインドウを開きません（4 分割モニターの OUT2／OUT3 には通常どおり映ります）。NDI の出力では<span class="ui">画面には表示しない出力です（NDI）</span>、オフの出力では<span class="ui">オフ（設定のマルチ出力で有効にします）</span>と表示します。</li>
-  <li><span class="ui">最大出力解像度</span>：1080p（1920×1080）または 4K（3840×2160）。VidDeck の再起動後に反映されます。4K では Windows 側でもディスプレイを 3840×2160 にします。</li>
+  <li><span class="ui">最大出力解像度</span>：1080p（1920×1080）または 4K（3840×2160）。VidDeck の再起動後に反映されます。4K では Windows 側でもディスプレイを 3840×2160 にします。4K の出力には単体のグラフィックボードが必要です。CPU 内蔵のグラフィックスの PC では出力が一瞬止まることがあるので、1080p で使ってください。</li>
 </ul>
 <figure><img src="images/set_video_ja.png" alt=""><figcaption>図 9-1 設定 &gt; ビデオアウトプット</figcaption></figure>
 <p class="lead"><b>フルスクリーン出力を設定する</b></p>
 <ol>
-  <li>プロジェクターやスイッチャーの入力を 2 画面目としてつなぎ、Windows で解像度と拡大縮小（100%）を設定します。</li>
+  <li>プロジェクターやスイッチャーの入力を 2 画面目としてつなぎ、Windows で解像度・拡大縮小（100%）・リフレッシュレート（<b>60 Hz</b>。設定 &gt; システム &gt; ディスプレイ &gt; ディスプレイの詳細設定）を設定します。</li>
   <li><span class="ui">設定 &gt; ビデオアウトプット</span>の<span class="ui">表示先ウインドウ</span>で出力先のディスプレイを選びます（<kbd>Alt</kbd>+<kbd>W</kbd> を押して、プレーヤーを目的の画面まで順に切り替えてもかまいません）。</li>
   <li><span class="ui">最大出力解像度</span>（再起動後に反映）と、16:9 でない画面なら<span class="ui">フルスクリーンの比率</span>を選びます。</li>
   <li>ほかのウインドウを出力に重ねたくないときは<span class="ui">常に最前面</span>をオンにし、ステータスバーの<span class="ui">フルスクリーン</span>のフレームレートと解像度を確かめます。</li>
 </ol>
+<p class="note"><b>画面とグラフィックスの設定</b>：VidDeck は出力の映像を 1 秒にちょうど 60 コマで作ります。出力する画面のリフレッシュレートは 59.94 Hz ではなく <b>60 Hz</b> にしてください。59.94 Hz ではコマと画面の書き換えが少しずつずれ、激しい切り替わりで横線（ティアリング）やカクつきが出ることがあります。また、グラフィックスのドライバーにある、ゲーム向けにコマを作ったりタイミングを変えたりする機能はオフにします。AMD のグラフィックスでは、AMD Software（ゲーム &gt; グラフィックス）の <span class="ui">AMD Fluid Motion Frames</span> と <span class="ui">Radeon Anti-Lag</span> です。ほかのメーカーのドライバーにも、似たコマ生成や低遅延の機能があることがあります。<span class="ui">垂直リフレッシュを待機</span>はオン（または既定）のままにします。NDI の出力はこれらの設定の影響を受けません。</p>
 <h2>9.2 マルチ出力（出力 2・3）</h2>
 <p><span class="ui">設定 &gt; マルチ出力</span>（または SINGLE／MULTI ボタン）で開きます。いちばん上の<span class="ui">マルチ出力を使う（オフにすると出力 2・3 も止まります）</span>をオンにすると、出力 2・3 がそれぞれのデッキで再生します。オフの間は、出力ごとに<span class="ui">使用する</span>をオンにしていても、出力 2・3 は止まっています。</p>
 <ul>
@@ -1755,6 +1764,7 @@ ol.steps > li { margin: 3pt 0; }
 <figure><img src="images/keystone_ja.png" alt=""><figcaption>図 9-3 キーストーン：画面ごとと NDI 出力が並びます</figcaption></figure>
 <h2>9.4 NDI® 出力 <span class="small">（Network Video アドオン）</span></h2>
 <p>設定 &gt; NDI（アドオン導入時に表示）：<span class="ui">NDI出力を有効にする</span>、<span class="ui">ソース名</span>、<span class="ui">出力する映像</span>（Composite＝背景を含む完成映像、Fill、Key、Alpha付き）。音声はオンエアのステレオミックスです。オーディオチャンネルの追加出力の機器に <span class="ui">NDI（メインの NDI 出力に載せる）</span>を選ぶと最大 16ch になります。</p>
+<p class="note"><b>ファイアウォール</b>：ほかの PC の NDI 受信側に映すには、ファイアウォールで VidDeck を許可する必要があります。ESET などのセキュリティソフトのファイアウォールも対象です。受信側にソースは出るのに映像が出ないときは、そのファイアウォールで <code>%LOCALAPPDATA%\Programs\VidDeck\viddeck.exe</code> を許可してください。セキュリティソフトによっては、VidDeck を更新したあとにまた止めることがあります。更新のたびに、本番の前に受信側で NDI の映像を確かめてください。</p>
 <h2>9.5 テストパターン</h2>
 <p><span class="ui">テストパターン</span>メニューから登録済みのテストパターン（SMPTE HDカラーバー など）を追加します。一覧は設定 &gt; テストパターンで編集します。</p>
 
@@ -1825,7 +1835,7 @@ ol.steps > li { margin: 3pt 0; }
 <tr><td class="k"><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>プレイリスト：一括操作を元に戻す</td><td class="k"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd></td><td>プレイリスト：プレイリストをクリア</td></tr>
 <tr><td class="k">—</td><td>プレイリスト：プレイリストを削除（プレイリストメニュー。キーなし）</td><td class="k"><kbd>Alt</kbd>+<kbd>W</kbd></td><td>フルスクリーン出力先ディスプレイを順番に切り換え</td></tr>
 <tr><td class="k"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd></td><td>設定画面を開く</td><td class="k"><kbd>Ctrl</kbd>+<kbd>N</kbd>／<kbd>O</kbd>／<kbd>S</kbd></td><td>新規／開く／上書き保存（プロジェクト）</td></tr>
-<tr><td class="k"><kbd>Ctrl</kbd>+<kbd>Q</kbd></td><td>終了</td><td class="k"></td><td></td></tr>
+<tr><td class="k"><kbd>Ctrl</kbd>+<kbd>Q</kbd></td><td>終了</td><td class="k"><kbd>F11</kbd></td><td>コントローラーのフルスクリーン表示の切り替え</td></tr>
 </tbody>
 </table>
 <div class="warn"><b>注意</b><kbd>Ctrl</kbd>+<kbd>D</kbd> はクリップの複製ですが、<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd> はプレイリスト全体のクリアです。本番用の PC では、使わない割り当ては外しておくと安心です。</div>
@@ -1940,14 +1950,14 @@ ol.steps > li { margin: 3pt 0; }
 <h3>接続を確かめる</h3>
 <p>2 台がつながると、それぞれのコントローラーのフッター（と二重化のページのいちばん下の行）に役割と同期の状況を表示します。青緑の文字は同期済み、オレンジはまだ同期中（<span class="ui">設定 同期中…</span>、<span class="ui">素材 転送中</span>、<span class="ui">スタンバイ 準備中…</span>）、赤の太字の<span class="ui">非同期</span>はプライマリーがオンエア中にセカンダリーが同期していないことを表します。文字にマウスを重ねると、往復時間と最後に切れた理由を表示します。</p>
 <p>二重化のページのいちばん下の行には、いま相手の PC が引き継げるかどうかも表示します（オフエア中も表示します）。<span class="ui">切り替え準備：OK</span>、または<span class="ui">切り替え準備：未完了</span>（オレンジ）と理由です。フッターには短く<span class="ui">切替 NG</span>（オレンジ）とだけ表示し、フッターにマウスを重ねると理由が出ます。理由は、相手の PC が未接続、設定が未反映、素材を転送中、スタンバイのクリップが準備できていない、クリップまたは再生位置が違う、スイッチャーに未接続、バックアップの PC の映像出力が動いていない、バックアップの PC の音声出力が使えない、先に出力が止まった PC がまだ再起動されていない、のいずれかです。未完了のまま本番を始めないでください。</p>
-<figure><img src="images/sync_footer_ja.png" alt=""><figcaption>図 12-3 同期済みのフッター：プライマリー（上）<span class="ui">同期 主</span>、セカンダリー（下）<span class="ui">同期 追従</span>。VidDeck 1.35.4 からは短い表示（<span class="ui">同期 主 PRI · すべてOK</span>）になります</figcaption></figure>
+<figure><img src="images/sync_footer_ja.png" alt=""><figcaption>図 12-3 同期済みのフッター：プライマリー（上）<span class="ui">同期 主</span>、セカンダリー（下）<span class="ui">同期 追従</span>。VidDeck 1.36.5 からは PC ごとのランプの表示（<span class="ui">PRI ● SEC ● +3ms</span>）になります</figcaption></figure>
 <div class="note"><b>メモ</b>合言葉を変えるときは、2 台とも<span class="ui">設定</span>を押してから<span class="ui">適用</span>を押してください。新しい鍵でつなぎ直します。</div>
 
 <h2>12.4 運用</h2>
 <ul>
   <li>操作はプライマリーで行います。追従している側の PC では、送出操作とプレイリスト操作を受け付けません（エディットのプレビューやモニターは使えます）。</li>
   <li>プロジェクトと素材は VidDeck が TCP で暗号化（AES-256-GCM）してコピーし、SHA-256 で確かめます。オンエア中のファイルは置き換えません。オプションをオンにしない限り、その PC がオンエア中は何もコピーしません。</li>
-  <li>フッターには同期の状態と役割（<span class="ui">PRI</span>＝プライマリー、<span class="ui">SEC</span>＝セカンダリー）を表示し、設定・素材・スタンバイがそろって切り替えの準備もできていれば<span class="ui">すべてOK</span>、そうでなければそろっていない項目だけ（例：<span class="ui">素材 転送中 3件（40%）</span>、<span class="ui">スタンバイ 準備中…</span>、<span class="ui">切替 NG</span>）を表示します。フッターにマウスを重ねると詳しい状態が出ます。両方の PC が同じクリップをオンエアしている間は、セカンダリーのずれ（<span class="ui">Δ+35ms</span>＝プライマリーより 35 ms 進んでいる）も表示し、セカンダリーがプライマリーの位置へ飛んで合わせた直後の約 3 秒間は<span class="ui">シーク</span>（オレンジ）と表示します。セカンダリーが追いついていないままオンエアすると、赤い<span class="ui">非同期</span>の帯に理由を表示します。</li>
+  <li>フッターには PC ごとのランプ（<span class="ui">PRI</span>＝プライマリー、<span class="ui">SEC</span>＝セカンダリー）を表示します。緑のゆっくり点滅はそろっている状態、黄色の点滅は追いつく途中（設定・素材・スタンバイがそろっていない、シークの直後、切り替えの準備ができていない、2 フレーム（33 ms）を超えてずれている）、赤の点灯は相手の PC がつながっていないかオンエアの状態が違う状態です。ランプの後ろにセカンダリーのずれ（<span class="ui">+3ms</span>）を、注意が必要なときだけその内容（例：<span class="ui">素材 転送中 3件（40%）</span>、<span class="ui">スタンバイ 準備中…</span>、<span class="ui">切替 NG</span>）を表示します。フッターにマウスを重ねると詳しい状態が出ます。ずれは 1 ms 単位で測ります（<span class="ui">+35ms</span>＝プライマリーより 35 ms 進んでいる）。セカンダリーがプライマリーの位置へ飛んで合わせた直後の約 3 秒間は<span class="ui">シーク</span>と表示します。セカンダリーが追いついていないままオンエアすると、赤い<span class="ui">非同期</span>の帯に理由を表示します。</li>
   <li>プライマリーが 0.5 秒途絶えると、セカンダリーが途切れずに単独で送出を続け、<span class="ui">プライマリー喪失</span>と表示して操作できるようになります。オプションがオンならスイッチャーもセカンダリーに切り替わります。</li>
   <li>接続は正常でもプライマリーのオンエア出力が故障したとき（映像が止まる・進まない。12.1）は、約 1 秒で同じようにセカンダリーが引き継ぎ、2 台とも通知を表示します。プライマリーは<b>降格</b>し、赤い帯を表示してセカンダリーに追従します。プロジェクトと送出の操作は受け付けず、自分からは主に戻りません（セカンダリーがオフエアしても戻りません）。プライマリーの VidDeck を再起動してから、<span class="ui">プライマリーに戻す</span>を押して確認してください。引き継ぐのは、バックアップ側が同じクリップをオンエアしていて、プロジェクトと素材を受け取り終えているときだけです。そうでないときは止まった出力に合わせず、通知を表示します。降格した PC がある状態でバックアップ側の PC を再起動した場合は、出力が止まった PC ではなくバックアップ側が主になります。</li>
   <li>二重化がオンのときは、起動時にプロジェクトの一覧を表示しません。相手の PC が主のとき（切り替わったあと）は、そのプロジェクトとオンエアの状態を受け取り、再起動前の続きの状態になります。そうでなければ前回のプロジェクトを開きます。前回のプロジェクトがないときだけ一覧を表示します。</li>
@@ -2004,7 +2014,7 @@ ol.steps > li { margin: 3pt 0; }
 <tr><td>Stream Deck</td><td>使用、明るさ、キー配置とページ</td></tr>
 <tr><td>Roland連携</td><td>スイッチャー連動、動作確認モード</td></tr>
 <tr><td>二重化</td><td>プライマリー／セカンダリー（12 章）</td></tr>
-<tr><td rowspan="4">環境</td><td>外観</td><td>コントローラースキン（VidDeck Flat）、アクセシビリティ：UIの文字サイズ、<span class="ui">大きいモニターでのコントローラーの大きさ</span>：<span class="ui">Windows の表示スケールに従う（大きいモニターほど多く表示）</span>（初期値）か <span class="ui">解像度に合わせて拡大する（1920×1080 と同じ見え方）</span>（1.23.0 より前の動作）。VidDeck の再起動後に反映されます。全体を大きくしたいときは Windows の［設定］&gt;［システム］&gt;［ディスプレイ］&gt;［拡大/縮小］を変えます。</td></tr>
+<tr><td rowspan="4">環境</td><td>外観</td><td>コントローラースキン（VidDeck Flat）、<span class="ui">コントローラーをフルスクリーンで表示する</span>（次回の起動時も保たれます。<kbd>F11</kbd> は設定を変えずにその場で切り替えます）、アクセシビリティ：UIの文字サイズ、<span class="ui">大きいモニターでのコントローラーの大きさ</span>：<span class="ui">Windows の表示スケールに従う（大きいモニターほど多く表示）</span>（初期値）か <span class="ui">解像度に合わせて拡大する（1920×1080 と同じ見え方）</span>（1.23.0 より前の動作）。VidDeck の再起動後に反映されます。全体を大きくしたいときは Windows の［設定］&gt;［システム］&gt;［ディスプレイ］&gt;［拡大/縮小］を変えます。</td></tr>
 <tr><td>言語と時刻</td><td>表示言語、タイムゾーン、時刻同期（NTP）、残り時間タイマーの初期表示（単品のクリップ／トータル）、現在時刻のフォントとサイズ</td></tr>
 <tr><td>アドオン</td><td>アドオンのインストール・更新・アンインストール、動作環境の状態</td></tr>
 <tr><td>保存／リセット</td><td>設定をファイルにエクスポート、設定をファイルから復元、初期化（すべての設定を初期値へ）</td></tr>
@@ -2023,20 +2033,21 @@ ol.steps > li { margin: 3pt 0; }
 <table>
 <thead><tr><th style="width:22%">表示</th><th>意味</th></tr></thead>
 <tbody>
-<tr><td>PC全体／VidDeck</td><td>CPU・GPU・RAM・VRAM・DISK。約 1 秒ごとに更新。PC 全体の警告は 90% で赤。DISK はいちばん忙しい物理ディスクのアクティブ時間で、100% 近くでは再生が止まることがあります。</td></tr>
-<tr><td>フルスクリーン FPS</td><td>フルスクリーン出力に送ったフレーム数と解像度。</td></tr>
-<tr><td>プレビュー FPS</td><td>オンエアのプレビューモニターが実際に表示している毎秒のコマ数（通常 15、4 分割では 10。負荷が高いと下がります）。オンエアしていないときは --。</td></tr>
-<tr><td>A/V</td><td>オンエア出力の映像と音声のずれの推定値（正の値＝音が遅い）。EBU R37 の範囲（-40〜+60 ms）なら緑。</td></tr>
+<tr><td>CPU・GPU・RAM・VRAM・DISK</td><td><span class="ui">CPU 12/3%</span> のように「PC 全体／VidDeck」の負荷。約 1 秒ごとに更新。PC 全体が 90% になった項目は赤。DISK は PC 全体のみで、いちばん忙しい物理ディスクのアクティブ時間です。100% 近くでは再生が止まることがあります（VidDeck の読み書きの量は、マウスを重ねると表示）。</td></tr>
+<tr><td>OUT</td><td>フルスクリーン出力に送った毎秒のフレーム数（解像度はマウスを重ねると表示）。</td></tr>
+<tr><td>PV</td><td>オンエアのプレビューモニターが実際に表示している毎秒のコマ数（通常 15、4 分割では 10。負荷が高いと下がります）。オンエアしていないときは --。</td></tr>
+<tr><td>A/V</td><td>オンエア出力の映像と音声のずれの、計算上の理論値（正の値＝音が遅い）。VidDeck 内部の音声処理の遅れと DLY の設定の合計から、映像の遅れ（25 ms の固定値）を引いた値です。実測ではなく、テレビ・プロジェクターなどの表示機器や、音声インターフェース・アンプ・スピーカーの遅れは含みません。EBU R37 の範囲（-40〜+60 ms）なら緑。本番の機材で口の動きと声を合わせるときは、A/V 同期のテストパターンを流して（カメラで撮るなどして）実測し、DLY で補正してください。</td></tr>
 <tr><td>IO Δ</td><td>オンエア出力と追加出力の音声タイミングの最大差。</td></tr>
 <tr><td>コマ落ち</td><td>今のクリップをオンエアしてからのコマ落ち数（1 以上で赤）。</td></tr>
-<tr><td>同期</td><td>二重化の状態：オフ・単独・主・追従・復帰中・受け渡し。</td></tr>
+<tr><td>PRI ● SEC ●</td><td>二重化の PC ごとのランプ（PRI＝プライマリー、SEC＝セカンダリー）。緑のゆっくり点滅はそろっている、黄色の点滅は追いつく途中か 2 フレームを超えてずれている、赤の点灯はつながっていないかオンエアの状態が違う。後ろにセカンダリーのずれ（1 ms 単位）と、必要なときだけメッセージ。詳しい状態はマウスを重ねると表示します。</td></tr>
+<tr><td>ワードクロック（左端）</td><td>オンエアの音声出力が、音声デバイスのワードクロックに合っているか。赤い帯（白い文字）の<span class="ui">WC 同期中 40%</span>は合わせ込みの途中です（帯がバーとして伸びます。100% が最長の 3 分で、合った時点で途中でも緑になります）。<span class="ui">WC ✖</span> は音声出力デバイスが動いていない状態です。合うと緑のランプ <span class="ui">WC ●</span> がゆっくり点滅します（準備完了）。黄色の点滅は誤差が増えている状態（同期は保たれています）、赤の点灯は許容（25 ms）の手前です。許容を超えると合わせ直し（音に一度ノイズが入ることがあります）、赤い帯の表示に戻ります。補正の量（ppm）と残りの誤差（ms）は、マウスを重ねると表示します。起動直後やデバイスが変わった直後は、緑になるまで最長 3 分かかります（3 分たてば必ず緑になります）。</td></tr>
 </tbody>
 </table>
 <p class="small">ステータスバーの右側は図 4-7 を参照してください。</p>
 <h2>14.2 素材についての注意</h2>
 <ul>
   <li>すべての素材を、本番で使う PC と出力で事前に再生してください。再生できるかどうかは拡張子ではなく、中のコーデックで決まります。</li>
-  <li>インターレース（フィールド符号化）の動画はソフトウェアでデコードし、オンエア・AUX・エディットでインターレース解除します。解像度欄には「60i」などと表示されます。それ以外は GPU でデコードします。それでも再生が不安定な素材は、<span class="ui">動画をソフトウェアでデコードする</span>を試してください（再起動が必要）。</li>
+  <li>インターレース（フィールド符号化）の動画はソフトウェアでデコードし、オンエア・AUX・エディットでインターレース解除します。解像度欄には「60i ⚠」などと表示され、初めて読み込んだときはプレイリストの下のメッセージ欄に注意が出ます。それ以外は GPU でデコードします。インターレース素材は CPU の負荷が高くなるため、本番では、できればプログレッシブに変換した素材を使ってください。それでも再生が不安定な素材は、<span class="ui">動画をソフトウェアでデコードする</span>を試してください（再起動が必要）。</li>
   <li>静止画は透過（PNG）を保ちます。表示時間は追加するときに決めます。</li>
   <li>素材は速いローカルディスクに置き、DISK の表示に注意してください。</li>
 </ul>
@@ -2044,6 +2055,8 @@ ol.steps > li { margin: 3pt 0; }
 <table class="long">
 <thead><tr><th style="width:32%">症状</th><th>対処</th></tr></thead>
 <tbody>
+<tr><td>起動してすぐに再生した 1 本目のクリップで、音にブツブツとノイズが入る</td><td>VidDeck の起動直後や音声出力デバイスが変わった直後は、音声デバイスのワードクロックへの合わせ込みが落ち着くまで最長 3 分かかります。その間に再生すると、音にノイズが入ることがあります。ステータスバーの左端が緑の <span class="ui">WC ✔</span>（ワードクロック同期完了）になってから再生してください（赤い帯の <span class="ui">WC 同期中</span> の間は待ちます）。本番では、開始の 5 分以上前に VidDeck を起動しておいてください。</td></tr>
+<tr><td>ステータスバーの左端が赤い帯の <span class="ui">WC ✖</span>（ワードクロック非同期）のまま</td><td>オンエアの音声出力デバイスが動いていません。設定 &gt; オーディオアウトプットで出力デバイスと接続を確かめ、必要なら VidDeck を再起動します。</td></tr>
 <tr><td>「オンエアの音声出力デバイスを開けないため、オンエアできません」</td><td>設定 &gt; オーディオアウトプットとデバイスの接続を確認し、使えるデバイスを選びます。</td></tr>
 <tr><td>オレンジの帯「スリープ／休止状態から復帰しました」</td><td>できるときに<span class="ui">再起動</span>を押します（オンエアを止める前に確認し、同じプロジェクトを開き直します）。すぐにできなければ<span class="ui">あとで</span>。</td></tr>
 <tr><td>メッセージ「ON AIR の音声を新しい既定のデバイスに切り替えました：…」／オレンジの帯「音声出力デバイスが変わりました。…」</td><td>オンエアの音声に使っていた Windows の既定のデバイス（HDMI モニターなど）が外れたか、既定のデバイスが変わりました。音声は表示されたデバイスで続いています。正しいデバイスか確かめ、できるときに VidDeck を再起動します。本番では設定 &gt; オーディオアウトプットでシステム既定ではなく固定のオーディオインターフェースを選び、HDMI モニターのスピーカーは使わないでください（10.1）。</td></tr>
@@ -2054,9 +2067,12 @@ ol.steps > li { margin: 3pt 0; }
 <tr><td>コントローラーの文字が小さい・はみ出す</td><td>コントローラーが収まる広さにします（1920×1080 以上で 100%、またはより高い解像度で大きめの拡大縮小。例：2560×1440 で 125%）。設定 &gt; 外観の UIの文字サイズでも調整できます。</td></tr>
 <tr><td>大きいモニターでコントローラーが小さく見える</td><td>Windows の表示スケール（［設定］&gt;［システム］&gt;［ディスプレイ］&gt;［拡大/縮小］）を上げるか、設定 &gt; 外観 &gt; <span class="ui">大きいモニターでのコントローラーの大きさ</span>で<span class="ui">解像度に合わせて拡大する（1920×1080 と同じ見え方）</span>を選んで VidDeck を再起動します。横長のモニターでは、プレイリストパネルが幅いっぱいに広がるため、左右に余白は残りません（4.3）。</td></tr>
 <tr><td>NDI が動かない</td><td>設定 &gt; アドオンで動作環境の状態を確認します。NDI 6 Runtime を入れ、NDI Tools を一度起動し、VidDeck を再起動して<span class="ui">再確認</span>を押します。</td></tr>
+<tr><td>受信側に VidDeck の NDI ソースは出るが、映像が出ない</td><td>ファイアウォールが映像の通信を止めています（ソースを見つける通信は通っています）。Windows ファイアウォールではなく、セキュリティソフト（ESET など）のファイアウォールのことがよくあります。そのファイアウォールで <code>%LOCALAPPDATA%\Programs\VidDeck\viddeck.exe</code> の受信と送信を許可し、ネットワークをプライベート（信頼する）にしてください。VidDeck を更新するとプログラムのファイルが変わり、セキュリティソフトによってはまた止めることがあります。更新のたびに許可を確かめてください（9.4）。</td></tr>
 <tr><td>Stream Deck のキーが勝手に変わる</td><td>Elgato の Stream Deck ソフトウェアを、通知領域からも終了します。</td></tr>
 <tr><td>クリップを削除・トリムできない</td><td>オンエア中です。終わるのを待ちます。</td></tr>
 <tr><td>クリップに<span class="ui">スタンバイ完了</span>が出ない</td><td><span class="ui">素材解析中…</span>が終わるまで待ち、プレイリストの下のメッセージ欄を読みます。エディットで再生してみて、そこで再生できない素材はオンエアでも再生できません。</td></tr>
+<tr><td>フルスクリーン（HDMI）の出力に、激しい切り替わりで横線やカクつきが出る</td><td>Windows で出力する画面のリフレッシュレートを 60 Hz（59.94 Hz ではなく）にし、グラフィックスのドライバーのコマ生成・低遅延の機能をオフにします（AMD では AMD Fluid Motion Frames と Radeon Anti-Lag）。9.1 を参照してください。</td></tr>
+<tr><td>4K で出力が止まる・カクつく</td><td>グラフィックスの性能が 4K・60 コマに足りません（CPU 内蔵のグラフィックスによくあります）。<span class="ui">最大出力解像度</span>を 1080p にし、画面を 1920×1080 にします（9.1）。</td></tr>
 <tr><td>フルスクリーン出力が違う画面に出る</td><td><span class="ui">表示 &gt; フルスクリーン &gt; 表示先ウインドウ</span>、または <kbd>Alt</kbd>+<kbd>W</kbd>。</td></tr>
 <tr><td>オンエアの音が出ない</td><td>CLIP／マスターの<span class="ui">ミュート</span>とフェーダー、クリップの<span class="ui">音声 CH</span>のチェック、割り当て（10.2）、<span class="ui">設定 &gt; オーディオアウトプット</span>を確かめます。<span class="ui">SIG</span> が点かなければ、選んだチャンネルに音声がありません。</td></tr>
 <tr><td>エディットの音がオンエアに出る</td><td><span class="ui">エディットPFL出力デバイス</span>がオンエアと同じデバイスです。別のデバイスを選びます。</td></tr>

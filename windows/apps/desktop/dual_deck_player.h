@@ -176,6 +176,8 @@ public:
     int onAirSourceChannels() const;
     void applyAudioRouting(const vtrpon::AudioRoutingConfig &config);
     qint64 programAudioLatencyMs() const;
+    struct WordClockStatus { bool available = false; bool active = false; bool synced = false; double ppm = 0.0; double errorMs = 0.0; double progress = 0.0; };
+    WordClockStatus programWordClockStatus() const;
     // Keystone of the fullscreen ON AIR output (output -> source homography).
     void setOutputKeystone(const std::array<float, 9> &homography, bool enabled);
     void setOutputCrosshatch(bool enabled);

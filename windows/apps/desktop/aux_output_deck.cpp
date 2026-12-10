@@ -1,4 +1,5 @@
 #include "aux_output_deck.h"
+#include "audio_drift_follow.h"
 #include "audio_idle_silence.h"
 #include "gpu_configuration.h"
 #include "audio_channel_map.h"
@@ -430,7 +431,10 @@ QString AuxOutputDeck::outputAudioDescription() const {
   if (!config_.audioEnabled) return {};
   // continue-on-error: a lost device (HDMI unplugged) must not stop the
   // picture of this output; the sound is moved in audioDeviceFailed().
-  QString sink = QStringLiteral("audioconvert ! audioresample ! wasapi2sink name=aux-audio-sink continue-on-error=true");
+  // VidDeck 1.36.0: the device's word clock is followed smoothly
+  // (audio_drift_follow.h) instead of the sink's 20 ms jumps.
+  QString sink = QStringLiteral("vtrpondriftfollow name=aux-audio-follow ! "
+                                "audioconvert ! audioresample ! wasapi2sink name=aux-audio-sink continue-on-error=true");
   if (!config_.audioDeviceId.isEmpty() && !audioFallback_) {
     QString device = config_.audioDeviceId;
     device.replace(QLatin1Char('"'), QString());
@@ -505,6 +509,7 @@ void AuxOutputDeck::buildAudioOutput() {
   if (audioOutput_ || !output_) return;
   const QString description = outputAudioDescription();
   if (description.isEmpty()) return;
+  vtrpon::registerAudioDriftFollow();
   GError *error = nullptr;
   GstElement *pipeline = gst_parse_launch(description.toUtf8().constData(), &error);
   if (error) {

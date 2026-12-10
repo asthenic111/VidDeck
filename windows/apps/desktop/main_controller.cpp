@@ -590,6 +590,95 @@ public:
     auto *footerLayout = new QHBoxLayout(woodTrim);
     footerLayout->setContentsMargins(0, 0, vtrpon::scalePx(12), 0);
     footerLayout->setSpacing(0);
+    // VidDeck 1.36.1: word clock follow of the ON AIR audio output. Red band
+    // while it is not following a device or is still pulling in after the
+    // device started (a clip taken then can be heard); green text once settled.
+    auto *wordClockLabel = new QLabel(woodTrim);
+    wordClockLabel->setObjectName(QStringLiteral("wordClockStatus"));
+    wordClockLabel->setToolTip(vtrpon::uiText("wordclock.tooltip"));
+    footerLayout->addSpacing(vtrpon::scalePx(8));
+    footerLayout->addWidget(wordClockLabel);
+    auto *wordClockTimer = new QTimer(wordClockLabel);
+    // VidDeck 1.36.2: 500 ms ticks for the blinking pilot lamp.
+    wordClockTimer->setInterval(500);
+    // Once synced: a pilot lamp. Green blinking slowly = in step; yellow
+    // blinking = the error is growing; red steady = close to the 25 ms limit
+    // where it pulls in again (and then the syncing bar is back).
+    enum class Lamp { Green, Yellow, Red };
+    auto lampState = std::make_shared<Lamp>(Lamp::Green);
+    const auto refreshWordClock = [controller = QPointer(programController_), wordClockLabel,
+                                   lampState] {
+      const auto status = controller ? controller->programWordClockStatus()
+                                     : DualDeckPlayer::WordClockStatus{};
+      if (!status.available) {
+        wordClockLabel->hide();
+        return;
+      }
+      const QString values = vtrpon::uiText("wordclock.values")
+                                 .arg(status.ppm, 0, 'f', 1)
+                                 .arg(status.errorMs, 0, 'f', 2);
+      // VidDeck 1.36.1: a note icon and a mark keep the footer short; the
+      // full wording and the values are in the tooltip.
+      static const QString note = QStringLiteral("WC");
+      QString text;
+      QString detail;
+      QString style;
+      if (status.synced) {
+        // Hysteresis so the lamp does not flicker at a threshold. The reading
+        // itself wanders a few ms; the jump limit is 25 ms, the rate 1000 ppm.
+        const double error = std::abs(status.errorMs);
+        const double ppm = std::abs(status.ppm);
+        Lamp &lamp = *lampState;
+        if (error >= 15.0 || ppm >= 900.0) lamp = Lamp::Red;
+        else if (lamp == Lamp::Red && (error >= 12.0 || ppm >= 800.0)) lamp = Lamp::Red;
+        else if (error >= 8.0 || ppm >= 500.0) lamp = Lamp::Yellow;
+        else if (lamp != Lamp::Green && (error >= 6.0 || ppm >= 400.0)) lamp = Lamp::Yellow;
+        else lamp = Lamp::Green;
+        // Green: 1 s on, 1 s dim. Yellow: 0.5 s on, 0.5 s dim. Red: steady.
+        // VidDeck 1.36.5: phase from the wall clock, so WC and the
+        // redundancy lamps (sync_runtime.cpp) blink together.
+        const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
+        const bool bright = lamp == Lamp::Red ? true
+            : lamp == Lamp::Yellow ? (nowMs / 500) % 2 == 0 : (nowMs / 1000) % 2 == 0;
+        const QString color = lamp == Lamp::Red ? QStringLiteral("#ff3b30")
+            : lamp == Lamp::Yellow ? (bright ? QStringLiteral("#ffd60a") : QStringLiteral("#6b5a00"))
+            : (bright ? QStringLiteral("#3ddc68") : QStringLiteral("#1f5f33"));
+        // Only the lamp blinks; the note stays steady.
+        text = note + QStringLiteral(" <span style=\"color:%1\">●</span>").arg(color);
+        detail = lamp == Lamp::Red ? vtrpon::uiText("wordclock.near_limit").arg(values)
+            : lamp == Lamp::Yellow ? vtrpon::uiText("wordclock.caution").arg(values)
+            : vtrpon::uiText("wordclock.synced").arg(values);
+        style = QStringLiteral("QLabel { color: #c8ccd2; font-weight: bold; padding: 0 %1px; }")
+                    .arg(vtrpon::scalePx(4));
+      } else {
+        *lampState = Lamp::Green;
+        // VidDeck 1.36.2: the share of the 3 minute limit; jumps to synced
+        // (green) as soon as the loop settles.
+        text = status.active ? note + QLatin1Char(' ') + vtrpon::uiText("wordclock.short.syncing")
+                                   + QStringLiteral(" %1%").arg(int(status.progress * 100.0))
+                             : note + QStringLiteral(" ✖");
+        detail = status.active ? vtrpon::uiText("wordclock.syncing").arg(values)
+                               : vtrpon::uiText("wordclock.not_synced");
+        // While syncing the band is a bar: bright red up to the progress.
+        const double done = status.active ? std::clamp(status.progress, 0.0, 0.99) : 1.0;
+        const QString background = status.active
+            ? QStringLiteral("qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #c62828, stop:%1 #c62828, "
+                             "stop:%2 #5c1a1a, stop:1 #5c1a1a)")
+                  .arg(done, 0, 'f', 3).arg(done + 0.001, 0, 'f', 3)
+            : QStringLiteral("#c62828");
+        style = QStringLiteral("QLabel { color: white; background: %3; font-weight: bold; "
+                               "border: 1px solid #c62828; border-radius: %1px; padding: 0 %2px; }")
+                    .arg(vtrpon::scalePx(3)).arg(vtrpon::scalePx(6)).arg(background);
+      }
+      const QString tip = detail + QStringLiteral("\n\n") + vtrpon::uiText("wordclock.tooltip");
+      if (wordClockLabel->text() != text) wordClockLabel->setText(text);
+      if (wordClockLabel->toolTip() != tip) wordClockLabel->setToolTip(tip);
+      if (wordClockLabel->styleSheet() != style) wordClockLabel->setStyleSheet(style);
+      wordClockLabel->show();
+    };
+    connect(wordClockTimer, &QTimer::timeout, wordClockLabel, refreshWordClock);
+    refreshWordClock();
+    wordClockTimer->start();
     footerLayout->addStretch();
     footerLayout->addWidget(sync_->createFooterLabel(woodTrim));
     auto *systemLoad = new SystemLoadWidget(woodTrim);

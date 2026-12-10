@@ -53,6 +53,17 @@ public:
     const vtrpon::AudioRoutingConfig &routing() const { return routing_; }
     // Last configured PROGRAM latency (-1 until the pipeline reported one).
     qint64 latencyMs() const { return latencyMs_.load(); }
+    // VidDeck 1.36.1: the word clock follow of the main output, for the
+    // status bar. available = false when there is no follow element.
+    struct WordClockStatus {
+        bool available = false;
+        bool active = false;   // following a running audio device
+        bool synced = false;   // the loop has settled after the device started
+        double ppm = 0.0;      // applied rate change
+        double errorMs = 0.0;  // offset still to follow
+        double progress = 0.0; // VidDeck 1.36.2: 0..1 toward synced (3 minute limit)
+    };
+    WordClockStatus wordClockStatus() const;
     void setMasterVolume(double volume);
     void setMasterDelayFrames(int frames);
     void setDeckDelayFrames(int deck, int frames);

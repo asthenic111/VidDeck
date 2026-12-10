@@ -328,6 +328,7 @@ qt_add_executable(vtr-pon WIN32
   apps/desktop/program_audio_controller.cpp
   apps/desktop/program_audio_controller.h
   apps/desktop/program_audio_output.cpp
+  apps/desktop/audio_drift_follow.cpp
   apps/desktop/program_audio_output.h
   apps/desktop/audio_loudness.cpp
   apps/desktop/audio_loudness.h
@@ -433,6 +434,7 @@ endif()
 
 target_link_libraries(vtr-pon PRIVATE
   vtrpon-addon-package
+  PkgConfig::GSTREAMER_AUDIO
   Qt6::Network
   Qt6::Widgets
   PkgConfig::GSTREAMER
@@ -605,12 +607,13 @@ if(BUILD_TESTING)
     apps/desktop/audio_channel_map.cpp
     apps/desktop/audio_routing_settings.cpp
     apps/desktop/program_audio_output.cpp
+    apps/desktop/audio_drift_follow.cpp
     apps/desktop/program_audio_output.h
     apps/desktop/program_audio_device_follower.cpp
     apps/desktop/program_audio_device_follower.h)
   target_include_directories(program-audio-output-test PRIVATE apps/desktop)
   target_compile_definitions(program-audio-output-test PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
-  target_link_libraries(program-audio-output-test PRIVATE Qt6::Core PkgConfig::GSTREAMER)
+  target_link_libraries(program-audio-output-test PRIVATE PkgConfig::GSTREAMER_AUDIO Qt6::Core PkgConfig::GSTREAMER)
   add_test(NAME program-audio-output COMMAND program-audio-output-test)
   set_tests_properties(program-audio-output PROPERTIES TIMEOUT 60)
 
@@ -624,12 +627,36 @@ if(BUILD_TESTING)
     apps/desktop/audio_channel_map.cpp
     apps/desktop/audio_routing_settings.cpp
     apps/desktop/program_audio_bridge.h
-    apps/desktop/program_audio_output.cpp)
+    apps/desktop/program_audio_output.cpp
+    apps/desktop/audio_drift_follow.cpp)
   target_include_directories(program-audio-bridge-test PRIVATE apps/desktop)
   target_compile_definitions(program-audio-bridge-test PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
-  target_link_libraries(program-audio-bridge-test PRIVATE Qt6::Core Qt6::Gui PkgConfig::GSTREAMER)
+  target_link_libraries(program-audio-bridge-test PRIVATE PkgConfig::GSTREAMER_AUDIO Qt6::Core Qt6::Gui PkgConfig::GSTREAMER)
   add_test(NAME program-audio-bridge COMMAND program-audio-bridge-test)
   set_tests_properties(program-audio-bridge PROPERTIES TIMEOUT 90)
+
+  qt_add_executable(audio-drift-follow-test
+    tests/audio_drift_follow_test.cpp
+    apps/desktop/audio_drift_follow.cpp
+    apps/desktop/audio_drift_follow.h)
+  target_include_directories(audio-drift-follow-test PRIVATE apps/desktop)
+  target_compile_definitions(audio-drift-follow-test PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+  target_link_libraries(audio-drift-follow-test PRIVATE Qt6::Core
+    PkgConfig::GSTREAMER PkgConfig::GSTREAMER_APP PkgConfig::GSTREAMER_AUDIO winmm)
+  add_test(NAME audio-drift-follow COMMAND audio-drift-follow-test)
+  set_tests_properties(audio-drift-follow PROPERTIES TIMEOUT 120)
+
+  # Manual tool (no add_test): a long idle, then playback, on a real device;
+  # every tick timed by WASAPI loopback.
+  qt_add_executable(audio-idle-check
+    tests/audio_idle_check.cpp
+    apps/desktop/audio_drift_follow.cpp
+    apps/desktop/audio_drift_follow.h
+    apps/desktop/audio_idle_silence.h)
+  target_include_directories(audio-idle-check PRIVATE apps/desktop)
+  target_compile_definitions(audio-idle-check PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+  target_link_libraries(audio-idle-check PRIVATE Qt6::Core
+    PkgConfig::GSTREAMER PkgConfig::GSTREAMER_AUDIO ole32)
 
   qt_add_executable(controller-settings-storage-test
     tests/controller_settings_storage_test.cpp
@@ -843,6 +870,7 @@ if(BUILD_TESTING)
       apps/desktop/deck_source_session.cpp
       apps/desktop/dsk_playback.cpp
       apps/desktop/program_audio_output.cpp
+      apps/desktop/audio_drift_follow.cpp
       apps/desktop/audio_loudness.cpp
       apps/desktop/audio_loudness.h
       apps/desktop/audio_delay.cpp
@@ -875,7 +903,7 @@ if(BUILD_TESTING)
         apps/desktop/skins/viddeck-flat/chevron_down.svg)
     target_compile_definitions(program-playout-transition-test PRIVATE
       NOMINMAX WIN32_LEAN_AND_MEAN VTRPON_SWITCHER_SETTINGS_TEST_HOOK)
-    target_link_libraries(program-playout-transition-test PRIVATE
+    target_link_libraries(program-playout-transition-test PRIVATE PkgConfig::GSTREAMER_AUDIO
       Qt6::Widgets Qt6::Network
       PkgConfig::GSTREAMER PkgConfig::GSTREAMER_APP PkgConfig::GSTREAMER_D3D11
       d3d11 d3dcompiler dwmapi dxgi gdi32 ole32 oleaut32 user32 winmm pdh psapi)
@@ -973,13 +1001,14 @@ if(BUILD_TESTING)
       apps/desktop/deck_source_session.cpp
       apps/desktop/dsk_playback.cpp
       apps/desktop/program_audio_output.cpp
+      apps/desktop/audio_drift_follow.cpp
       apps/desktop/program_audio_meter.cpp
       apps/desktop/audio_output_settings.cpp
       apps/desktop/audio_output_settings.h
       apps/desktop/program_gpu_compositor.cpp)
     target_include_directories(dual-deck-player-contract-test PRIVATE apps/desktop)
     target_compile_definitions(dual-deck-player-contract-test PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
-    target_link_libraries(dual-deck-player-contract-test PRIVATE
+    target_link_libraries(dual-deck-player-contract-test PRIVATE PkgConfig::GSTREAMER_AUDIO
       Qt6::Widgets
       PkgConfig::GSTREAMER
       PkgConfig::GSTREAMER_APP
@@ -1014,6 +1043,7 @@ if(BUILD_TESTING)
     qt_add_executable(aux-output-deck-test
       tests/aux_output_deck_test.cpp
       apps/desktop/aux_output_deck.cpp
+      apps/desktop/audio_drift_follow.cpp
       apps/desktop/keystone.cpp
       apps/desktop/multi_output_settings.cpp
       apps/desktop/gpu_configuration.cpp
@@ -1024,7 +1054,7 @@ if(BUILD_TESTING)
       apps/desktop/gui_stall_watchdog.cpp)
     target_include_directories(aux-output-deck-test PRIVATE apps/desktop)
     target_compile_definitions(aux-output-deck-test PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
-    target_link_libraries(aux-output-deck-test PRIVATE
+    target_link_libraries(aux-output-deck-test PRIVATE PkgConfig::GSTREAMER_AUDIO
       Qt6::Widgets PkgConfig::GSTREAMER PkgConfig::GSTREAMER_APP dbghelp)
     add_test(NAME aux-output-deck COMMAND aux-output-deck-test)
     set_tests_properties(aux-output-deck PROPERTIES TIMEOUT 90 ENVIRONMENT "QT_QPA_PLATFORM=windows")

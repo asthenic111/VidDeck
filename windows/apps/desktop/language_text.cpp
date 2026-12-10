@@ -545,6 +545,8 @@ constexpr auto kUiTextIds = std::to_array<const char *>({
     QT_TRID_NOOP("settings.shortcuts.ActivatePlaylist"),
     //% "Updated about once per second. PC: system-wide. VidDeck: main process only, excluding helper processes. CPU: percentage of total CPU capacity. GPU: busiest engine for each scope. RAM: physical memory usage / total RAM. VRAM: local dedicated memory usage / total dedicated capacity across GPUs. PC warnings turn red at 90% and clear below 85%. --%: unavailable."
     QT_TRID_NOOP("system_load.description"),
+    //% "Each value: whole PC / VidDeck %1 main process. DISK shows the whole PC; VidDeck's read and write rate is in its tooltip."
+    QT_TRID_NOOP("system_load.pair_note"),
     //% "DISK: active time of the busiest physical disk (as in Task Manager). Near 100% the disk cannot keep up and playback may stutter."
     QT_TRID_NOOP("system_load.disk_tooltip"),
     //% "DISK: VidDeck's own read + write rate (files and devices)."
@@ -559,11 +561,11 @@ constexpr auto kUiTextIds = std::to_array<const char *>({
     QT_TRID_NOOP("program.item_mute.accessible"),
     //% "Mutes the ON AIR clip (the CLIP fader stays where it is). The master is not affected."
     QT_TRID_NOOP("program.item_mute.tooltip"),
-    //% "Fullscreen %1 FPS %2"
+    //% "OUT %1 fps"
     QT_TRID_NOOP("system_load.fullscreen"),
     //% "Updated about once per second. FPS: frames submitted to fullscreen output, including repeated frames. Resolution: output video dimensions in pixels. --: unavailable or waiting for measurement."
     QT_TRID_NOOP("system_load.fullscreen_description"),
-    //% "Preview %1 FPS"
+    //% "PV %1 fps"
     QT_TRID_NOOP("system_load.preview"),
     //% "Frames per second the ON AIR preview monitor is showing (15 in the single view, 10 in the 4-split view; lower under load). --: not ON AIR."
     QT_TRID_NOOP("system_load.preview_description"),
@@ -881,6 +883,8 @@ constexpr auto kUiTextIds = std::to_array<const char *>({
     QT_TRID_NOOP("playlist.analysis.analyzing"),
     //% "This clip is being analyzed and cannot be used for %1."
     QT_TRID_NOOP("playlist.conversion.action_unavailable"),
+    //% "%1 is interlaced (%2). It cannot be decoded on the GPU, so it loads the CPU more. For a show, use a progressive copy if you can."
+    QT_TRID_NOOP("playlist.interlaced_warning"),
     //% "COPY"
     QT_TRID_NOOP("playlist.conversion.copy_item_action"),
     //% "%1 is unavailable while media analysis is in progress."
@@ -943,6 +947,10 @@ constexpr auto kUiTextIds = std::to_array<const char *>({
     QT_TRID_NOOP("settings.appearance.skin"),
     //% "Apply the selected Controller skin."
     QT_TRID_NOOP("settings.appearance.apply_accessible"),
+    //% "Show the Controller fullscreen (also at the next start; F11 switches it)"
+    QT_TRID_NOOP("settings.appearance.controller_fullscreen"),
+    //% "The Controller window covers the whole screen without the taskbar. This setting is kept for the next start. F11 switches fullscreen on and off for now without changing this setting."
+    QT_TRID_NOOP("settings.appearance.controller_fullscreen.description"),
     //% "Skin status"
     QT_TRID_NOOP("settings.appearance.status_accessible"),
     //% "Current skin: %1"
@@ -2119,6 +2127,22 @@ constexpr auto kUiTextIds = std::to_array<const char *>({
     QT_TRID_NOOP("system_load.av_tooltip"),
     //% "Audio pipeline %1 ms + delays %2 ms, video path about %3 ms"
     QT_TRID_NOOP("system_load.av_detail"),
+    //% "%1 ppm, error %2 ms"
+    QT_TRID_NOOP("wordclock.values"),
+    //% "Word clock synced (%1)"
+    QT_TRID_NOOP("wordclock.synced"),
+    //% "Word clock: the error is growing (%1). Still in sync."
+    QT_TRID_NOOP("wordclock.caution"),
+    //% "Word clock: close to the limit (%1). Beyond 25 ms it pulls in again, and the sound may click once."
+    QT_TRID_NOOP("wordclock.near_limit"),
+    //% "Word clock syncing... up to 3 min (%1)"
+    QT_TRID_NOOP("wordclock.syncing"),
+    //% "Syncing"
+    QT_TRID_NOOP("wordclock.short.syncing"),
+    //% "Word clock not synced: check the audio output device"
+    QT_TRID_NOOP("wordclock.not_synced"),
+    //% "The ON AIR audio output follows the word clock of the audio device. Right after VidDeck starts or the device changes, it takes up to 3 minutes to settle; a clip played then may have noise in its sound. Wait until this shows green (synced) before the show."
+    QT_TRID_NOOP("wordclock.tooltip"),
     //% "IO Δ %1 ms"
     QT_TRID_NOOP("system_load.io"),
     //% "Largest audio timing difference between the ON AIR output and the extra outputs (Audio Channels > Output Routing)."

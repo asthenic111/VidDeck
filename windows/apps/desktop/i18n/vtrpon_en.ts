@@ -395,16 +395,16 @@
         <translation>PC High load</translation>
     </message>
     <message id="system_load.fullscreen">
-        <source>Fullscreen %1 FPS %2</source>
-        <translation>Fullscreen %1 FPS %2</translation>
+        <source>OUT %1 fps</source>
+        <translation>OUT %1 fps</translation>
     </message>
     <message id="system_load.fullscreen_description">
         <source>Updated about once per second. FPS: frames submitted to fullscreen output, including repeated frames. Resolution: output video dimensions in pixels. --: unavailable or waiting for measurement.</source>
         <translation>Updated about once per second. FPS: frames submitted to fullscreen output, including repeated frames. Resolution: output video dimensions in pixels. --: unavailable or waiting for measurement.</translation>
     </message>
     <message id="system_load.preview">
-        <source>Preview %1 FPS</source>
-        <translation>Preview %1 FPS</translation>
+        <source>PV %1 fps</source>
+        <translation>PV %1 fps</translation>
     </message>
     <message id="system_load.preview_description">
         <source>Frames per second the ON AIR preview monitor is showing (15 in the single view, 10 in the 4-split view; lower under load). --: not ON AIR.</source>
@@ -417,6 +417,10 @@
     <message id="system_load.description">
         <source>Updated about once per second. PC: system-wide. VidDeck: main process only, excluding helper processes. CPU: percentage of total CPU capacity. GPU: busiest engine for each scope. RAM: physical memory usage / total RAM. VRAM: local dedicated memory usage / total dedicated capacity across GPUs. PC warnings turn red at 90% and clear below 85%. --%: unavailable.</source>
         <translation>Updated about once per second. PC: system-wide. VidDeck: main process only, excluding helper processes. CPU: percentage of total CPU capacity. GPU: busiest engine for each scope. RAM: physical memory usage / total RAM. VRAM: local dedicated memory usage / total dedicated capacity across GPUs. PC warnings turn red at 90% and clear below 85%. --%: unavailable.</translation>
+    </message>
+    <message id="system_load.pair_note">
+        <source>Each value: whole PC / VidDeck %1 main process. DISK shows the whole PC; VidDeck's read and write rate is in its tooltip.</source>
+        <translation>Each value: whole PC / VidDeck %1 main process. DISK shows the whole PC; VidDeck's read and write rate is in its tooltip.</translation>
     </message>
     <message id="system_load.disk_tooltip">
         <source>DISK: active time of the busiest physical disk (as in Task Manager). Near 100% the disk cannot keep up and playback may stutter.</source>
@@ -879,6 +883,10 @@
         <source>This clip is being analyzed and cannot be used for %1.</source>
         <translation>This clip is being analyzed and cannot be used for %1.</translation>
     </message>
+    <message id="playlist.interlaced_warning">
+        <source>%1 is interlaced (%2). It cannot be decoded on the GPU, so it loads the CPU more. For a show, use a progressive copy if you can.</source>
+        <translation>%1 is interlaced (%2). It cannot be decoded on the GPU, so it loads the CPU more. For a show, use a progressive copy if you can.</translation>
+    </message>
     <message id="playlist.conversion.copy_item_action">
         <location filename="../language_text.cpp" line="147"/>
         <source>COPY</source>
@@ -966,6 +974,14 @@
         <location filename="../language_text.cpp" line="272"/>
         <source>Apply the selected Controller skin.</source>
         <translation>Apply the selected Controller skin.</translation>
+    </message>
+    <message id="settings.appearance.controller_fullscreen">
+        <source>Show the Controller fullscreen (also at the next start; F11 switches it)</source>
+        <translation>Show the Controller fullscreen (also at the next start; F11 switches it)</translation>
+    </message>
+    <message id="settings.appearance.controller_fullscreen.description">
+        <source>The Controller window covers the whole screen without the taskbar. This setting is kept for the next start. F11 switches fullscreen on and off for now without changing this setting.</source>
+        <translation>The Controller window covers the whole screen without the taskbar. This setting is kept for the next start. F11 switches fullscreen on and off for now without changing this setting.</translation>
     </message>
     <message id="settings.appearance.status_accessible">
         <location filename="../language_text.cpp" line="274"/>
@@ -4365,6 +4381,38 @@ Attach this JSON file when reporting the results to the author.</translation></m
     <message id="system_load.av_detail">
         <source>Audio pipeline %1 ms + delays %2 ms, video path about %3 ms</source>
         <translation>Audio pipeline %1 ms + delays %2 ms, video path about %3 ms</translation>
+    </message>
+    <message id="wordclock.values">
+        <source>%1 ppm, error %2 ms</source>
+        <translation>%1 ppm, error %2 ms</translation>
+    </message>
+    <message id="wordclock.synced">
+        <source>Word clock synced (%1)</source>
+        <translation>Word clock synced (%1)</translation>
+    </message>
+    <message id="wordclock.caution">
+        <source>Word clock: the error is growing (%1). Still in sync.</source>
+        <translation>Word clock: the error is growing (%1). Still in sync.</translation>
+    </message>
+    <message id="wordclock.near_limit">
+        <source>Word clock: close to the limit (%1). Beyond 25 ms it pulls in again, and the sound may click once.</source>
+        <translation>Word clock: close to the limit (%1). Beyond 25 ms it pulls in again, and the sound may click once.</translation>
+    </message>
+    <message id="wordclock.syncing">
+        <source>Word clock syncing... up to 3 min (%1)</source>
+        <translation>Word clock syncing... up to 3 min (%1)</translation>
+    </message>
+    <message id="wordclock.short.syncing">
+        <source>Syncing</source>
+        <translation>Syncing</translation>
+    </message>
+    <message id="wordclock.not_synced">
+        <source>Word clock not synced: check the audio output device</source>
+        <translation>Word clock not synced: check the audio output device</translation>
+    </message>
+    <message id="wordclock.tooltip">
+        <source>The ON AIR audio output follows the word clock of the audio device. Right after VidDeck starts or the device changes, it takes up to 3 minutes to settle; a clip played then may have noise in its sound. Wait until this shows green (synced) before the show.</source>
+        <translation>The ON AIR audio output follows the word clock of the audio device. Right after VidDeck starts or the device changes, it takes up to 3 minutes to settle; a clip played then may have noise in its sound. Wait until this shows green (synced) before the show.</translation>
     </message>
     <message id="system_load.io">
         <source>IO Δ %1 ms</source>

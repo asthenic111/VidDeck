@@ -31,6 +31,7 @@ struct ResourceSample {
   int threads = 0;
   double gpuLocalMb = -1;    // DXGI local segment usage of this process
   double gpuNonLocalMb = -1; // DXGI non-local (shared) segment usage
+  double gpuLocalBudgetMb = -1; // DXGI local segment budget (smallest adapter)
 };
 
 inline int currentThreadCount() {
@@ -49,7 +50,7 @@ inline int currentThreadCount() {
 
 // Sums this process's usage over every DXGI adapter (decoders and the
 // compositor may sit on different adapters).
-inline void queryGpuMemory(double &localMb, double &nonLocalMb) {
+inline void queryGpuMemory(double &localMb, double &nonLocalMb, double *budgetMb = nullptr) {
   Microsoft::WRL::ComPtr<IDXGIFactory1> factory;
   if (FAILED(CreateDXGIFactory1(IID_PPV_ARGS(&factory)))) return;
   std::uint64_t local = 0, nonLocal = 0;
@@ -61,6 +62,10 @@ inline void queryGpuMemory(double &localMb, double &nonLocalMb) {
     DXGI_QUERY_VIDEO_MEMORY_INFO info{};
     if (SUCCEEDED(adapter3->QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &info))) {
       local += info.CurrentUsage;
+      if (budgetMb && info.Budget > 0) {
+        const double mb = double(info.Budget) / (1024.0 * 1024.0);
+        if (*budgetMb < 0 || mb < *budgetMb) *budgetMb = mb;
+      }
       any = true;
     }
     if (SUCCEEDED(adapter3->QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_NON_LOCAL, &info)))
@@ -85,7 +90,7 @@ inline ResourceSample sampleProcessResources() {
   sample.gdiObjects = GetGuiResources(GetCurrentProcess(), GR_GDIOBJECTS);
   sample.userObjects = GetGuiResources(GetCurrentProcess(), GR_USEROBJECTS);
   sample.threads = currentThreadCount();
-  queryGpuMemory(sample.gpuLocalMb, sample.gpuNonLocalMb);
+  queryGpuMemory(sample.gpuLocalMb, sample.gpuNonLocalMb, &sample.gpuLocalBudgetMb);
   return sample;
 }
 

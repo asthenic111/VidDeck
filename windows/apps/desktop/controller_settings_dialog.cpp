@@ -1,4 +1,5 @@
 #include "controller_settings.h"
+#include "controller_fullscreen.h"
 #include "audio_level_units.h"
 #include "addon_management_page.h"
 #include "gpu_configuration.h"
@@ -410,6 +411,16 @@ ControllerSettingsDialog::ControllerSettingsDialog(
   appliedSkinLabel_->setObjectName(QStringLiteral("appliedSkinLabel"));
   vtrpon::setSettingsRole(appliedSkinLabel_, "status");
   appearanceCardLayout->addWidget(appliedSkinLabel_);
+  // VidDeck 1.36.5: start the Controller fullscreen (F11 switches it).
+  controllerFullscreenCheckBox_ = new QCheckBox(appearanceCard);
+  controllerFullscreenCheckBox_->setObjectName(QStringLiteral("controllerFullscreenCheckBox"));
+  controllerFullscreenCheckBox_->setChecked(vtrpon::savedControllerFullscreen());
+  appearanceCardLayout->addWidget(controllerFullscreenCheckBox_);
+  connect(controllerFullscreenCheckBox_, &QCheckBox::toggled, this, [this](bool on) {
+    vtrpon::saveControllerFullscreen(on);
+    if (QWidget *controller = parentWidget() ? parentWidget()->window() : nullptr)
+      vtrpon::setControllerFullscreen(controller, on);
+  });
   appearancePageLayout->addWidget(appearanceCard);
 
   auto *accessibilityCard = vtrpon::createSettingsGroup(
@@ -1563,6 +1574,10 @@ void ControllerSettingsDialog::retranslateUi() {
     }
   }
   applySkinButton_->setText(vtrpon::uiText("common.apply"));
+  controllerFullscreenCheckBox_->setText(
+      vtrpon::uiText("settings.appearance.controller_fullscreen"));
+  controllerFullscreenCheckBox_->setAccessibleDescription(
+      vtrpon::uiText("settings.appearance.controller_fullscreen.description"));
   applySkinButton_->setAccessibleDescription(
       vtrpon::uiText("settings.appearance.apply_accessible"));
   appliedSkinLabel_->setAccessibleName(
@@ -2365,6 +2380,7 @@ void ControllerSettingsDialog::reloadSavedSettings() {
   allowSameItemOnAirRetakeCheckBox_->setChecked(savedAllowSameItemOnAirRetake());
   showPlaybackRateControlsCheckBox_->setChecked(savedShowPlaybackRateControls());
   disableFtbButtonCheckBox_->setChecked(savedDisableFtbButton());
+  controllerFullscreenCheckBox_->setChecked(vtrpon::savedControllerFullscreen());
   defaultAudioFallbackCheckBox_->setChecked(vtrpon::savedUseDefaultAudioOutputWhenMissing());
   followDefaultDeviceCheckBox_->setChecked(vtrpon::savedFollowDefaultAudioDevice());
   const auto saved = savedSwitcherControlSettings();

@@ -210,6 +210,7 @@ private:
   QLabel *appearancePageDescription_ = nullptr;
   QLabel *skinFieldLabel_ = nullptr;
   QComboBox *skinComboBox_ = nullptr;
+  QCheckBox *controllerFullscreenCheckBox_ = nullptr;  // VidDeck 1.36.5
   QPushButton *applySkinButton_ = nullptr;
   QLabel *appliedSkinLabel_ = nullptr;
   AudioOutputDeviceMonitor *outputDeviceMonitor_ = nullptr;

@@ -18,6 +18,7 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QHBoxLayout>
+#include <QDateTime>
 #include <QLabel>
 #include <QMetaEnum>
 #include <QScopedValueRollback>
@@ -594,52 +595,79 @@ QString SyncRuntime::statusLine() const {
 // and stays on the settings page (statusLine).
 QString SyncRuntime::footerText() const {
   if (!settings_.enabled) return vtrpon::uiText("sync.status.disabled");
-  QString key;
-  switch (coordinator_.mode()) {
-  case SyncCoordinator::Mode::Disabled: key = QStringLiteral("sync.status.disabled"); break;
-  case SyncCoordinator::Mode::Standalone: key = QStringLiteral("sync.status.standalone"); break;
-  case SyncCoordinator::Mode::Leading: key = QStringLiteral("sync.status.leading"); break;
-  case SyncCoordinator::Mode::Following: key = QStringLiteral("sync.status.following"); break;
-  case SyncCoordinator::Mode::Recovering: key = QStringLiteral("sync.status.recovering"); break;
-  case SyncCoordinator::Mode::HandingOver: key = QStringLiteral("sync.status.handing_over"); break;
-  }
-  QStringList parts{vtrpon::uiText(key.toLatin1().constData()) + QLatin1Char(' ') +
-                    vtrpon::uiText(settings_.role == Role::Primary ? "sync.footer.role_primary"
-                                                                   : "sync.footer.role_secondary")};
+  // VidDeck 1.36.5: pilot lamps like WC, one per PC: "PRI ● SEC ● +3ms",
+  // then a message only while something needs attention. Green blinking
+  // slowly = in step; yellow blinking = catching up (not in step, SEEK,
+  // takeover not ready, or more than 2 frames apart); red steady = not
+  // connected or ON AIR differs. The full state is in the tooltip.
+  enum class Lamp { Green, Yellow, Red };
+  const auto mode = coordinator_.mode();
   const auto sync = coordinator_.peerSync();
-  // VidDeck 1.35.4: how far the secondary is from the primary (+ = ahead),
-  // and SEEK for a few seconds after the secondary jumped to catch up.
-  if (sync.known && sync.offsetKnown)
-    // Figure spaces keep the width steady while the number changes.
-    parts.append(QStringLiteral("Δ%1%2ms")
-                     .arg(sync.offsetMs > 0 ? QStringLiteral("+")
-                          : sync.offsetMs < 0 ? QStringLiteral("−") : QStringLiteral(" "))
-                     .arg(std::abs(sync.offsetMs), 3, 10, QChar(0x2007)));
-  if (recentSeek()) parts.append(vtrpon::uiText("sync.footer.seek"));
-  const bool sessionMode = coordinator_.mode() == SyncCoordinator::Mode::Leading ||
-                           coordinator_.mode() == SyncCoordinator::Mode::HandingOver ||
-                           coordinator_.mode() == SyncCoordinator::Mode::Following ||
-                           coordinator_.mode() == SyncCoordinator::Mode::Recovering;
-  if (coordinator_.asyncOnAir()) parts.append(vtrpon::uiText("sync.footer.async"));
-  if (sessionMode && sync.known) {
-    if (!sync.project) parts.append(vtrpon::uiText("sync.footer.project_wait"));
-    if (sync.pendingMedia > 0)
-      parts.append(sync.mediaPercent >= 0
-                       ? vtrpon::uiText("sync.footer.media_wait").arg(sync.pendingMedia).arg(sync.mediaPercent)
-                       : vtrpon::uiText("sync.footer.media_wait_plain").arg(sync.pendingMedia));
-    if (!sync.standby) parts.append(vtrpon::uiText("sync.footer.standby_wait"));
-  } else if (sessionMode) {
-    parts.append(vtrpon::uiText("sync.footer.waiting_peer"));
-  } else if (transfer_.pendingFiles() > 0) {
-    parts.append(vtrpon::uiText("sync.status.transfer").arg(transfer_.pendingFiles()));
-  }
   const TakeoverReadiness readiness = coordinator_.readiness();
-  if (readiness.known && !readiness.ready())
-    parts.append(vtrpon::uiText("sync.footer.takeover_ng"));
-  const qsizetype informational = 1 + (sync.known && sync.offsetKnown ? 1 : 0);
-  if (parts.size() == informational && sessionMode && sync.known && readiness.known)
-    parts.append(vtrpon::uiText("sync.footer.all_ok"));
-  return parts.join(QStringLiteral(" · "));
+  const bool sessionMode = mode == SyncCoordinator::Mode::Leading ||
+                           mode == SyncCoordinator::Mode::HandingOver ||
+                           mode == SyncCoordinator::Mode::Following ||
+                           mode == SyncCoordinator::Mode::Recovering;
+  const bool connected = sessionMode && sync.known;
+  // 2 frames of the 60 Hz output.
+  constexpr qint64 kApartMs = 33;
+  const bool apart = sync.known && sync.offsetKnown && std::abs(sync.offsetMs) > kApartMs;
+  Lamp self = Lamp::Green;
+  Lamp peer = Lamp::Green;
+  if (!connected) {
+    peer = Lamp::Red;
+  } else {
+    const bool changing = mode == SyncCoordinator::Mode::Recovering ||
+                          mode == SyncCoordinator::Mode::HandingOver;
+    const Lamp follower = coordinator_.asyncOnAir() ? Lamp::Red
+        : changing || !sync.inSync() || recentSeek() || apart ||
+                  (readiness.known && !readiness.ready())
+            ? Lamp::Yellow
+            : Lamp::Green;
+    if (changing) self = peer = follower == Lamp::Red ? Lamp::Red : Lamp::Yellow;
+    else if (mode == SyncCoordinator::Mode::Leading) peer = follower;
+    else self = follower;
+  }
+  const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
+  const auto lampHtml = [nowMs](Lamp lamp) {
+    const bool bright = lamp == Lamp::Red ? true
+        : lamp == Lamp::Yellow ? (nowMs / 500) % 2 == 0 : (nowMs / 1000) % 2 == 0;
+    const char *color = lamp == Lamp::Red ? "#ff3b30"
+        : lamp == Lamp::Yellow ? (bright ? "#ffd60a" : "#6b5a00")
+        : (bright ? "#3ddc68" : "#1f5f33");
+    return QStringLiteral("<span style=\"color:%1\">●</span>").arg(QLatin1String(color));
+  };
+  const bool primary = settings_.role == Role::Primary;
+  const Lamp primaryLamp = primary ? self : peer;
+  const Lamp secondaryLamp = primary ? peer : self;
+  QString text = vtrpon::uiText("sync.footer.role_primary").toHtmlEscaped() + QLatin1Char(' ') +
+                 lampHtml(primaryLamp) + QStringLiteral(" ") +
+                 vtrpon::uiText("sync.footer.role_secondary").toHtmlEscaped() + QLatin1Char(' ') +
+                 lampHtml(secondaryLamp);
+  // How far the secondary is from the primary (+ = ahead), 1 ms steps.
+  if (connected && sync.offsetKnown)
+    text += QStringLiteral(" %1%2ms")
+                .arg(sync.offsetMs > 0 ? QStringLiteral("+")
+                     : sync.offsetMs < 0 ? QStringLiteral("−") : QStringLiteral("±"))
+                .arg(std::abs(sync.offsetMs));
+  QStringList messages;
+  if (recentSeek()) messages.append(vtrpon::uiText("sync.footer.seek"));
+  if (coordinator_.asyncOnAir()) messages.append(vtrpon::uiText("sync.footer.async"));
+  if (connected) {
+    if (!sync.project) messages.append(vtrpon::uiText("sync.footer.project_wait"));
+    if (sync.pendingMedia > 0)
+      messages.append(sync.mediaPercent >= 0
+                          ? vtrpon::uiText("sync.footer.media_wait").arg(sync.pendingMedia).arg(sync.mediaPercent)
+                          : vtrpon::uiText("sync.footer.media_wait_plain").arg(sync.pendingMedia));
+    if (!sync.standby) messages.append(vtrpon::uiText("sync.footer.standby_wait"));
+  } else if (sessionMode) {
+    messages.append(vtrpon::uiText("sync.footer.waiting_peer"));
+  } else if (transfer_.pendingFiles() > 0) {
+    messages.append(vtrpon::uiText("sync.status.transfer").arg(transfer_.pendingFiles()));
+  }
+  if (readiness.known && !readiness.ready()) messages.append(vtrpon::uiText("sync.footer.takeover_ng"));
+  for (const QString &message : messages) text += QStringLiteral(" · ") + message.toHtmlEscaped();
+  return text;
 }
 
 // VidDeck 1.35.4: the secondary seeked to the primary within the last few
@@ -767,19 +795,8 @@ void SyncRuntime::updateFooter() {
     const QString detailText = coordinator_.statusText();
     footerLabel_->setToolTip(detailText.isEmpty() ? statusLine()
                                                   : statusLine() + QLatin1Char('\n') + detailText);
-    bool warning = false;
-    (void)syncDetail(&warning);
-    const auto sync = coordinator_.peerSync();
-    const auto readiness = coordinator_.readiness();
-    const bool notReady = readiness.known && !readiness.ready();
-    const char *color = warning ? "#ff5050"
-                        : (sync.known && !sync.inSync()) || notReady || recentSeek() ? "#f0a020"
-                        : sync.known ? "#2BD1BE" : "";
-    const QString style = *color ? QStringLiteral("#syncFooterLabel { color: %1; font-weight: %2; }")
-                                       .arg(QLatin1String(color))
-                                       .arg(warning ? 700 : 400)
-                                 : QString();
-    // 1.35.4: refreshed every 500 ms; re-polish only when the colour changes.
+    // VidDeck 1.36.5: the lamps carry the state; the text stays neutral.
+    const QString style = QStringLiteral("#syncFooterLabel { color: #c8ccd2; }");
     if (footerLabel_->styleSheet() != style) footerLabel_->setStyleSheet(style);
   }
 }

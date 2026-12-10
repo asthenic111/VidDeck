@@ -395,16 +395,16 @@
         <translation>PC全体 高負荷</translation>
     </message>
     <message id="system_load.fullscreen">
-        <source>Fullscreen %1 FPS %2</source>
-        <translation>フルスクリーン %1 FPS %2</translation>
+        <source>OUT %1 fps</source>
+        <translation>OUT %1 fps</translation>
     </message>
     <message id="system_load.fullscreen_description">
         <source>Updated about once per second. FPS: frames submitted to fullscreen output, including repeated frames. Resolution: output video dimensions in pixels. --: unavailable or waiting for measurement.</source>
         <translation>約1秒ごとに更新。FPS：フルスクリーンへの映像送出数（同じ画像の再送出を含む）。解像度：出力映像のピクセル数。--：取得不可、または計測待ち。</translation>
     </message>
     <message id="system_load.preview">
-        <source>Preview %1 FPS</source>
-        <translation>プレビュー %1 FPS</translation>
+        <source>PV %1 fps</source>
+        <translation>PV %1 fps</translation>
     </message>
     <message id="system_load.preview_description">
         <source>Frames per second the ON AIR preview monitor is showing (15 in the single view, 10 in the 4-split view; lower under load). --: not ON AIR.</source>
@@ -417,6 +417,10 @@
     <message id="system_load.description">
         <source>Updated about once per second. PC: system-wide. VidDeck: main process only, excluding helper processes. CPU: percentage of total CPU capacity. GPU: busiest engine for each scope. RAM: physical memory usage / total RAM. VRAM: local dedicated memory usage / total dedicated capacity across GPUs. PC warnings turn red at 90% and clear below 85%. --%: unavailable.</source>
         <translation>約1秒ごとに更新。PC全体：システム全体。VidDeck：本体プロセスのみ（補助プロセスを除く）。CPU：PC全体のCPU処理能力に対する割合。GPU：各対象の最も負荷の高いエンジン。RAM：物理メモリ使用量／PCの総RAM容量。VRAM：ローカル専用メモリ使用量／全GPUの専用メモリ総容量。PC側は90%以上で赤文字の警告、85%未満で解除。--%：取得不可。</translation>
+    </message>
+    <message id="system_load.pair_note">
+        <source>Each value: whole PC / VidDeck %1 main process. DISK shows the whole PC; VidDeck's read and write rate is in its tooltip.</source>
+        <translation>各値は「PC 全体 / VidDeck %1 本体」です。DISK は PC 全体のみで、VidDeck の読み書きの量は DISK のツールチップにあります。</translation>
     </message>
     <message id="system_load.disk_tooltip">
         <source>DISK: active time of the busiest physical disk (as in Task Manager). Near 100% the disk cannot keep up and playback may stutter.</source>
@@ -879,6 +883,10 @@
         <source>This clip is being analyzed and cannot be used for %1.</source>
         <translation>このクリップは解析中のため、%1には使用できません。</translation>
     </message>
+    <message id="playlist.interlaced_warning">
+        <source>%1 is interlaced (%2). It cannot be decoded on the GPU, so it loads the CPU more. For a show, use a progressive copy if you can.</source>
+        <translation>%1 はインターレース素材です（%2）。GPU でデコードできないため CPU の負荷が高くなります。本番では、できればプログレッシブに変換した素材を使ってください。</translation>
+    </message>
     <message id="playlist.conversion.copy_item_action">
         <location filename="../language_text.cpp" line="147"/>
         <source>COPY</source>
@@ -966,6 +974,14 @@
         <location filename="../language_text.cpp" line="272"/>
         <source>Apply the selected Controller skin.</source>
         <translation>選択したコントローラースキンを適用</translation>
+    </message>
+    <message id="settings.appearance.controller_fullscreen">
+        <source>Show the Controller fullscreen (also at the next start; F11 switches it)</source>
+        <translation>コントローラーをフルスクリーンで表示する（次回の起動時も。F11 で切り替え）</translation>
+    </message>
+    <message id="settings.appearance.controller_fullscreen.description">
+        <source>The Controller window covers the whole screen without the taskbar. This setting is kept for the next start. F11 switches fullscreen on and off for now without changing this setting.</source>
+        <translation>コントローラーの画面を、タスクバーを含めた画面全体に表示します。この設定は次回の起動時も保たれます。F11 では、設定を変えずにその場でフルスクリーンを切り替えます。</translation>
     </message>
     <message id="settings.appearance.status_accessible">
         <location filename="../language_text.cpp" line="274"/>
@@ -4365,6 +4381,38 @@ Attach this JSON file when reporting the results to the author.</source><transla
     <message id="system_load.av_detail">
         <source>Audio pipeline %1 ms + delays %2 ms, video path about %3 ms</source>
         <translation>音声経路 %1 ms ＋ ディレイ %2 ms、映像経路 約 %3 ms</translation>
+    </message>
+    <message id="wordclock.values">
+        <source>%1 ppm, error %2 ms</source>
+        <translation>補正 %1 ppm／誤差 %2 ms</translation>
+    </message>
+    <message id="wordclock.synced">
+        <source>Word clock synced (%1)</source>
+        <translation>ワードクロック同期完了（%1）</translation>
+    </message>
+    <message id="wordclock.caution">
+        <source>Word clock: the error is growing (%1). Still in sync.</source>
+        <translation>ワードクロック注意：誤差が増えています（%1）。同期は保たれています。</translation>
+    </message>
+    <message id="wordclock.near_limit">
+        <source>Word clock: close to the limit (%1). Beyond 25 ms it pulls in again, and the sound may click once.</source>
+        <translation>ワードクロック警告：許容の手前です（%1）。25 ms を超えると合わせ直し、音に一度ノイズが入ることがあります。</translation>
+    </message>
+    <message id="wordclock.syncing">
+        <source>Word clock syncing... up to 3 min (%1)</source>
+        <translation>ワードクロック同期中…最長 3 分（%1）</translation>
+    </message>
+    <message id="wordclock.short.syncing">
+        <source>Syncing</source>
+        <translation>同期中</translation>
+    </message>
+    <message id="wordclock.not_synced">
+        <source>Word clock not synced: check the audio output device</source>
+        <translation>ワードクロック非同期：音声出力デバイスを確かめてください</translation>
+    </message>
+    <message id="wordclock.tooltip">
+        <source>The ON AIR audio output follows the word clock of the audio device. Right after VidDeck starts or the device changes, it takes up to 3 minutes to settle; a clip played then may have noise in its sound. Wait until this shows green (synced) before the show.</source>
+        <translation>ON AIR の音声出力は、音声デバイスのワードクロックに合わせています。VidDeck の起動直後やデバイスが変わった直後は、落ち着くまで最長 3 分かかり、その間に再生したクリップの音にノイズが入ることがあります。本番の前に、ここが緑（同期完了）になるまで待ってください。</translation>
     </message>
     <message id="system_load.io">
         <source>IO Δ %1 ms</source>
