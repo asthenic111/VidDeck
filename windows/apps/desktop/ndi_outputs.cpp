@@ -97,13 +97,26 @@ void write(QSettings &settings, const NdiOutputsConfig &config) {
   for (int i = 0; i < kNdiSourceCount; ++i)
     assigned.insert(QString::fromLatin1(kSourceKeys[size_t(i)]), config.assigned[size_t(i)]);
   const QJsonObject root{{QStringLiteral("version"), 1}, {QStringLiteral("entries"), entries},
-                         {QStringLiteral("assigned"), assigned}};
+                         {QStringLiteral("assigned"), assigned}, {QStringLiteral("enabled"), config.enabled}};
   settings.setValue(QString::fromLatin1(kKey), QJsonDocument(root).toJson(QJsonDocument::Compact));
   // ON AIR and Preview Output read these (as in 1.38); kept in step here.
-  settings.setValue("networkVideo/outputEnabled", !config.assignedName(NdiSource::OnAir).isEmpty());
+  settings.setValue("networkVideo/outputEnabled", !config.sendingName(NdiSource::OnAir).isEmpty());
   settings.setValue("networkVideo/outputName", config.assignedName(NdiSource::OnAir));
-  settings.setValue("previewOutput/ndiEnabled", !config.assignedName(NdiSource::Preview).isEmpty());
+  settings.setValue("previewOutput/ndiEnabled", !config.sendingName(NdiSource::Preview).isEmpty());
   settings.setValue("previewOutput/ndiName", config.assignedName(NdiSource::Preview));
+  // VidDeck 1.39.4: ON AIR's output kinds follow its destination. Without
+  // one none is ticked; given one again, Composite is ticked when none was.
+  // "Enable NDI output" off changes nothing here: on again, every NDI
+  // setting is as it was.
+  const std::array<const char *, 4> kinds{"networkVideo/compositeEnabled", "networkVideo/fillEnabled",
+                                          "networkVideo/keyEnabled", "networkVideo/alphaEnabled"};
+  if (config.assignedName(NdiSource::OnAir).isEmpty()) {
+    for (const char *kind : kinds) settings.setValue(kind, false);
+  } else {
+    bool any = settings.value(kinds[0], true).toBool();
+    for (size_t i = 1; i < kinds.size(); ++i) any = any || settings.value(kinds[i], false).toBool();
+    if (!any) settings.setValue(kinds[0], true);
+  }
   settings.sync();
 }
 } // namespace
@@ -118,6 +131,10 @@ const NdiOutputEntry *NdiOutputsConfig::entry(const QString &id) const {
 QString NdiOutputsConfig::assignedName(NdiSource source) const {
   const NdiOutputEntry *e = entry(assigned[size_t(source)]);
   return e ? e->name : QString();
+}
+
+QString NdiOutputsConfig::sendingName(NdiSource source) const {
+  return enabled ? assignedName(source) : QString();
 }
 
 void NdiOutputsConfig::assign(NdiSource source, const QString &id) {
@@ -161,6 +178,7 @@ NdiOutputsConfig savedNdiOutputs() {
   const QJsonObject assigned = root.value(QStringLiteral("assigned")).toObject();
   for (int i = 0; i < kNdiSourceCount; ++i)
     config.assign(NdiSource(i), assigned.value(QString::fromLatin1(kSourceKeys[size_t(i)])).toString());
+  config.enabled = root.value(QStringLiteral("enabled")).toBool(true);  // 1.39.0-1.39.3: always on
   return config;
 }
 
@@ -176,8 +194,11 @@ void reconcileNdiOnAirWithSettings() {
   const bool on = settings.value("networkVideo/outputEnabled", false).toBool();
   QString name = settings.value("networkVideo/outputName").toString().trimmed();
   if (name.isEmpty()) name = QStringLiteral("VidDeck-NDI-OUTPUT");
-  const QString current = config.assignedName(NdiSource::OnAir);
+  // While NDI output is off, ON AIR's 1.38 switch reads off too: that is
+  // not a request to drop ON AIR's destination.
+  const QString current = config.sendingName(NdiSource::OnAir);
   if (on ? current == name : current.isEmpty()) return;
+  if (on) config.enabled = true;
   if (!on) {
     config.assign(NdiSource::OnAir, QString());
   } else {
@@ -249,6 +270,10 @@ void NdiDestinationCombo::reload() {
     addItem(label, entry.id);
   }
   setCurrentIndex(std::max(0, findData(config.assigned[size_t(source_)])));
+  // VidDeck 1.39.4: with NDI output off (Settings > NDI) no destination
+  // can be chosen; the choice is kept for when it is on again.
+  setEnabled(config.enabled);
+  setToolTip(config.enabled ? QString() : uiText("network_video.output_disabled"));
   loading_ = false;
 }
 

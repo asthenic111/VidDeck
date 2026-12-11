@@ -24,11 +24,16 @@ struct NdiOutputEntry {
 struct NdiOutputsConfig {
   QList<NdiOutputEntry> entries;
   std::array<QString, kNdiSourceCount> assigned;  // entry id per source, empty = none
+  // VidDeck 1.39.4: "Enable NDI output" (Settings > NDI). Off: nothing is
+  // sent over NDI; the list and the assignments are kept for later.
+  bool enabled = true;
   bool operator==(const NdiOutputsConfig &) const = default;
 
   const NdiOutputEntry *entry(const QString &id) const;
   // The NDI name the source sends as, or empty when it sends nothing.
   QString assignedName(NdiSource source) const;
+  // assignedName() while NDI output is enabled, else empty.
+  QString sendingName(NdiSource source) const;
   // Gives the entry to the source; another source using it lets go.
   void assign(NdiSource source, const QString &id);
   QString addEntry(const QString &name);  // returns the new id

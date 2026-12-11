@@ -182,6 +182,7 @@ private:
   MultiOutputHooks hooks_;
   MultiOutputConfig config_;
   std::array<QString, kAuxOutputCount> ndiNames_; // VidDeck 1.39.0: in use
+  bool ndiEnabled_ = true; // VidDeck 1.39.4: Settings > NDI "Enable NDI output"
   AuxDeckRows rows_;   // derived from the model: row clip -> file
   std::array<QHash<quint64, quint64>, kAuxOutputCount> auxItems_{}; // row clip -> aux clip
   std::array<quint64, kAuxOutputCount> soloRows_{};

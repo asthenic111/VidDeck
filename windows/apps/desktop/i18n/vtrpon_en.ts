@@ -5197,6 +5197,8 @@ Right-click: Multi-Output settings.</translation></message>
     <message id="ndi_outputs.aux_state"><source>Sends while multi-output and this output are on.</source><translation>Sends while multi-output and this output are on.</translation></message>
     <message id="ndi_outputs.on_air_group"><source>ON AIR (OUT 1) details</source><translation>ON AIR (OUT 1) details</translation></message>
     <message id="ndi_outputs.on_air_off"><source>ON AIR has no NDI destination.</source><translation>ON AIR has no NDI destination.</translation></message>
+    <message id="ndi_outputs.enable_note"><source>When off, nothing is sent or prepared for NDI (ON AIR, Preview Output, Output 2, Output 3). The destinations and assignments are kept. Audio routed to NDI in Audio Channels changes from the next start of VidDeck.</source><translation>When off, nothing is sent or prepared for NDI (ON AIR, Preview Output, Output 2, Output 3). The destinations and assignments are kept. Audio routed to NDI in Audio Channels changes from the next start of VidDeck.</translation></message>
+    <message id="ndi_outputs.remove_in_use"><source>This destination is used by %1. To remove it, set %1 to None first.</source><translation>This destination is used by %1. To remove it, set %1 to None first.</translation></message>
     <message id="multi_output.display"><source>Display</source><translation>Display</translation></message>
 </context>
 </TS>

@@ -4,6 +4,8 @@
 #include "controller_settings.h"
 #include <QCoreApplication>
 #include <QDebug>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QDir>
 #include <QDateTime>
 #include <QRegularExpression>
@@ -124,6 +126,11 @@ bool networkVideoAddonInstalled() {
     // Add-ons are installed/removed while VTR-PON is closed; never poll for them.
     static const bool installed = QFileInfo(networkVideoAddonPath()).isFile();
     return installed;
+}
+bool ndiOutputEnabledSetting() {
+    const auto settings = makeControllerSettings();
+    return QJsonDocument::fromJson(settings.value("ndiOutputs/config").toByteArray())
+        .object().value(QStringLiteral("enabled")).toBool(true);
 }
 NetworkVideoSettings savedNetworkVideoSettings() {
     auto settings = makeControllerSettings();
@@ -488,8 +495,10 @@ public:
                 pending = pending || bool(sender);
             }
             if (stopping && !pending) break;
+            // VidDeck 1.39.4: with nothing sending (NDI output off) this
+            // only waits; a settings change or shutdown wakes it at once.
             std::unique_lock lock(data.mutex);
-            data.wake.wait_for(lock, std::chrono::milliseconds(25));
+            data.wake.wait_for(lock, std::chrono::milliseconds(pending ? 25 : 1000));
         }
     }
 };

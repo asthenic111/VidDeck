@@ -38,6 +38,10 @@ QString networkVideoOutputName(const NetworkVideoSettings &settings, NetworkVide
 QString networkVideoAddonPath();
 bool networkVideoAddonInstalled();
 NetworkVideoSettings savedNetworkVideoSettings();
+// VidDeck 1.39.4: Settings > NDI "Enable NDI output" (ndi_outputs.h). Off:
+// nothing is sent over NDI, and the audio routed to NDI is left out of the
+// programme pipeline (from its next start).
+bool ndiOutputEnabledSetting();
 void applyNetworkVideoSettings(const NetworkVideoSettings &settings);
 void saveNetworkVideoSettings(const NetworkVideoSettings &settings);
 // VidDeck 1.23.0 (Audio Only projects): stops every NDI output while

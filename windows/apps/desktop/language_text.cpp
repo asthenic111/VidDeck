@@ -2648,6 +2648,8 @@ constexpr auto kUiTextIds = std::to_array<const char *>({
     QT_TRID_NOOP("ndi_outputs.on_air_group"),
     //% "ON AIR has no NDI destination."
     QT_TRID_NOOP("ndi_outputs.on_air_off"),
+    QT_TRID_NOOP("ndi_outputs.enable_note"),
+    QT_TRID_NOOP("ndi_outputs.remove_in_use"),
     //% "Display"
     QT_TRID_NOOP("multi_output.display"),
     // VidDeck 1.15: Stream Deck.

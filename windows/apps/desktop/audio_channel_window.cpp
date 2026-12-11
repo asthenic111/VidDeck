@@ -1,5 +1,6 @@
 #include "ndi_notice.h"
 #include "audio_channel_window.h"
+#include "ndi_outputs.h"
 
 #include "audio_output_settings.h"
 #include "controller_scaling.h"
@@ -396,13 +397,15 @@ void AudioChannelWindow::populateDeviceCombo(QComboBox *combo, const QString &se
   combo->addItem(uiText("routing.system_default"), QString());
   // VidDeck 1.14.2: the main NDI output carries these channels.
   combo->addItem(uiText("routing.device_ndi"), ndiAudioDeviceId());
-  if (hooks_.ndiOutputAvailable && !hooks_.ndiOutputAvailable()) {
+  // VidDeck 1.39.4: nor while NDI output is off (Settings > NDI).
+  const bool ndiOff = !savedNdiOutputs().enabled;
+  if (ndiOff || (hooks_.ndiOutputAvailable && !hooks_.ndiOutputAvailable())) {
     // VidDeck 1.23.0: Audio Only project. Kept in the list (a saved routing
     // stays as it is) but it cannot be chosen; nothing is sent to NDI.
     if (auto *model = qobject_cast<QStandardItemModel *>(combo->model())) {
       if (QStandardItem *item = model->item(combo->count() - 1)) {
         item->setEnabled(false);
-        item->setToolTip(uiText("project.audio_only_note"));
+        item->setToolTip(uiText(ndiOff ? "network_video.output_disabled" : "project.audio_only_note"));
       }
     }
   }

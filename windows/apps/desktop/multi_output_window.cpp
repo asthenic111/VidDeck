@@ -194,7 +194,8 @@ MultiOutputWindow::MultiOutputWindow(MultiOutputHooks hooks, QWidget *parent)
   setAttribute(Qt::WA_StyledBackground, true);
   {
     const NdiOutputsConfig ndi = savedNdiOutputs();
-    ndiNames_ = {ndi.assignedName(NdiSource::Out2), ndi.assignedName(NdiSource::Out3)};
+    ndiNames_ = {ndi.sendingName(NdiSource::Out2), ndi.sendingName(NdiSource::Out3)};
+    ndiEnabled_ = ndi.enabled;
   }
   for (int i = 0; i < kAuxOutputCount; ++i) {
     decks_[size_t(i)] = new AuxOutputDeck(i, this);
@@ -513,10 +514,11 @@ void MultiOutputWindow::setAuxFitAspect(int deck, bool fit) {
 
 void MultiOutputWindow::reloadNdiDestinations() {
   const NdiOutputsConfig ndi = savedNdiOutputs();
-  const std::array<QString, kAuxOutputCount> names{ndi.assignedName(NdiSource::Out2),
-                                                   ndi.assignedName(NdiSource::Out3)};
-  if (names == ndiNames_) return;
+  const std::array<QString, kAuxOutputCount> names{ndi.sendingName(NdiSource::Out2),
+                                                   ndi.sendingName(NdiSource::Out3)};
+  if (names == ndiNames_ && ndi.enabled == ndiEnabled_) return;
   ndiNames_ = names;
+  ndiEnabled_ = ndi.enabled;
   applyDeckConfigs();
   refreshStatus();
   rebuildScreenList();
@@ -607,7 +609,8 @@ void MultiOutputWindow::rebuildScreenList() {
     ++row;
   }
   // VidDeck 1.26: output 1's NDI output keeps its own keystone.
-  {
+  // VidDeck 1.39.4: not listed while NDI output is off.
+  if (ndiEnabled_) {
     const int output = kProgramNdiOutput;
     const QString kind = QStringLiteral("NDI");
     auto *label = new QLabel(kind, screensBox_);

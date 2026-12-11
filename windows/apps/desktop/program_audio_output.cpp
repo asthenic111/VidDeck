@@ -18,6 +18,19 @@
 #include <thread>
 
 namespace {
+// The extra outputs the pipeline carries. VidDeck 1.39.4: an output routed
+// to NDI is left out while NDI output is off (Settings > NDI).
+QList<vtrpon::AudioIoOutput> activeExtraOutputs(const vtrpon::AudioRoutingConfig &config) {
+    QList<vtrpon::AudioIoOutput> outputs;
+    if (!config.multichannel) return outputs;
+    const bool ndi = vtrpon::ndiOutputEnabledSetting();
+    for (const auto &output : config.outputs)
+        if (output.enabled && (ndi || output.deviceId != vtrpon::ndiAudioDeviceId())) outputs.append(output);
+    return outputs;
+}
+} // namespace
+
+namespace {
 
 constexpr GstClockTime kShutdownStateTimeout = 2 * GST_SECOND;
 
@@ -128,11 +141,7 @@ bool ProgramAudioOutput::initialize(GstBusSyncHandler callback, gpointer userDat
     // With multichannel routing, the bus and the stereo mix also feed
     // up to four extra output devices through their own channel matrices.
     routing_ = vtrpon::savedAudioRoutingConfig();
-    extraOutputs_.clear();
-    if (routing_.multichannel) {
-        for (const auto &output : routing_.outputs)
-            if (output.enabled) extraOutputs_.append(output);
-    }
+    extraOutputs_ = activeExtraOutputs(routing_);
     const bool extra = !extraOutputs_.isEmpty();
     const QString bus16 = QStringLiteral(
         "audio/x-raw,format=F32LE,rate=48000,channels=16,"
@@ -598,9 +607,7 @@ void ProgramAudioOutput::applyRouting(const vtrpon::AudioRoutingConfig &config)
     }
     setUint(QStringLiteral("program-io-delay"), "delay-ms", guint(config.mainDelayMs));
     // Extra outputs keep their structure until restart; update what matches.
-    QList<vtrpon::AudioIoOutput> enabled;
-    if (config.multichannel)
-        for (const auto &output : config.outputs) if (output.enabled) enabled.append(output);
+    const QList<vtrpon::AudioIoOutput> enabled = activeExtraOutputs(config);
     for (int index = 0; index < extraOutputs_.size() && index < enabled.size(); ++index) {
         const auto &output = enabled.at(index);
         if (output.deviceId != extraOutputs_.at(index).deviceId

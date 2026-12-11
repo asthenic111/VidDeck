@@ -122,10 +122,14 @@ public:
     setSettingsRole(ndiStatus_, "status");
     ndiLayout->addWidget(ndiStatus_);
     const bool addon = networkVideoAddonInstalled();
-    if (!addon) {
-      ndiDestination_->setEnabled(false);
-      ndiGuides_->setEnabled(false);
-    }
+    // VidDeck 1.39.4: the combo follows "Enable NDI output" itself; the
+    // guides follow it here.
+    const auto followNdi = [this, addon] {
+      ndiGuides_->setEnabled(addon && savedNdiOutputs().enabled);
+      if (!addon) ndiDestination_->setEnabled(false);
+    };
+    followNdi();
+    connect(NdiOutputsNotifier::instance(), &NdiOutputsNotifier::changed, this, followNdi);
     contentLayout->addWidget(ndiGroup);
     contentLayout->addStretch(1);
     connect(ndiGuides_, &QCheckBox::toggled, this, [this] { save(); });
@@ -161,6 +165,8 @@ private:
     QString text;
     if (!addon) {
       text = uiText("settings.preview_output.ndi_no_addon");
+    } else if (!savedNdiOutputs().enabled) {
+      text = uiText("network_video.output_disabled");
     } else if (ndiDestination_->currentData().toString().isEmpty()) {
       text = uiText("settings.preview_output.ndi_off");
     } else {

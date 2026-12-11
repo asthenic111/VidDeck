@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>VidDeck 1.39.3 User Manual</title>
+<title>VidDeck 1.39.4 User Manual</title>
 <style>
 @page { size: A4; margin: 18mm 16mm; }
 * { box-sizing: border-box; }
@@ -772,17 +772,18 @@ ol.steps > li { margin: 3pt 0; }
   <li>With <span class="ui">Sync with ON AIR</span> off, use the deck's own <span class="ui">TAKE</span>, <span class="ui">PLAY</span>, <span class="ui">PAUSE</span> and <span class="ui">BLACK</span>.</li>
 </ol>
 <h2>9.3 Keystone</h2>
-<p><span class="ui">Settings &gt; Keystone</span> lists every screen and every NDI output: OUT 1's NDI, and the NDI destination of OUT 2 / OUT 3 (shown as <span class="ui">NDI</span> and its name while one is chosen). Each monitor keeps its own four-corner correction, used by whichever output is on it; the NDI picture of OUT 2 / OUT 3 has a correction of its own, separate from its display (VidDeck 1.39.0). Drag the corners or type positions in %; <span class="ui">Size (aspect locked)</span> scales the corrected picture about its centre. While adjusting, a crosshatch is shown only on the picture being adjusted (that screen, or that NDI picture), so an NDI receiver on air does not get it while a display is set up. The ON AIR monitor is not corrected.</p>
+<p><span class="ui">Settings &gt; Keystone</span> lists every screen and every NDI output while NDI output is on (9.4): OUT 1's NDI, and the NDI destination of OUT 2 / OUT 3 (shown as <span class="ui">NDI</span> and its name while one is chosen). Each monitor keeps its own four-corner correction, used by whichever output is on it; the NDI picture of OUT 2 / OUT 3 has a correction of its own, separate from its display (VidDeck 1.39.0). Drag the corners or type positions in %; <span class="ui">Size (aspect locked)</span> scales the corrected picture about its centre. While adjusting, a crosshatch is shown only on the picture being adjusted (that screen, or that NDI picture), so an NDI receiver on air does not get it while a display is set up. The ON AIR monitor is not corrected.</p>
 <figure><img src="images/keystone_en.png" alt=""><figcaption>Figure 9-3 Keystone: one entry per screen and for the NDI output</figcaption></figure>
 <h2>9.4 NDI® output <span class="small">(Network Video add-on)</span></h2>
 <p>Settings &gt; NDI (shown when the add-on is installed) manages every NDI output (VidDeck 1.39.0):</p>
 <ul>
-  <li><span class="ui">NDI destinations</span>: the list of NDI source names. <span class="ui">Add…</span>, <span class="ui">Rename…</span> (or double-click) and <span class="ui">Remove</span>. Each destination is one NDI source on the network.</li>
+  <li><span class="ui">Enable NDI output</span> (at the top, VidDeck 1.39.4) switches all NDI output, whatever the other NDI settings are. When off, ON AIR, Preview Output, OUT 2 and OUT 3 send nothing over NDI, and VidDeck does no work for NDI (no load). Every NDI setting is kept, and they cannot be changed while it is off; switched on again, everything is as it was, also after restarting VidDeck or the PC. The audio routed to NDI in Audio Channels changes from the next start of VidDeck.</li>
+  <li><span class="ui">NDI destinations</span>: the list of NDI source names. <span class="ui">Add…</span>, <span class="ui">Rename…</span> (or double-click) and <span class="ui">Remove</span>. Each destination is one NDI source on the network. A destination an output uses cannot be removed: set that output to <span class="ui">None</span> first (VidDeck 1.39.4).</li>
   <li><span class="ui">Outputs</span>: ON AIR (OUT 1), Preview Output, OUT 2 and OUT 3 each choose one destination or <span class="ui">None</span>, with its state. A destination serves one output: choosing it for another output takes it from the first. The same choice is in Settings &gt; Multi-Output and Settings &gt; Preview Output. OUT 2 / OUT 3 send while multi-output and that output are on, together with their display.</li>
   <li>The names used before 1.39.0 are moved into the list on the first start, with what was on. An OUT 2 / OUT 3 that sent only NDI keeps sending, with display <span class="ui">None</span>.</li>
   <li>A destination combo changes only after you click it: scrolling the page with the mouse wheel over it does not change an output's destination (VidDeck 1.39.1).</li>
 </ul>
-<p>For ON AIR, the output video: <span class="ui">Composite</span> (with background), <span class="ui">Fill</span>, <span class="ui">Key</span>, <span class="ui">Alpha</span>. Audio is the ON AIR stereo mix, or up to 16 channels when an extra output in Audio Channels uses <span class="ui">NDI (main NDI output)</span>.</p>
+<p>For ON AIR, the output video: <span class="ui">Composite</span> (with background), <span class="ui">Fill</span>, <span class="ui">Key</span>, <span class="ui">Alpha</span>. They follow ON AIR's destination: with <span class="ui">None</span>, none is ticked and none can be changed; choosing a destination ticks Composite. At least one stays ticked while ON AIR sends (VidDeck 1.39.4). Audio is the ON AIR stereo mix, or up to 16 channels when an extra output in Audio Channels uses <span class="ui">NDI (main NDI output)</span>.</p>
 <p class="note"><b>Firewall.</b> NDI receivers on other PCs need VidDeck to be allowed through the firewall, including the firewall of security software such as ESET. If the receiver lists the source but shows no picture, allow <code>%LOCALAPPDATA%\Programs\VidDeck\viddeck.exe</code> there. Some security software blocks it again after a VidDeck update: check NDI on the receiver after every update, before the show.</p>
 <h2>9.5 Test patterns</h2>
 <p>The <span class="ui">Test Pattern</span> menu adds a registered test pattern (e.g. SMPTE HD Color Bars); the list is edited in Settings &gt; Test Pattern.</p>
@@ -1025,7 +1026,7 @@ ol.steps > li { margin: 3pt 0; }
 <tr><td rowspan="4">VIDEO</td><td>Video Output</td><td>Fullscreen display (None = Controller only), Maximum output resolution, Fullscreen aspect ratio; GPU: Rendering GPU, Use software video decoding, Give playout priority over other applications</td></tr>
 <tr><td>Multi-Output</td><td>Use multi-output; outputs 2 and 3: Use, display (with aspect ratio), NDI destination, deck audio, Sync with ON AIR (9.2)</td></tr>
 <tr><td>Keystone</td><td>Four-corner correction per screen and for the NDI output (9.3)</td></tr>
-<tr><td>NDI*</td><td>NDI destinations (list), which output sends to which, ON AIR Composite / Fill / Key / Alpha (9.4)</td></tr>
+<tr><td>NDI*</td><td>Enable NDI output (all NDI), NDI destinations (list), which output sends to which, ON AIR Composite / Fill / Key / Alpha (9.4)</td></tr>
 <tr><td rowspan="2">AUDIO</td><td>Audio OUTPUT</td><td>ON AIR / EDIT PFL devices, fallback, follow the default device, Level Meters</td></tr>
 <tr><td>Audio Channels</td><td>16CH Mixer, Output Routing, extra outputs, delays (10.2)</td></tr>
 <tr><td rowspan="5">CONTROL &amp; INTEGRATION</td><td>Shortcut Keys</td><td>Two keys per action</td></tr>
@@ -1771,17 +1772,18 @@ ol.steps > li { margin: 3pt 0; }
   <li><span class="ui">ON AIR と同期</span>がオフのときは、デッキの <span class="ui">TAKE</span>・<span class="ui">PLAY</span>・<span class="ui">PAUSE</span>・<span class="ui">黒</span>で操作します。</li>
 </ol>
 <h2>9.3 キーストーン</h2>
-<p><span class="ui">設定 &gt; キーストーン</span>に、すべての画面と、すべての NDI 出力（OUT 1 の NDI と、OUT 2 / OUT 3 で NDI 出力先を選んでいるときはその NDI。「NDI」と名前で表示）が並びます。台形補正はモニターごとに保存され、その画面に出ている出力に効きます。OUT 2 / OUT 3 の NDI の映像は、画面とは別に補正を持ちます（VidDeck 1.39.0）。四隅をドラッグするか位置を % で入力します。<span class="ui">サイズ（比率固定）</span>で補正後の映像を縦横比を保ったまま中心から拡大縮小します。調整中は、調整している映像（その画面、またはその NDI の映像）にだけクロスハッチを表示します。画面を調整している間に、オンエア中の NDI の受信側へクロスハッチが出ることはありません。オンエアモニターには補正はかかりません。</p>
+<p><span class="ui">設定 &gt; キーストーン</span>に、すべての画面と、すべての NDI 出力（NDI 出力が有効なとき。9.4。OUT 1 の NDI と、OUT 2 / OUT 3 で NDI 出力先を選んでいるときはその NDI。「NDI」と名前で表示）が並びます。台形補正はモニターごとに保存され、その画面に出ている出力に効きます。OUT 2 / OUT 3 の NDI の映像は、画面とは別に補正を持ちます（VidDeck 1.39.0）。四隅をドラッグするか位置を % で入力します。<span class="ui">サイズ（比率固定）</span>で補正後の映像を縦横比を保ったまま中心から拡大縮小します。調整中は、調整している映像（その画面、またはその NDI の映像）にだけクロスハッチを表示します。画面を調整している間に、オンエア中の NDI の受信側へクロスハッチが出ることはありません。オンエアモニターには補正はかかりません。</p>
 <figure><img src="images/keystone_ja.png" alt=""><figcaption>図 9-3 キーストーン：画面ごとと NDI 出力が並びます</figcaption></figure>
 <h2>9.4 NDI® 出力 <span class="small">（Network Video アドオン）</span></h2>
 <p>設定 &gt; NDI（アドオン導入時に表示）で、すべての NDI 出力をまとめて管理します（VidDeck 1.39.0）。</p>
 <ul>
-  <li><span class="ui">NDI 出力先の一覧</span>：NDI ソース名の一覧です。<span class="ui">追加…</span>、<span class="ui">名前の変更…</span>（ダブルクリックでも可）、<span class="ui">削除</span>ができます。出力先 1 つが、ネットワーク上の NDI ソース 1 つになります。</li>
+  <li><span class="ui">NDI出力を有効にする</span>（一番上、VidDeck 1.39.4）：NDI 全体のスイッチです。ほかの NDI の設定がどうなっていても、オフにすると ON AIR・プレビュー出力・OUT 2・OUT 3 のどれも NDI で送らず、NDI のための処理もしません（負荷がかかりません）。NDI の設定はすべてそのまま残り、オフの間は変えられません。オンに戻すと、VidDeck や PC を再起動したあとでも、すべて元どおりに送ります。オーディオチャンネルで NDI に割り当てた音声の経路だけは、次に VidDeck を起動したときから切り替わります。</li>
+  <li><span class="ui">NDI 出力先の一覧</span>：NDI ソース名の一覧です。<span class="ui">追加…</span>、<span class="ui">名前の変更…</span>（ダブルクリックでも可）、<span class="ui">削除</span>ができます。出力先 1 つが、ネットワーク上の NDI ソース 1 つになります。どれかの出力が使っている出力先は削除できません。先にその出力を<span class="ui">なし</span>にしてください（VidDeck 1.39.4）。</li>
   <li><span class="ui">割り当て</span>：ON AIR（OUT 1）・プレビュー出力・OUT 2・OUT 3 のそれぞれが、出力先を 1 つ選びます（送らないときは<span class="ui">なし</span>）。状態も表示します。1 つの出力先は 1 つの出力だけが使えます（別の出力で選ぶと、元の出力からは外れます）。同じ選択は 設定 &gt; マルチ出力・プレビュー出力 にもあります。OUT 2 / OUT 3 は、マルチ出力とその出力がオンのとき、画面と同時に送ります。</li>
   <li>1.39.0 より前に使っていた名前は、最初の起動のときに一覧へ移し、オン・オフもそのまま引き継ぎます。NDI だけで送っていた OUT 2 / OUT 3 は、表示先を<span class="ui">なし</span>にして送り続けます。</li>
   <li>出力先の選択欄は、クリックしてから操作したときだけ変わります。ページをマウスのホイールでスクロールしても、出力先は変わりません（VidDeck 1.39.1）。</li>
 </ul>
-<p>ON AIR の<span class="ui">出力する映像</span>（Composite＝背景を含む完成映像、Fill、Key、Alpha付き）。音声はオンエアのステレオミックスです。オーディオチャンネルの追加出力の機器に <span class="ui">NDI（メインの NDI 出力に載せる）</span>を選ぶと最大 16ch になります。</p>
+<p>ON AIR の<span class="ui">出力する映像</span>（Composite＝背景を含む完成映像、Fill、Key、Alpha付き）。ON AIR の出力先に従います。<span class="ui">なし</span>のときはどれにもチェックが入らず変えられません。出力先を選ぶと Composite にチェックが入ります。ON AIR が送っている間は、少なくとも 1 つはチェックが残ります（VidDeck 1.39.4）。音声はオンエアのステレオミックスです。オーディオチャンネルの追加出力の機器に <span class="ui">NDI（メインの NDI 出力に載せる）</span>を選ぶと最大 16ch になります。</p>
 <p class="note"><b>ファイアウォール</b>：ほかの PC の NDI 受信側に映すには、ファイアウォールで VidDeck を許可する必要があります。ESET などのセキュリティソフトのファイアウォールも対象です。受信側にソースは出るのに映像が出ないときは、そのファイアウォールで <code>%LOCALAPPDATA%\Programs\VidDeck\viddeck.exe</code> を許可してください。セキュリティソフトによっては、VidDeck を更新したあとにまた止めることがあります。更新のたびに、本番の前に受信側で NDI の映像を確かめてください。</p>
 <h2>9.5 テストパターン</h2>
 <p><span class="ui">テストパターン</span>メニューから登録済みのテストパターン（SMPTE HDカラーバー など）を追加します。一覧は設定 &gt; テストパターンで編集します。</p>
@@ -2024,7 +2026,7 @@ ol.steps > li { margin: 3pt 0; }
 <tr><td rowspan="4">映像</td><td>ビデオアウトプット</td><td>フルスクリーンの表示先（なし＝コントローラーのみ）、最大出力解像度、フルスクリーンの比率。GPU：描画に使うGPU、動画をソフトウェアでデコードする、送出をほかのアプリより優先する</td></tr>
 <tr><td>マルチ出力</td><td>マルチ出力を使う。出力 2・3 ごとに：使用する、画面（と比率）、NDI 出力先、デッキの音声、ON AIR と同期（9.2）</td></tr>
 <tr><td>キーストーン</td><td>画面ごとと NDI 出力の四隅の補正（9.3）</td></tr>
-<tr><td>NDI*</td><td>NDI 出力先の一覧、各出力への割り当て、ON AIR の Composite／Fill／Key／Alpha付き（9.4）</td></tr>
+<tr><td>NDI*</td><td>NDI出力を有効にする（NDI 全体）、NDI 出力先の一覧、各出力への割り当て、ON AIR の Composite／Fill／Key／Alpha付き（9.4）</td></tr>
 <tr><td rowspan="2">音声</td><td>オーディオアウトプット</td><td>オンエア／エディット PFL のデバイス、代替デバイス、既定のデバイスへの切り替え、レベルメーター</td></tr>
 <tr><td>オーディオチャンネル</td><td>16CH ミキサー、出力の割り当て、追加の出力、ディレイ（10.2）</td></tr>
 <tr><td rowspan="5">操作・連携</td><td>ショートカットキー</td><td>1 操作に 2 キーまで</td></tr>

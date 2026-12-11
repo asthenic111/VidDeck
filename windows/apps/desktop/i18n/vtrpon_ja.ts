@@ -5197,6 +5197,8 @@ Right-click: Multi-Output settings.</source><translation>SINGLE：出力1だけ�
     <message id="ndi_outputs.aux_state"><source>Sends while multi-output and this output are on.</source><translation>マルチ出力とこの出力がオンのときに送ります。</translation></message>
     <message id="ndi_outputs.on_air_group"><source>ON AIR (OUT 1) details</source><translation>ON AIR（OUT 1）の詳細</translation></message>
     <message id="ndi_outputs.on_air_off"><source>ON AIR has no NDI destination.</source><translation>ON AIR に NDI 出力先が割り当てられていません。</translation></message>
+    <message id="ndi_outputs.enable_note"><source>When off, nothing is sent or prepared for NDI (ON AIR, Preview Output, Output 2, Output 3). The destinations and assignments are kept. Audio routed to NDI in Audio Channels changes from the next start of VidDeck.</source><translation>オフにすると、ON AIR・プレビュー出力・出力 2・出力 3 のどれも NDI で送らず、そのための処理もしません。出力先の一覧と割り当てはそのまま残ります。オーディオチャンネルで NDI に割り当てた音声の経路は、次に VidDeck を起動したときから切り替わります。</translation></message>
+    <message id="ndi_outputs.remove_in_use"><source>This destination is used by %1. To remove it, set %1 to None first.</source><translation>この出力先は %1 で使用中のため削除できません。削除するには、先に %1 を「なし」にしてください。</translation></message>
     <message id="multi_output.display"><source>Display</source><translation>画面</translation></message>
 </context>
 </TS>

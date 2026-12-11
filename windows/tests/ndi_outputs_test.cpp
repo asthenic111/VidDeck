@@ -102,6 +102,55 @@ int main(int argc, char *argv[]) {
     check(!settings.value("previewOutput/ndiEnabled").toBool(), "preview key off");
   }
 
+  // 1.39.4: NDI output off keeps the list and assignments but sends nothing.
+  {
+    NdiOutputsConfig off = savedNdiOutputs();
+    check(off.enabled, "NDI output on by default");
+    off.enabled = false;
+    saveNdiOutputs(off);
+    const NdiOutputsConfig read = savedNdiOutputs();
+    check(!read.enabled, "off is saved");
+    check(read.assignedName(NdiSource::OnAir) == QLatin1String("stage 2"), "off keeps ON AIR's destination");
+    check(read.sendingName(NdiSource::OnAir).isEmpty(), "off: ON AIR sends nothing");
+    auto settings = makeControllerSettings();
+    check(!settings.value("networkVideo/outputEnabled").toBool(), "off: ON AIR key off");
+    check(settings.value("networkVideo/compositeEnabled").toBool(), "off: ON AIR kinds kept");
+    reconcileNdiOnAirWithSettings();
+    check(savedNdiOutputs().assignedName(NdiSource::OnAir) == QLatin1String("stage 2"),
+          "off: settings check does not drop ON AIR's destination");
+    NdiOutputsConfig on = savedNdiOutputs();
+    on.enabled = true;
+    saveNdiOutputs(on);
+    check(settings.value("networkVideo/outputEnabled").toBool(), "on again: ON AIR key on");
+    check(settings.value("networkVideo/compositeEnabled").toBool(), "on again: Composite ticked");
+    settings.setValue("networkVideo/compositeEnabled", false);
+    settings.setValue("networkVideo/fillEnabled", true);
+    settings.sync();
+    saveNdiOutputs(savedNdiOutputs());
+    {
+      // Off and on again: every NDI setting as it was.
+      const NdiOutputsConfig before = savedNdiOutputs();
+      NdiOutputsConfig cycle = before;
+      cycle.enabled = false;
+      saveNdiOutputs(cycle);
+      cycle.enabled = true;
+      saveNdiOutputs(cycle);
+      check(savedNdiOutputs() == before, "off / on: list and assignments as they were");
+      check(!settings.value("networkVideo/compositeEnabled").toBool() && settings.value("networkVideo/fillEnabled").toBool(),
+            "off / on: ON AIR kinds as they were");
+    }
+    check(!settings.value("networkVideo/compositeEnabled").toBool() && settings.value("networkVideo/fillEnabled").toBool(),
+          "a chosen kind is kept while ON AIR sends");
+    NdiOutputsConfig none = savedNdiOutputs();
+    const QString keep = none.assigned[size_t(NdiSource::OnAir)];
+    none.assign(NdiSource::OnAir, QString());
+    saveNdiOutputs(none);
+    check(!settings.value("networkVideo/fillEnabled").toBool(), "ON AIR None: kinds cleared");
+    none.assign(NdiSource::OnAir, keep);
+    saveNdiOutputs(none);
+    check(settings.value("networkVideo/compositeEnabled").toBool(), "ON AIR chosen again: Composite ticked");
+  }
+
   // Combos: choosing in one moves it in the other.
   NdiDestinationCombo onAir(NdiSource::OnAir), preview(NdiSource::Preview);
   check(onAir.currentData().toString() == added, "ON AIR combo shows its destination");

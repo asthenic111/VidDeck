@@ -1,5 +1,27 @@
 # Windows release notes
 
+## VidDeck 1.39.4 (2026-12-11)
+
+- Settings > NDI: "Enable NDI output" is back at the top (it was missing
+  from 1.39.0). It switches all NDI output, whatever the other NDI
+  settings are: when off, ON AIR, Preview Output, OUT 2 and OUT 3 send
+  nothing over NDI and prepare nothing for it (no GPU read-back, NDI
+  keystone, NDI branch of OUT 2 / OUT 3, or audio copy). The audio routed
+  to NDI in Audio Channels is left out of the programme pipeline from the
+  next start. Every NDI setting is kept: on again, all is as it was. On by
+  default (as in 1.39.0 to 1.39.3).
+- While it is off, the NDI settings cannot be changed: the destination
+  list and buttons, the destination of each output (Settings > NDI,
+  Multi-Output, Preview Output), the preview NDI guides, the ON AIR output
+  kinds and the NDI device in Audio Channels. The NDI keystones are not
+  listed.
+- A destination an output uses can no longer be removed (Remove is greyed
+  and the output using it is named); set that output to None first.
+- ON AIR's output kinds follow its destination: with None, no kind is
+  ticked and none can be changed (before, "Composite" showed ticked and
+  could not be cleared); choosing a destination again ticks Composite.
+  While ON AIR sends, the last ticked kind cannot be cleared.
+
 ## VidDeck 1.39.3 (2026-12-11)
 
 - The manual PDF (Help > User Manual) is made again from the current

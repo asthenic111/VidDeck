@@ -52,6 +52,12 @@ public:
         runtime_ = new vtrpon::AddonRuntimeStatusWidget(
             vtrpon::networkVideoAddonPath(), this);
         layout->addWidget(runtime_);
+        // VidDeck 1.39.4: one switch for all NDI output (it was ON AIR's
+        // switch up to 1.38 and was missing in 1.39.0-1.39.3).
+        enabled_ = new QCheckBox(this); enabled_->setObjectName(QStringLiteral("networkVideoOutputEnabled"));
+        layout->addWidget(enabled_);
+        enabledNote_ = new QLabel(this); enabledNote_->setWordWrap(true);
+        vtrpon::setSettingsRole(enabledNote_, "description"); layout->addWidget(enabledNote_);
         // VidDeck 1.39.0: the NDI destinations (sender names) in one list,
         // and which output sends to which. The same choice is in
         // Multi-Output and Preview Output.
@@ -68,6 +74,10 @@ public:
         remove_ = new QPushButton(this); remove_->setObjectName(QStringLiteral("ndiOutputRemove"));
         listButtons->addWidget(add_); listButtons->addWidget(rename_); listButtons->addWidget(remove_);
         listButtons->addStretch(1); layout->addLayout(listButtons);
+        // VidDeck 1.39.4: a destination an output uses cannot be removed;
+        // the output is set to None first.
+        inUse_ = new QLabel(this); inUse_->setWordWrap(true);
+        vtrpon::setSettingsRole(inUse_, "description"); layout->addWidget(inUse_); inUse_->hide();
         layout = vtrpon::addSettingsGroup(contentLayout, "ndi_outputs.assign_group", false);
         assignNote_ = new QLabel(this); assignNote_->setWordWrap(true);
         vtrpon::setSettingsRole(assignNote_, "description"); layout->addWidget(assignNote_);
@@ -113,13 +123,23 @@ public:
         status_->setTextInteractionFlags(Qt::TextSelectableByMouse);
         layout->addWidget(status_); layout->addStretch();
         reload(); retranslate();
+        connect(enabled_, &QCheckBox::toggled, this, [this](bool on) {
+            auto config = vtrpon::savedNdiOutputs();
+            if (config.enabled == on) return;
+            config.enabled = on;
+            vtrpon::saveNdiOutputs(config);
+            save();
+        });
         connect(add_, &QPushButton::clicked, this, [this] { addEntry(); });
         connect(rename_, &QPushButton::clicked, this, [this] { renameEntry(); });
         connect(list_, &QListWidget::itemDoubleClicked, this, [this] { renameEntry(); });
         connect(remove_, &QPushButton::clicked, this, [this] { removeEntry(); });
         connect(list_, &QListWidget::currentRowChanged, this, [this] { updateControls(); });
         connect(vtrpon::NdiOutputsNotifier::instance(), &vtrpon::NdiOutputsNotifier::changed, this,
-                [this] { reloadList(); updateControls(); refreshStatus(); });
+                [this] {
+                    { const QSignalBlocker block(enabled_); enabled_->setChecked(vtrpon::savedNdiOutputs().enabled); }
+                    reloadList(); reloadKinds(); refreshStatus();
+                });
         for (auto *kind : kinds_) connect(kind, &QCheckBox::toggled, this, [this] { save(); });
         connect(fillFormat_, &QComboBox::currentIndexChanged, this, [this] { save(); });
         auto *timer = new QTimer(this);
@@ -127,9 +147,13 @@ public:
         timer->start(500);
     }
     void reload() {
-        const auto settings = vtrpon::savedNetworkVideoSettings();
         reloadList();
+        { const QSignalBlocker block(enabled_); enabled_->setChecked(vtrpon::savedNdiOutputs().enabled); }
         for (auto *combo : combos_) static_cast<vtrpon::NdiDestinationCombo *>(combo)->reload();
+        reloadKinds();
+    }
+    void reloadKinds() {
+        const auto settings = vtrpon::savedNetworkVideoSettings();
         const std::array<bool, 4> enabled{settings.compositeEnabled, settings.fillEnabled, settings.keyEnabled, settings.alphaEnabled};
         for (unsigned i = 0; i < kinds_.size(); ++i) {
             const QSignalBlocker block(kinds_[i]); kinds_[i]->setChecked(enabled[i]);
@@ -142,11 +166,14 @@ public:
         vtrpon::retranslateSettingsGroups(this);
         runtime_->retranslate();
         description_->setText(vtrpon::uiText("network_video.description"));
+        enabled_->setText(vtrpon::uiText("network_video.enable_output"));
+        enabledNote_->setText(vtrpon::uiText("ndi_outputs.enable_note"));
         listNote_->setText(vtrpon::uiText("ndi_outputs.list_note"));
         assignNote_->setText(vtrpon::uiText("ndi_outputs.assign_note"));
         add_->setText(vtrpon::uiText("ndi_outputs.add"));
         rename_->setText(vtrpon::uiText("ndi_outputs.rename"));
         remove_->setText(vtrpon::uiText("ndi_outputs.remove"));
+        updateControls();
         for (int i = 0; i < vtrpon::kNdiSourceCount; ++i) {
             sourceLabels_[size_t(i)]->setText(vtrpon::ndiSourceLabel(vtrpon::NdiSource(i)));
             combos_[size_t(i)]->setAccessibleName(sourceLabels_[size_t(i)]->text());
@@ -164,7 +191,7 @@ public:
     }
 private:
     bool onAirAssigned() const {
-        return !vtrpon::savedNdiOutputs().assignedName(vtrpon::NdiSource::OnAir).isEmpty();
+        return !vtrpon::savedNdiOutputs().sendingName(vtrpon::NdiSource::OnAir).isEmpty();
     }
     QString selectedId() const {
         const auto *item = list_->currentItem();
@@ -230,21 +257,20 @@ private:
     void removeEntry() {
         auto config = vtrpon::savedNdiOutputs();
         const QString id = selectedId();
-        const auto *entry = config.entry(id);
-        if (!entry) return;
-        for (int i = 0; i < vtrpon::kNdiSourceCount; ++i) {
-            if (config.assigned[size_t(i)] != id) continue;
-            if (QMessageBox::question(this, vtrpon::uiText("ndi_outputs.list_group"),
-                    vtrpon::uiText("ndi_outputs.remove_confirm").arg(entry->name, vtrpon::ndiSourceLabel(vtrpon::NdiSource(i))),
-                    QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) return;
-        }
+        if (!config.entry(id) || !usedBy(config, id).isEmpty()) return;
         config.removeEntry(id);
         vtrpon::saveNdiOutputs(config);
+    }
+    // The output using the destination, or empty.
+    static QString usedBy(const vtrpon::NdiOutputsConfig &config, const QString &id) {
+        for (int i = 0; i < vtrpon::kNdiSourceCount; ++i)
+            if (!id.isEmpty() && config.assigned[size_t(i)] == id) return vtrpon::ndiSourceLabel(vtrpon::NdiSource(i));
+        return {};
     }
     void save() {
         const auto ndi = vtrpon::savedNdiOutputs();
         const QString onAir = ndi.assignedName(vtrpon::NdiSource::OnAir);
-        vtrpon::saveNetworkVideoSettings({!onAir.isEmpty(), onAir,
+        vtrpon::saveNetworkVideoSettings({!ndi.sendingName(vtrpon::NdiSource::OnAir).isEmpty(), onAir,
             kinds_[0]->isChecked(), kinds_[1]->isChecked(), kinds_[2]->isChecked(), kinds_[3]->isChecked(),
             fillFormat_->currentIndex() == 1});
         if (changed) changed();
@@ -255,7 +281,8 @@ private:
         QString text;
         const std::array<QString, 4> names{vtrpon::uiText("output.on_air_composite"), vtrpon::uiText("output.on_air_fill"), vtrpon::uiText("output.on_air_key"), vtrpon::uiText("output.on_air_alpha")};
         refreshSourceStates();
-        if (!onAirAssigned()) text = vtrpon::uiText("ndi_outputs.on_air_off");
+        if (!vtrpon::savedNdiOutputs().enabled) text = vtrpon::uiText("network_video.output_disabled");
+        else if (!onAirAssigned()) text = vtrpon::uiText("ndi_outputs.on_air_off");
         else for (unsigned i = 0; i < kinds_.size(); ++i) if (kinds_[i]->isChecked()) {
             if (!text.isEmpty()) text += QLatin1Char('\n');
             const auto &output = state.outputs[i];
@@ -274,7 +301,9 @@ private:
         const auto preview = vtrpon::previewNetworkVideoState();
         for (int i = 0; i < vtrpon::kNdiSourceCount; ++i) {
             QString text;
-            if (config.assignedName(vtrpon::NdiSource(i)).isEmpty()) {
+            if (!config.enabled) {
+                text = vtrpon::uiText("network_video.output_disabled");
+            } else if (config.assignedName(vtrpon::NdiSource(i)).isEmpty()) {
                 text = vtrpon::uiText("ndi_outputs.unassigned");
             } else if (i == int(vtrpon::NdiSource::OnAir)) {
                 const auto &composite = onAir.outputs[0];
@@ -291,12 +320,26 @@ private:
     }
     void updateControls() {
         const bool onAir = onAirAssigned();
-        rename_->setEnabled(!selectedId().isEmpty());
-        remove_->setEnabled(!selectedId().isEmpty());
-        for (auto *kind : kinds_) kind->setEnabled(onAir);
+        const QString id = selectedId();
+        const QString user = usedBy(vtrpon::savedNdiOutputs(), id);
+        const bool ndiOn = vtrpon::savedNdiOutputs().enabled;
+        list_->setEnabled(ndiOn);
+        add_->setEnabled(ndiOn);
+        rename_->setEnabled(ndiOn && !id.isEmpty());
+        remove_->setEnabled(ndiOn && !id.isEmpty() && user.isEmpty());
+        inUse_->setVisible(!user.isEmpty());
+        if (!user.isEmpty()) inUse_->setText(vtrpon::uiText("ndi_outputs.remove_in_use").arg(user));
+        // VidDeck 1.39.4: without an ON AIR destination no kind is ticked
+        // (ndi_outputs.cpp clears them); with NDI output off they keep their
+        // ticks. In both cases none can be changed. With one, at least one stays ticked: the last ticked
+        // box cannot be cleared (set ON AIR to None to stop it).
+        int ticked = 0;
+        for (auto *kind : kinds_) ticked += kind->isChecked() ? 1 : 0;
+        for (auto *kind : kinds_) kind->setEnabled(onAir && !(ticked == 1 && kind->isChecked()));
+        outputsLabel_->setEnabled(onAir);
         fillFormat_->setEnabled(onAir && kinds_[1]->isChecked());
         fillLabel_->setEnabled(fillFormat_->isEnabled());
-        alphaHelp_->setVisible(kinds_[1]->isChecked() || kinds_[2]->isChecked() || kinds_[3]->isChecked());
+        alphaHelp_->setVisible(onAir && (kinds_[1]->isChecked() || kinds_[2]->isChecked() || kinds_[3]->isChecked()));
     }
     std::array<QCheckBox *, 4> kinds_{};
     QLabel *outputsLabel_, *fillLabel_, *alphaHelp_;
@@ -304,7 +347,8 @@ private:
     QWidget *detailsBody_;
     QComboBox *fillFormat_;
     QLabel *title_, *description_, *status_;
-    QLabel *listNote_, *assignNote_;
+    QLabel *listNote_, *assignNote_, *enabledNote_, *inUse_;
+    QCheckBox *enabled_;
     QListWidget *list_;
     QPushButton *add_, *rename_, *remove_;
     std::array<QLabel *, vtrpon::kNdiSourceCount> sourceLabels_{}, sourceStates_{};
