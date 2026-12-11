@@ -209,6 +209,12 @@ void ProgramAudioMeter::update(GstMessage *message)
     timedLevel.level.leftPeakDb = displayDb(leftPeak);
     timedLevel.level.rightPeakDb = displayDb(rightPeak);
     timedLevel.level.clipped = leftPeak >= 0.0 || rightPeak >= 0.0;
+    double leftRms = kMeterFloorDb;
+    double rightRms = kMeterFloorDb;
+    if (readLevelChannels(gst_structure_get_value(structure, "rms"), leftRms, rightRms)) {
+      timedLevel.level.leftRmsDb = displayDb(leftRms);
+      timedLevel.level.rightRmsDb = displayDb(rightRms);
+    }
 
     std::lock_guard<std::mutex> lock(audioLevelMutex_);
     if (!audioMeterCollecting_.load(std::memory_order_relaxed)

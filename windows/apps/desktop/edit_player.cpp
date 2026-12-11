@@ -1307,6 +1307,13 @@ private:
         level.leftPeakDb = displayDb(leftPeak);
         level.rightPeakDb = displayDb(rightPeak);
         level.clipped = leftPeak >= 0.0 || rightPeak >= 0.0;
+        double leftRms = kMeterFloorDb;
+        double rightRms = kMeterFloorDb;
+        if (readLevelChannels(gst_structure_get_value(structure, "rms"),
+                              leftRms, rightRms)) {
+            level.leftRmsDb = displayDb(leftRms);
+            level.rightRmsDb = displayDb(rightRms);
+        }
     }
 
     void setEvent(Event event, const QString &detail)

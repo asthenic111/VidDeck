@@ -1781,7 +1781,8 @@ void EditPanel::retranslateUi() {
   findChild<QLabel *>(QStringLiteral("editNominalVolumeLabel"))
       ->setText(vtrpon::uiText("edit.nominal_volume"));
   updateEditPointButtonAppearance();
-  setAudioLevel(audioLeftPeakDb_, audioRightPeakDb_, audioClipped_);
+  setAudioLevel(audioLeftPeakDb_, audioRightPeakDb_, audioClipped_, audioLeftRmsDb_,
+                audioRightRmsDb_);
   setInputSignalAppearance(inputSignalActive_, inputSignalClipped_);
 }
 
@@ -2180,11 +2181,13 @@ void EditPanel::setMomentaryLoudness(double lufs) {
 }
 
 void EditPanel::setAudioLevel(double leftPeakDb, double rightPeakDb,
-                              bool clipped) {
+                              bool clipped, double leftRmsDb, double rightRmsDb) {
   audioLeftPeakDb_ = leftPeakDb;
   audioRightPeakDb_ = rightPeakDb;
+  audioLeftRmsDb_ = leftRmsDb;
+  audioRightRmsDb_ = rightRmsDb;
   audioClipped_ = clipped;
-  meter_->setPeakLevelsDbfs(leftPeakDb, rightPeakDb, clipped);
+  meter_->setPeakLevelsDbfs(leftPeakDb, rightPeakDb, clipped, leftRmsDb, rightRmsDb);
   meter_->setAccessibleDescription(
       vtrpon::uiText("edit.audio_level.accessible")
           .arg(leftPeakDb, 0, 'f', 1)

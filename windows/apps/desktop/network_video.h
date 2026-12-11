@@ -76,9 +76,24 @@ void publishNetworkAudio(GstBuffer *buffer, qint64 timecode = 0, int channels = 
                          NetworkAudioSource source = NetworkAudioSource::Program);
 void reportNetworkVideoOutputError(const QString &message);
 
+// VidDeck 1.38.0: the preview output's own NDI source (video only), apart
+// from the OUT 1 NDI outputs above. One sender; frames come from the
+// compositor's draw thread through NetworkVideoOutput(true).
+struct PreviewNetworkVideoState {
+    QString name, error;
+    bool running = false;
+    quint64 sentFrames = 0;
+};
+void setPreviewNetworkVideoOutput(bool enabled, const QString &name);
+quint64 previewNetworkVideoGeneration();
+void publishPreviewNetworkVideo(QByteArray pixels, int width, int height, quint64 generation,
+                                qint64 timecode);
+PreviewNetworkVideoState previewNetworkVideoState();
+void reportPreviewNetworkVideoError(const QString &message);
+
 class NetworkVideoOutput final {
 public:
-    NetworkVideoOutput();
+    explicit NetworkVideoOutput(bool preview = false);
     ~NetworkVideoOutput();
     void publish(ID3D11RenderTargetView *target, ID3D11RenderTargetView *alpha = nullptr,
                  qint64 timecode = 0);

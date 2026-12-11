@@ -1,6 +1,10 @@
+#include <QScopeGuard>
+#include "audio_level_units.h"
 #include "audio_fader_widget.h"
 #include "controller_volume_input.h"
 #include "audio_meter_widget.h"
+#include "preview_guides.h"
+#include <QPainter>
 #include "edit_panel.h"
 #include "program_panel.h"
 #include "controller_scaling.h"
@@ -1828,8 +1832,132 @@ int verifyOperationInputs(QApplication &application) {
 
 } // namespace
 
+// VidDeck 1.36.11: VU meter ballistics (IEC 60268-17): a 0 VU step reaches
+// 99 % in about 300 ms with about 1 % overshoot, then the meter stops
+// asking for refreshes.
+int verifyVuMeter(QApplication &application) {
+  QTemporaryDir directory;
+  CHECK(directory.isValid());
+  const QVariant previousSettingsFile = application.property("vtrpon.settingsFile");
+  application.setProperty("vtrpon.settingsFile", directory.filePath("vu.ini"));
+  const auto restore = qScopeGuard([&] {
+    application.setProperty("vtrpon.settingsFile", previousSettingsFile);
+    vtrpon::LevelDisplayNotifier::instance()->reload();
+  });
+  vtrpon::LevelDisplaySettings vu;
+  vu.unit = vtrpon::LevelUnit::Vu;
+  vu.alignment = vtrpon::LevelAlignment::Smpte20;
+  CHECK(vtrpon::saveLevelDisplaySettings(vu));
+  CHECK(vtrpon::LevelDisplayNotifier::instance()->settings().unit == vtrpon::LevelUnit::Vu);
+  CHECK(vtrpon::levelUnitName(vtrpon::LevelUnit::Vu, vu.alignment) == QStringLiteral("VU"));
+  CHECK(std::abs(vu.fromDbfs(-20.0)) < 1e-9);  // 0 VU = -20 dBFS (SMPTE)
+  AudioMeterWidget meter;
+  CHECK(!meter.setPeakLevelsDbfs(-60.0, -60.0, false, -60.0, -60.0));
+  // A 0 VU sine: RMS -20 dBFS, peak -17 dBFS.
+  QElapsedTimer clock;
+  clock.start();
+  qint64 reachedMs = -1;
+  double highest = -100.0;
+  bool moving = true;
+  while (clock.elapsed() < 1500) {
+    moving = meter.setPeakLevelsDbfs(-17.0, -17.0, false, -20.0, -20.0);
+    const double needle = meter.vuLeft();
+    highest = (std::max)(highest, needle);
+    if (reachedMs < 0 && needle >= 20.0 * std::log10(0.99)) reachedMs = clock.elapsed();
+    QThread::msleep(2);
+  }
+  std::printf("VU step: 99 %% after %lld ms, highest %+.2f VU\n",
+              static_cast<long long>(reachedMs), highest);
+  CHECK(reachedMs >= 240 && reachedMs <= 360);
+  CHECK(highest > 0.0 && highest < 0.3);       // about 1 % overshoot = +0.1 dB
+  CHECK(!moving && std::abs(meter.vuLeft()) < 0.05 && std::abs(meter.vuRight()) < 0.05);
+  // Falls back slowly too: 100 ms after silence the needle is still up.
+  meter.setPeakLevelsDbfs(-60.0, -60.0, false, -60.0, -60.0);
+  QThread::msleep(100);
+  CHECK(meter.setPeakLevelsDbfs(-60.0, -60.0, false, -60.0, -60.0));
+  CHECK(meter.vuLeft() > -20.0);
+  meter.resetToSilence();
+  CHECK(meter.vuLeft() < -30.0);
+  return 0;
+}
+
+// VidDeck 1.36.12: counters for the ON AIR preview.
+int verifyPreviewCounters() {
+  QWidget window;
+  ProgramPanel panel(&window);
+  int changes = 0;
+  QObject::connect(&panel, &ProgramPanel::previewCountersChanged, [&] { ++changes; });
+  CHECK(panel.previewCounters().isEmpty());
+  CHECK(!panel.totalRemainingNeeded() || panel.totalModeEnabled());
+  panel.setPreviewCounterKinds(vtrpon::PreviewCounterTimecode | vtrpon::PreviewCounterRemaining |
+                               vtrpon::PreviewCounterTotal | vtrpon::PreviewCounterTimer);
+  CHECK(panel.totalRemainingNeeded());
+  CHECK(changes > 0);
+  auto items = panel.previewCounters();
+  CHECK(items.size() == 4);
+  CHECK(items.at(0).caption == QStringLiteral("TC"));
+  CHECK(items.at(2).text == QStringLiteral("--:--:--.--"));
+  auto *label = panel.findChild<QLabel *>(QStringLiteral("programRemainingTime"));
+  CHECK(label);
+  const int before = changes;
+  panel.setRemainingTime(65000);
+  CHECK(changes > before);
+  items = panel.previewCounters();
+  CHECK(items.at(3).text == label->text());
+  CHECK(items.at(1).text != QStringLiteral("--:--:--.--") && !items.at(1).text.isEmpty());
+  panel.setTotalRemainingTime(125000);
+  items = panel.previewCounters();
+  CHECK(items.at(2).text != QStringLiteral("--:--:--.--"));
+  panel.setRemainingTime(3000);  // ending soon: red, like REMAIN TIMER
+  CHECK(panel.previewCounters().at(1).alert);
+  panel.setTotalRemainingInfinite();
+  CHECK(panel.previewCounters().at(2).text == QString(QChar(0x221e)));
+  panel.setPreviewCounterKinds(vtrpon::PreviewCounterRemaining);
+  CHECK(panel.previewCounters().size() == 1);
+  panel.setPreviewCounterKinds(0);
+  CHECK(panel.previewCounters().isEmpty());
+  return 0;
+}
+
+// VidDeck 1.38.1: the preview counters sit in two columns and up to two
+// rows at the bottom centre (TC | REMAIN over TOTAL | REMAIN TIMER).
+int verifyPreviewCounterGrid() {
+  QImage image(1920, 1080, QImage::Format_ARGB32_Premultiplied);
+  image.fill(Qt::transparent);
+  {
+    QPainter painter(&image);
+    vtrpon::paintPreviewCounters(painter, QRectF(0, 0, 1920, 1080),
+                                 {{QStringLiteral("TC"), QStringLiteral("01:00:10:12")},
+                                  {QStringLiteral("REMAIN"), QStringLiteral("00:01:05.00")},
+                                  {QStringLiteral("TOTAL"), QStringLiteral("00:12:30.00")},
+                                  {QStringLiteral("REMAIN TIMER"), QStringLiteral("00:01:05.00")}},
+                                 10000.0);
+  }
+  const QString dump = qEnvironmentVariable("VIDDECK_COUNTER_GRID_PNG");
+  if (!dump.isEmpty()) image.save(dump);
+  // Box rows (by the 30 % black alpha) along the centre column of each side.
+  const auto covered = [&](int x, int y) { return qAlpha(image.pixel(x, y)) > 0; };
+  QList<QPair<int, int>> rowSpans;
+  const int probeX = 960 - 40;  // inside the left column, near the centre
+  for (int y = 0; y < 1080; ++y) {
+    if (!covered(probeX, y)) continue;
+    if (rowSpans.isEmpty() || rowSpans.last().second != y - 1) rowSpans.append({y, y});
+    else rowSpans.last().second = y;
+  }
+  std::printf("counter grid rows: %lld\n", static_cast<long long>(rowSpans.size()));
+  CHECK(rowSpans.size() == 2);
+  CHECK(rowSpans.at(0).first > 800);  // in the bottom part only
+  CHECK(covered(960 + 40, rowSpans.at(0).first + 5));  // right column, upper row
+  CHECK(covered(960 + 40, rowSpans.at(1).first + 5));  // right column, lower row
+  CHECK(!covered(960, rowSpans.at(0).first + 5));      // gap between the columns
+  return 0;
+}
+
 int main(int argc, char *argv[]) {
   QApplication application(argc, argv);
+  if (application.arguments().size() == 1) CHECK(verifyPreviewCounterGrid() == 0);
+  if (application.arguments().size() == 1) CHECK(verifyPreviewCounters() == 0);
+  if (application.arguments().size() == 1) CHECK(verifyVuMeter(application) == 0);
   if (application.arguments().contains("--midi-master-only")) {
     namespace midi = vtrpon::midiControl;
     QTemporaryDir directory; CHECK(directory.isValid());

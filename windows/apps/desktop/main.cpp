@@ -43,6 +43,8 @@
 
 #include <windows.h>
 
+#include "process_exit.h"
+
 namespace {
 
 // Keep this on the GUI thread: execution state belongs to the calling thread.
@@ -201,7 +203,7 @@ qreal controllerScaleForScreen(QScreen *screen)
 
 } // namespace
 
-int main(int argc, char *argv[])
+static int runVidDeck(int argc, char *argv[])
 {
     QApplication app(argc, argv);
     // VidDeck 1.18: always dark, whatever Windows uses (light, dark or
@@ -428,4 +430,12 @@ int main(int argc, char *argv[])
     const int exitCode = app.exec();
     vtrpon::stopGuiStallWatchdog();
     return exitCode;
+}
+
+int main(int argc, char *argv[])
+{
+    // Every window, deck and the QApplication are gone when runVidDeck
+    // returns. VidDeck 1.36.9: skip the DLL unload, where a GPU driver could
+    // crash after a clean shutdown (process_exit.h).
+    vtrpon::endProcessWithoutDriverTeardown(runVidDeck(argc, argv));
 }

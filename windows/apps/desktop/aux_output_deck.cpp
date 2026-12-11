@@ -278,6 +278,7 @@ void AuxOutputDeck::outputSize(int *width, int *height) const {
 void AuxOutputDeck::applyConfig(const AuxOutputConfig &config) {
   const bool targetChanged = config.target != config_.target || config.screenName != config_.screenName
       || config.ndiName != config_.ndiName || config.audioDeviceId != config_.audioDeviceId
+      || config.target != config_.target
       || config.audioEnabled != config_.audioEnabled || config.enabled != config_.enabled;
   int oldWidth = 0, oldHeight = 0;
   outputSize(&oldWidth, &oldHeight);
@@ -288,7 +289,7 @@ void AuxOutputDeck::applyConfig(const AuxOutputConfig &config) {
   config_ = config;
   if (targetChanged) {
     destroyOutput();
-    if (window_ && (config_.target != AuxOutputTarget::Monitor || !config_.enabled || displayNone()))
+    if (window_ && (!showsScreen() || !config_.enabled))
       window_->hide();
     int width = 0, height = 0;
     outputSize(&width, &height);
@@ -314,24 +315,21 @@ void AuxOutputDeck::applyConfig(const AuxOutputConfig &config) {
     applyAspect();
     refreshOutputPicture();
   }
-  if (config_.enabled && config_.target == AuxOutputTarget::Monitor && !displayNone()) ensureWindow();
+  if (config_.enabled && showsScreen()) ensureWindow();
 }
 
 QString AuxOutputDeck::targetDescription() const {
-  switch (config_.target) {
-  case AuxOutputTarget::Monitor:
-    if (displayNone()) return uiText("settings.video_output.display_none");
-    return uiText("multi_output.target.monitor_named").arg(config_.screenName);
-  case AuxOutputTarget::Ndi:
-    return uiText("multi_output.target.ndi_named").arg(config_.ndiName);
-  }
-  return {};
+  QStringList parts;
+  if (showsScreen()) parts << uiText("multi_output.target.monitor_named").arg(config_.screenName);
+  if (sendsNdi()) parts << uiText("multi_output.target.ndi_named").arg(config_.ndiName);
+  if (parts.isEmpty()) return uiText("settings.video_output.display_none");
+  return parts.join(QStringLiteral(" + "));
 }
 
 QWidget *AuxOutputDeck::outputWindow() const { return window_; }
 
 void AuxOutputDeck::applyAspect() {
-  if (!output_ || config_.target != AuxOutputTarget::Monitor || displayNone()) return;
+  if (!output_ || !showsScreen()) return;
   if (GstElement *sink = gst_bin_get_by_name(GST_BIN(output_), "aux-sink")) {
     g_object_set(sink, "force-aspect-ratio", gboolean(config_.fitAspect), nullptr);
     // glimagesink lays the picture out again on the next expose. VidDeck
@@ -377,17 +375,11 @@ void AuxOutputDeck::ensureWindow() {
 QString AuxOutputDeck::outputVideoDescription() {
   int width = 1920, height = 1080;
   outputSize(&width, &height);
-  QString sink;
-  switch (config_.target) {
-  case AuxOutputTarget::Monitor:
-    if (displayNone()) {
-      // VidDeck 1.30.0: display "None". The deck plays as usual (the quad
-      // monitor shows it) but the picture goes nowhere: no window.
-      if (window_) window_->hide();
-      windowHandle_.store(0);
-      sink = QStringLiteral("fakesink name=aux-sink sync=true async=false");
-      break;
-    }
+  // VidDeck 1.39.0: the display and the NDI destination run together (a
+  // tee); each has its own keystone. With one of them the pipeline is the
+  // same as before.
+  QString screenSink;
+  if (showsScreen()) {
     ensureWindow();
     // Never let the GL sink open its own window (it would cover the desktop).
     if (!windowHandle_.load()) {
@@ -395,17 +387,46 @@ QString AuxOutputDeck::outputVideoDescription() {
       return {};
     }
     // VidDeck 1.29: keep 16:9 (black bars) or stretch to the display.
-    sink = QStringLiteral("glimagesink name=aux-sink force-aspect-ratio=%1")
-               .arg(config_.fitAspect ? QStringLiteral("true") : QStringLiteral("false"));
-    break;
-  case AuxOutputTarget::Ndi:
-    if (config_.ndiName.isEmpty()) {
-      error_ = uiText("multi_output.error.ndi_name");
-      return {};
+    screenSink = QStringLiteral("glimagesink name=aux-sink force-aspect-ratio=%1")
+                     .arg(config_.fitAspect ? QStringLiteral("true") : QStringLiteral("false"));
+  } else {
+    // VidDeck 1.30.0: display "None". The deck plays as usual (the quad
+    // monitor shows it) but no window.
+    if (window_) window_->hide();
+    windowHandle_.store(0);
+  }
+  const QString ndiSink = QStringLiteral(
+      "glcolorconvert ! video/x-raw(memory:GLMemory),format=UYVY ! gldownload ! "
+      "video/x-raw,format=UYVY ! ndisink name=aux-ndi-sink");
+  // Without GStreamer's NDI sink the display still runs (the NDI part is
+  // left out and reported), instead of the whole output failing.
+  bool ndi = sendsNdi();
+  if (ndi) {
+    if (GstElementFactory *factory = gst_element_factory_find("ndisink")) {
+      gst_object_unref(factory);
+    } else {
+      ndi = false;
+      qWarning() << "AUX OUTPUT" << index_ + 2 << "NDI sink not available; NDI left out";
+      if (screenSink.isEmpty()) {
+        error_ = QStringLiteral("NDI sink not available (GStreamer NDI plugin / NDI runtime).");
+        return {};
+      }
     }
-    sink = QStringLiteral("glcolorconvert ! video/x-raw(memory:GLMemory),format=UYVY ! gldownload ! "
-                          "video/x-raw,format=UYVY ! ndisink name=aux-sink");
-    break;
+  }
+  QString tail;
+  if (!screenSink.isEmpty() && ndi) {
+    tail = QStringLiteral(
+               "tee name=aux-tee "
+               "aux-tee. ! queue max-size-buffers=2 max-size-bytes=0 max-size-time=0 leaky=downstream ! "
+               "glshader name=aux-keystone ! %1 "
+               "aux-tee. ! queue max-size-buffers=2 max-size-bytes=0 max-size-time=0 leaky=downstream ! "
+               "glshader name=aux-ndi-keystone ! %2").arg(screenSink, ndiSink);
+  } else if (!screenSink.isEmpty()) {
+    tail = QStringLiteral("glshader name=aux-keystone ! %1").arg(screenSink);
+  } else if (ndi) {
+    tail = QStringLiteral("glshader name=aux-ndi-keystone ! %1").arg(ndiSink);
+  } else {
+    tail = QStringLiteral("glshader name=aux-keystone ! fakesink name=aux-sink sync=true async=false");
   }
   outputWidth_ = width;
   outputHeight_ = height;
@@ -413,8 +434,8 @@ QString AuxOutputDeck::outputVideoDescription() {
       "appsrc name=aux-video-src is-live=true format=time do-timestamp=false block=false "
       "max-buffers=4 leaky-type=downstream min-latency=%1 ! "
       "queue max-size-buffers=3 max-size-bytes=0 max-size-time=0 leaky=downstream ! "
-      "glupload ! glcolorconvert ! glshader name=aux-keystone ! %2")
-      .arg(kOutputHeadroom).arg(sink);
+      "glupload ! glcolorconvert ! %2")
+      .arg(kOutputHeadroom).arg(tail);
 }
 
 QString AuxOutputDeck::outputAudioDescription() const {
@@ -459,14 +480,14 @@ bool AuxOutputDeck::buildOutput() {
   if (!pipeline) return false;
   gst_element_set_name(pipeline, QStringLiteral("aux-output-%1").arg(index_ + 2).toUtf8().constData());
   gst_pipeline_use_clock(GST_PIPELINE(pipeline), systemClock());
-  if (config_.target == AuxOutputTarget::Ndi) {
-    if (GstElement *ndi = gst_bin_get_by_name(GST_BIN(pipeline), "aux-sink")) {
-      g_object_set(ndi, "ndi-name", config_.ndiName.toUtf8().constData(), nullptr);
-      gst_object_unref(ndi);
-    }
+  if (GstElement *ndi = gst_bin_get_by_name(GST_BIN(pipeline), "aux-ndi-sink")) {
+    g_object_set(ndi, "ndi-name", config_.ndiName.toUtf8().constData(), nullptr);
+    gst_object_unref(ndi);
   }
   shader_ = gst_bin_get_by_name(GST_BIN(pipeline), "aux-keystone");
   if (shader_) g_object_set(shader_, "fragment", keystoneGlslFragment(), nullptr);
+  ndiShader_ = gst_bin_get_by_name(GST_BIN(pipeline), "aux-ndi-keystone");
+  if (ndiShader_) g_object_set(ndiShader_, "fragment", keystoneGlslFragment(), nullptr);
   audioVolume_ = gst_bin_get_by_name(GST_BIN(pipeline), "aux-volume");
   if (audioVolume_) g_object_set(audioVolume_, "mute", blank_ ? TRUE : FALSE, nullptr);
   applyVolume();
@@ -585,6 +606,10 @@ void AuxOutputDeck::destroyOutput() {
   if (shader_) {
     gst_object_unref(shader_);
     shader_ = nullptr;
+  }
+  if (ndiShader_) {
+    gst_object_unref(ndiShader_);
+    ndiShader_ = nullptr;
   }
   if (audioVolume_) {
     gst_object_unref(audioVolume_);
@@ -940,8 +965,9 @@ void AuxOutputDeck::sourceSeek(AuxSource &source, qint64 positionMs, bool flush)
   }
 }
 
-void AuxOutputDeck::setCrosshatch(bool enabled) {
+void AuxOutputDeck::setCrosshatch(bool enabled, bool ndi) {
   crosshatch_ = enabled;
+  crosshatchNdi_ = ndi;
   if (enabled) (void)ensureOutput();
   applyKeystoneUniforms();
   refreshOutputPicture();
@@ -963,22 +989,37 @@ GstBusSyncReply AuxOutputDeck::busSync(GstBus *, GstMessage *message, gpointer d
 }
 
 void AuxOutputDeck::applyKeystoneUniforms() {
-  if (!shader_) return;
-  const auto h = keystoneOutputToSource(config_.keystone);
-  const bool black = (blank_ || black_) && !crosshatch_;
-  GstStructure *uniforms = gst_structure_new("uniforms",
-      "h00", G_TYPE_FLOAT, h[0], "h01", G_TYPE_FLOAT, h[1], "h02", G_TYPE_FLOAT, h[2],
-      "h10", G_TYPE_FLOAT, h[3], "h11", G_TYPE_FLOAT, h[4], "h12", G_TYPE_FLOAT, h[5],
-      "h20", G_TYPE_FLOAT, h[6], "h21", G_TYPE_FLOAT, h[7], "h22", G_TYPE_FLOAT, h[8],
-      "hatch", G_TYPE_FLOAT, crosshatch_ ? 1.0F : 0.0F,
-      "blank", G_TYPE_FLOAT, black ? 1.0F : 0.0F,
-      "fade", G_TYPE_FLOAT, crosshatch_ ? 0.0F : float(ftb_), nullptr);
-  g_object_set(shader_, "uniforms", uniforms, nullptr);
-  gst_structure_free(uniforms);
+  // The crosshatch shows only on the picture being adjusted (an NDI
+  // receiver may be on air while the display is set up, and the reverse).
+  const auto apply = [&](GstElement *shader, const KeystoneCorners &corners) {
+    if (!shader) return;
+    const bool hatch = crosshatch_ && (shader == ndiShader_ ? (crosshatchNdi_ || !shader_) : !crosshatchNdi_);
+    const bool black = (blank_ || black_) && !hatch;
+    const auto h = keystoneOutputToSource(corners);
+    GstStructure *uniforms = gst_structure_new("uniforms",
+        "h00", G_TYPE_FLOAT, h[0], "h01", G_TYPE_FLOAT, h[1], "h02", G_TYPE_FLOAT, h[2],
+        "h10", G_TYPE_FLOAT, h[3], "h11", G_TYPE_FLOAT, h[4], "h12", G_TYPE_FLOAT, h[5],
+        "h20", G_TYPE_FLOAT, h[6], "h21", G_TYPE_FLOAT, h[7], "h22", G_TYPE_FLOAT, h[8],
+        "hatch", G_TYPE_FLOAT, hatch ? 1.0F : 0.0F,
+        "blank", G_TYPE_FLOAT, black ? 1.0F : 0.0F,
+        "fade", G_TYPE_FLOAT, hatch ? 0.0F : float(ftb_), nullptr);
+    g_object_set(shader, "uniforms", uniforms, nullptr);
+    gst_structure_free(uniforms);
+  };
+  apply(shader_, config_.keystone);
+  // An output without a display (1.38: target NDI) keeps using `keystone`
+  // when no NDI keystone is given (the tests and older callers).
+  apply(ndiShader_, shader_ ? config_.ndiKeystone : (config_.ndiKeystone.isIdentity() ? config_.keystone : config_.ndiKeystone));
 }
 
 void AuxOutputDeck::setKeystone(const KeystoneCorners &corners) {
   config_.keystone = corners;
+  applyKeystoneUniforms();
+  if (state_ != State::Playing) refreshOutputPicture();
+}
+
+void AuxOutputDeck::setNdiKeystone(const KeystoneCorners &corners) {
+  config_.ndiKeystone = corners;
   applyKeystoneUniforms();
   if (state_ != State::Playing) refreshOutputPicture();
 }

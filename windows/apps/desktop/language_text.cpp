@@ -2540,7 +2540,7 @@ constexpr auto kUiTextIds = std::to_array<const char *>({
     QT_TRID_NOOP("settings.meter.alignment.ebu"),
     //% "Sound pressure at the reference level"
     QT_TRID_NOOP("settings.meter.spl"),
-    //% "Each meter shows its level in the selected unit below the bars, and the white line marks the reference level (the loudness target in LUFS/LKFS). Fader values stay in dB because they are gain changes, not levels."
+    //% "Each meter shows its level in the selected unit below the bars, and the white line marks the reference level (the loudness target in LUFS/LKFS). Fader values stay in dB because they are gain changes, not levels. VU moves slowly on the average level (about 300 ms), with 0 VU at the reference level; the lamp at the top lights when a peak goes above the permitted maximum."
     QT_TRID_NOOP("settings.meter.description"),
     // VidDeck input control window.
     // VidDeck preview guides.
@@ -2565,6 +2565,91 @@ constexpr auto kUiTextIds = std::to_array<const char *>({
     //% "Center Mark"
     QT_TRID_NOOP("menu.view.guides.center"),
     QT_TRID_NOOP("menu.view.guides.adaptive"),
+    // VidDeck 1.36.12: counters on the ON AIR preview.
+    //% "ON AIR Preview: Timecode"
+    QT_TRID_NOOP("menu.view.guides.counter_tc"),
+    //% "ON AIR Preview: Remaining Time"
+    QT_TRID_NOOP("menu.view.guides.counter_remain"),
+    //% "ON AIR Preview: Total Remaining"
+    QT_TRID_NOOP("menu.view.guides.counter_total"),
+    //% "ON AIR Preview: Same as REMAIN TIMER"
+    QT_TRID_NOOP("menu.view.guides.counter_timer"),
+    //% "REMAIN"
+    QT_TRID_NOOP("preview.counter.remain"),
+    //% "TOTAL"
+    QT_TRID_NOOP("preview.counter.total"),
+    // VidDeck 1.38.0: preview output.
+    //% "Preview Output"
+    QT_TRID_NOOP("settings.navigation.preview_output"),
+    //% "Shows the ON AIR picture with the preview counters full screen on PC screens and/or sends it as its own NDI source, at the same frame rate and resolution as OUT 1. The counters are the ones ticked in View > Preview Guides. No audio is sent."
+    QT_TRID_NOOP("settings.preview_output.description"),
+    //% "Screens"
+    QT_TRID_NOOP("settings.preview_output.screens"),
+    //% " (in use by the Controller or OUT 1)"
+    QT_TRID_NOOP("settings.preview_output.screen_in_use"),
+    //% "Show guides"
+    QT_TRID_NOOP("settings.preview_output.guides"),
+    //% "A ticked screen shows the preview full screen. Screens used by the Controller or OUT 1 cannot be chosen; if one of them moves there later, the preview leaves that screen."
+    QT_TRID_NOOP("settings.preview_output.screen_note"),
+    //% "NDI"
+    QT_TRID_NOOP("settings.preview_output.ndi"),
+    //% "Send as NDI"
+    QT_TRID_NOOP("settings.preview_output.ndi_enabled"),
+    //% "NDI source name"
+    QT_TRID_NOOP("settings.preview_output.ndi_name"),
+    //% "The NDI add-on is not installed."
+    QT_TRID_NOOP("settings.preview_output.ndi_no_addon"),
+    //% "Off"
+    QT_TRID_NOOP("settings.preview_output.ndi_off"),
+    //% "Error: %1"
+    QT_TRID_NOOP("settings.preview_output.ndi_error"),
+    //% "Sending as \"%1\" (%2 frames)"
+    QT_TRID_NOOP("settings.preview_output.ndi_running"),
+    //% "Starting…"
+    QT_TRID_NOOP("settings.preview_output.ndi_starting"),
+    // VidDeck 1.39.0: NDI destinations (ndi_outputs.h).
+    //% "None"
+    QT_TRID_NOOP("ndi_outputs.none"),
+    //% "%1 (used by %2)"
+    QT_TRID_NOOP("ndi_outputs.used_by"),
+    //% "ON AIR (OUT 1)"
+    QT_TRID_NOOP("ndi_outputs.source.on_air"),
+    //% "Preview Output"
+    QT_TRID_NOOP("ndi_outputs.source.preview"),
+    //% "NDI destination"
+    QT_TRID_NOOP("ndi_outputs.destination"),
+    //% "NDI destinations are added, renamed and removed in Settings > NDI."
+    QT_TRID_NOOP("ndi_outputs.managed_note"),
+    //% "NDI destinations"
+    QT_TRID_NOOP("ndi_outputs.list_group"),
+    //% "Each destination is one NDI source on the network, under this name. Double-click a name to rename it."
+    QT_TRID_NOOP("ndi_outputs.list_note"),
+    //% "Add…"
+    QT_TRID_NOOP("ndi_outputs.add"),
+    //% "Rename…"
+    QT_TRID_NOOP("ndi_outputs.rename"),
+    //% "Remove"
+    QT_TRID_NOOP("ndi_outputs.remove"),
+    //% "NDI source name:"
+    QT_TRID_NOOP("ndi_outputs.name_prompt"),
+    //% "Enter a name (up to 200 characters) that no other destination uses."
+    QT_TRID_NOOP("ndi_outputs.name_invalid"),
+    //% "\"%1\" is used by %2. If you remove it, %2 stops sending NDI. Remove it?"
+    QT_TRID_NOOP("ndi_outputs.remove_confirm"),
+    //% "Outputs"
+    QT_TRID_NOOP("ndi_outputs.assign_group"),
+    //% "Choose the destination each output sends to. A destination serves one output: choosing it for another output takes it from the first. The same choice is in Settings > Multi-Output and Settings > Preview Output. OUT 2 / OUT 3 send NDI together with their display."
+    QT_TRID_NOOP("ndi_outputs.assign_note"),
+    //% "Not sending"
+    QT_TRID_NOOP("ndi_outputs.unassigned"),
+    //% "Sends while multi-output and this output are on."
+    QT_TRID_NOOP("ndi_outputs.aux_state"),
+    //% "ON AIR (OUT 1) details"
+    QT_TRID_NOOP("ndi_outputs.on_air_group"),
+    //% "ON AIR has no NDI destination."
+    QT_TRID_NOOP("ndi_outputs.on_air_off"),
+    //% "Display"
+    QT_TRID_NOOP("multi_output.display"),
     // VidDeck 1.15: Stream Deck.
     //% "Mute the ON AIR clip (toggle)"
     QT_TRID_NOOP("midi.ToggleItemMute"),

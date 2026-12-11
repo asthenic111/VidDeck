@@ -93,6 +93,8 @@ public:
   // the Multi-Output settings; choosing a display shows the window again).
   void setAuxScreen(int deck, const QString &screen);
   void setAuxFitAspect(int deck, bool fit);
+  // VidDeck 1.39.0: Settings > NDI changed (destinations or assignments).
+  void reloadNdiDestinations();
   QString deckTargetLabel(int deck) const;  // e.g. "DISPLAY2", "NDI"
   // The clip of aux deck `deck` (0 = OUT2, 1 = OUT3) in the row of main
   // clip `rowItem` (0 = empty cell).
@@ -129,7 +131,9 @@ private:
     QComboBox *screen = nullptr;
     QLabel *scalingLabel = nullptr; // VidDeck 1.29: Monitor target aspect
     QComboBox *scaling = nullptr;
-    QLineEdit *ndiName = nullptr;
+    QLineEdit *ndiName = nullptr;        // unused since 1.39.0
+    QLabel *ndiLabel = nullptr;          // VidDeck 1.39.0
+    QComboBox *ndiDestination = nullptr; // Settings > NDI list
     QCheckBox *audioEnabled = nullptr;
     QComboBox *audioDevice = nullptr;
     QCheckBox *sync = nullptr;
@@ -177,6 +181,7 @@ private:
 
   MultiOutputHooks hooks_;
   MultiOutputConfig config_;
+  std::array<QString, kAuxOutputCount> ndiNames_; // VidDeck 1.39.0: in use
   AuxDeckRows rows_;   // derived from the model: row clip -> file
   std::array<QHash<quint64, quint64>, kAuxOutputCount> auxItems_{}; // row clip -> aux clip
   std::array<quint64, kAuxOutputCount> soloRows_{};

@@ -54,7 +54,8 @@ public:
   void setTimelinePosition(qint64 positionMs);
   QString timeDisplayText() const;
   bool isTimelineSliderDown() const;
-  void setAudioLevel(double leftPeakDb, double rightPeakDb, bool clipped);
+  void setAudioLevel(double leftPeakDb, double rightPeakDb, bool clipped,
+                     double leftRmsDb = -60.0, double rightRmsDb = -60.0);
   void setMomentaryLoudness(double lufs);
   void setInputSignalAppearance(bool active, bool clipped);
   void resetAudioPresentation();
@@ -248,6 +249,8 @@ private:
   qint64 timelineDurationMs_ = -1;
   double audioLeftPeakDb_ = -60.0;
   double audioRightPeakDb_ = -60.0;
+  double audioLeftRmsDb_ = -60.0;
+  double audioRightRmsDb_ = -60.0;
   bool audioClipped_ = false;
   bool inputSignalActive_ = false;
   bool inputSignalClipped_ = false;

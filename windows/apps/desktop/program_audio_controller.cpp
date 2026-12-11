@@ -17,7 +17,8 @@ constexpr double kMeterFloorDb = -60.0;
 bool sameAudioLevel(const DualDeckPlayer::AudioLevel &left,
                     const DualDeckPlayer::AudioLevel &right) {
   return left.leftPeakDb == right.leftPeakDb &&
-         left.rightPeakDb == right.rightPeakDb && left.clipped == right.clipped;
+         left.rightPeakDb == right.rightPeakDb && left.clipped == right.clipped &&
+         left.leftRmsDb == right.leftRmsDb && left.rightRmsDb == right.rightRmsDb;
 }
 
 } // namespace
@@ -140,13 +141,15 @@ void ProgramAudioController::updateAudioMeter() {
       !sameAudioLevel(levels.itemPostFader, lastAudioLevels_.itemPostFader)) {
     itemMeterNeedsRefresh_ = panel_->setItemMeter(
         levels.itemPostFader.leftPeakDb, levels.itemPostFader.rightPeakDb,
-        levels.itemPostFader.clipped);
+        levels.itemPostFader.clipped, levels.itemPostFader.leftRmsDb,
+        levels.itemPostFader.rightRmsDb);
   }
   if (!haveLastAudioLevels_ || masterMeterNeedsRefresh_ ||
       !sameAudioLevel(levels.masterOutput, lastAudioLevels_.masterOutput)) {
     masterMeterNeedsRefresh_ = panel_->setMasterMeter(
         levels.masterOutput.leftPeakDb, levels.masterOutput.rightPeakDb,
-        levels.masterOutput.clipped);
+        levels.masterOutput.clipped, levels.masterOutput.leftRmsDb,
+        levels.masterOutput.rightRmsDb);
   }
   // Loudness changes every 100 ms and is only shown in LUFS/LKFS mode.
   if (vtrpon::LevelDisplayNotifier::instance()->settings().unit == vtrpon::LevelUnit::Lufs &&

@@ -4,6 +4,9 @@
 #include "gpu_configuration.h"
 #include "program_frame_slot.h"
 #include "output_keystone_d3d11.h"
+#include "preview_output_d3d11.h"
+#include <memory>
+#include <vector>
 #include <QDebug>
 
 #include <gst/app/gstappsink.h>
@@ -1906,6 +1909,7 @@ public:
             != gst_d3d11_luid_to_int64(&displayTarget.adapterLuid);
         displayTarget.adapterLuid.LowPart = static_cast<DWORD>(selectedLuid);
         displayTarget.adapterLuid.HighPart = static_cast<LONG>(selectedLuid >> 32);
+        selectedAdapterLuid_ = displayTarget.adapterLuid;
         vtrpon::configureVideoDecoders(selection.adapter.luid, preferences.softwareDecoding);
 
         // VidDeck 1.23.2: the draw thread never drops sample references
@@ -1928,6 +1932,15 @@ public:
             || !createOutputPipeline()) {
             stop();
             return false;
+        }
+        {
+            // VidDeck 1.38.0: preview windows asked for before the start.
+            std::vector<ProgramGpuCompositor::PreviewTarget> pending;
+            {
+                std::scoped_lock lock(previewTargetsMutex_);
+                pending = previewTargets_;
+            }
+            if (!pending.empty()) setPreviewOutputTargets(pending);
         }
 
         const GstStateChangeReturn playRequest =
@@ -2196,6 +2209,15 @@ public:
             return false;
         }
 
+        {
+            // VidDeck 1.38.0: the draw thread has stopped; let go of the
+            // preview windows' presenters.
+            std::vector<PreviewPresenter> previews;
+            {
+                std::scoped_lock lock(previewMutex_);
+                previews.swap(previewPresenters_);
+            }
+        }
         presenter_.stop();
         renderer_.reset();
         // The output pipeline is stopped: no draw can push any more.
@@ -2239,6 +2261,66 @@ public:
         // VidDeck 1.29: output 0 was DeckLink (removed); 1 is NDI.
         if (output == 1) networkKeystone_.set(homography, enabled);
     }
+    // VidDeck 1.38.0: one presenter (own thread and swap chain, as OUT 1's)
+    // per preview window, fed from the draw thread.
+    void setPreviewOutputTargets(const std::vector<ProgramGpuCompositor::PreviewTarget> &targets)
+    {
+        {
+            std::scoped_lock lock(previewTargetsMutex_);
+            previewTargets_ = targets;
+        }
+        if (!device_ || !outputPipeline_) return;  // applied by start()
+        // Windows kept go on receiving frames while new ones start. Removed
+        // windows and failed presenters stop first (before their window is
+        // destroyed, and before a new swap chain is made for the same window).
+        std::vector<PreviewPresenter> finished;
+        std::vector<ProgramGpuCompositor::PreviewTarget> toCreate;
+        {
+            std::scoped_lock lock(previewMutex_);
+            std::vector<PreviewPresenter> kept;
+            for (auto &preview : previewPresenters_) {
+                const auto target = std::find_if(targets.begin(), targets.end(), [&](const auto &t) {
+                    return reinterpret_cast<HWND>(t.window) == preview.window;
+                });
+                if (target != targets.end() && preview.presenter && !preview.presenter->failed()) {
+                    preview.guides = target->guides;
+                    kept.push_back(std::move(preview));
+                } else {
+                    finished.push_back(std::move(preview));
+                }
+            }
+            previewPresenters_.swap(kept);
+            for (const auto &target : targets) {
+                const HWND window = reinterpret_cast<HWND>(target.window);
+                if (std::none_of(previewPresenters_.begin(), previewPresenters_.end(),
+                                 [&](const PreviewPresenter &p) { return p.window == window; }))
+                    toCreate.push_back(target);
+            }
+        }
+        finished.clear();  // stops them, off the draw thread
+        std::vector<PreviewPresenter> created;
+        for (const auto &target : toCreate) {
+            const HWND window = reinterpret_cast<HWND>(target.window);
+            if (!window || !IsWindow(window)) continue;
+            DisplayTarget display = queryDisplayForWindow(window);
+            if (!display.monitor || !display.adapterFound) {
+                qWarning() << "PREVIEW_OUTPUT display not found for window";
+                continue;
+            }
+            display.hybridPresentation = !luidEquals(display.adapterLuid, selectedAdapterLuid_);
+            display.adapterLuid = selectedAdapterLuid_;
+            auto presenter = std::make_unique<DxgiPresenter>(outputGeometry_, window);
+            if (!presenter->initializeProducer(device_, display) || !presenter->start()) {
+                qWarning() << "PREVIEW_OUTPUT presenter could not start";
+                continue;
+            }
+            created.push_back({std::move(presenter), window, target.guides});
+        }
+        std::scoped_lock lock(previewMutex_);
+        for (auto &preview : created) previewPresenters_.push_back(std::move(preview));
+        qInfo() << "PREVIEW_OUTPUT screens=" << previewPresenters_.size();
+    }
+
     void setExtraOutputCrosshatch(int output, bool enabled)
     {
         if (output == 1) networkKeystone_.setCrosshatch(enabled);
@@ -2685,6 +2767,29 @@ private:
                 (ndiMask & 1u) ? self->networkKeystone_.apply(fill, 0) : fill,
                 (ndiMask & 14u) ? self->networkKeystone_.apply(key, 1) : key, networkTimecode);
         }
+        // VidDeck 1.38.0: preview output (screens and its NDI source): OUT 1
+        // with the preview overlay, drawn here so it keeps OUT 1's frame
+        // rate. Skipped for this frame while the GUI changes the windows.
+        {
+            std::unique_lock lock(self->previewMutex_, std::try_to_lock);
+            const bool ndi = vtrpon::previewNetworkVideoGeneration() != 0;
+            if (lock && !ndi && self->previewPresenters_.empty()) {
+                self->previewNetwork_.publish(nullptr, nullptr, 0);  // frees its readback
+            } else if (lock) {
+                auto *fill = static_cast<ID3D11RenderTargetView *>(renderTarget);
+                std::array<ID3D11RenderTargetView *, 2> views{};
+                const auto view = [&](bool guides) {
+                    auto &slot = views[guides ? 1 : 0];
+                    if (!slot) slot = self->previewCompositor_.apply(fill, guides ? 1 : 0);
+                    return slot;
+                };
+                for (auto &preview : self->previewPresenters_)
+                    if (preview.presenter && !preview.presenter->failed())
+                        preview.presenter->publish(view(preview.guides), basePts);
+                self->previewNetwork_.publish(ndi ? view(vtrpon::previewOutputNdiGuides()) : nullptr,
+                                              nullptr, networkTimecode);
+            }
+        }
         self->enterDrawPhase(DrawIdle);
         return TRUE;
     }
@@ -2896,6 +3001,19 @@ private:
     GpuRenderer renderer_;
     DxgiPresenter presenter_;
     vtrpon::NetworkVideoOutput networkVideo_;
+    // VidDeck 1.38.0: preview output.
+    struct PreviewPresenter {
+        std::unique_ptr<DxgiPresenter> presenter;
+        HWND window = nullptr;
+        bool guides = false;
+    };
+    std::mutex previewMutex_;  // the draw thread only try_locks it
+    std::vector<PreviewPresenter> previewPresenters_;
+    std::mutex previewTargetsMutex_;
+    std::vector<ProgramGpuCompositor::PreviewTarget> previewTargets_;
+    LUID selectedAdapterLuid_ = {};
+    vtrpon::PreviewOutputCompositor previewCompositor_;
+    vtrpon::NetworkVideoOutput previewNetwork_{true};
     vtrpon::ExtraOutputKeystone networkKeystone_;
     // These are logical Deck A/B inputs. Their physical source pipeline can be
     // rebound while the corresponding deck is off air.
@@ -3096,6 +3214,11 @@ void ProgramGpuCompositor::setExtraOutputKeystone(int output, const std::array<f
 {
     impl_->setExtraOutputKeystone(output, homography, enabled);
 }
+void ProgramGpuCompositor::setPreviewOutputTargets(const std::vector<PreviewTarget> &targets)
+{
+    impl_->setPreviewOutputTargets(targets);
+}
+
 void ProgramGpuCompositor::setExtraOutputCrosshatch(int output, bool enabled)
 {
     impl_->setExtraOutputCrosshatch(output, enabled);

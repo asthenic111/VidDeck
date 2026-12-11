@@ -2,6 +2,8 @@
 
 #include "audio_routing_settings.h"
 #include <array>
+#include <cstdint>
+#include <vector>
 #include "video_frame_capture.h"
 
 #include <QColor>
@@ -19,6 +21,9 @@ public:
     struct AudioLevel {
         double leftPeakDb = -60.0;
         double rightPeakDb = -60.0;
+        // VidDeck 1.36.11: RMS for the VU meter.
+        double leftRmsDb = -60.0;
+        double rightRmsDb = -60.0;
         bool clipped = false;
     };
 
@@ -181,6 +186,12 @@ public:
     // Keystone of the fullscreen ON AIR output (output -> source homography).
     void setOutputKeystone(const std::array<float, 9> &homography, bool enabled);
     void setOutputCrosshatch(bool enabled);
+    // VidDeck 1.38.0: preview output windows (OUT 1 + preview overlay).
+    struct PreviewOutputWindow {
+        std::uintptr_t window = 0;
+        bool guides = false;
+    };
+    void setPreviewOutputTargets(const std::vector<PreviewOutputWindow> &windows);
     // VidDeck 1.26: keystone of the NDI program output (index 1; 0 was DeckLink).
     void setExtraOutputKeystone(int output, const std::array<float, 9> &homography, bool enabled);
     void setExtraOutputCrosshatch(int output, bool enabled);

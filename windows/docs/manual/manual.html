@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>VidDeck 1.29.0 User Manual</title>
+<title>VidDeck 1.39.2 User Manual</title>
 <style>
 @page { size: A4; margin: 18mm 16mm; }
 * { box-sizing: border-box; }
@@ -532,7 +532,7 @@ ol.steps > li { margin: 3pt 0; }
   <li><b>TAKE.</b> Press <kbd>Enter</kbd> (or keypad <kbd>Enter</kbd> with no number typed), or click <span class="ui">ON AIR</span>. The clip turns red with the <span class="ui">ON AIR</span> badge and the ON AIR monitor shows the picture (Figure 4-2). With <span class="ui">CROSSFADE</span> on, the picture crossfades; otherwise it cuts.</li>
   <li><b>Watch the time.</b> <span class="ui">REMAIN TIMER</span> counts down to Out (or ShowTime End). Click <span class="ui">Total</span> to count down to the end of a whole Next / GOTO sequence.</li>
   <li><b>Pause / continue.</b> <kbd>Space</kbd> toggles PLAY / PAUSE. A clip with START MODE PAUSE waits on its first frame until you press <kbd>Space</kbd>.</li>
-  <li><b>Next clip.</b> With <span class="ui">NEXT STANDBY</span> on, the next clip becomes the standby as soon as the new clip plays steadily. Check the standby clip, then TAKE again. While ON AIR, mouse clicks never change the standby; use the keyboard or keypad if you must change it.</li>
+  <li><b>Next clip.</b> With <span class="ui">NEXT STANDBY</span> on, the next clip becomes the standby as soon as the new clip plays steadily. Check the standby clip, then TAKE again. While ON AIR, mouse clicks never change the standby; use the keyboard or keypad if you must change it. While ON AIR the playlist keeps the ON AIR clip at the top; while a clip is in EDIT the list stays where it was, and after <span class="ui">Apply</span> it moves back to the ON AIR clip. While Filler Content is ON AIR the list also stays where it was, until a playlist clip is back ON AIR.</li>
   <li><b>End.</b> At Out the END MODE decides what happens. To end the output at once press <kbd>Esc</kbd> <kbd>Esc</kbd> (<span class="ui">OFF AIR</span>).</li>
 </ol>
 <div class="note"><b>Note</b>If you TAKE the clip that is open in EDIT before clicking Apply, VidDeck applies the EDIT settings automatically just before the TAKE, so ON AIR plays what EDIT showed.</div>
@@ -707,6 +707,8 @@ ol.steps > li { margin: 3pt 0; }
 <p><span class="ui">Set Thumb</span> uses the frame at the EDIT position as the playlist and Filler Content thumbnail (or type the time); <span class="ui">Auto Thumb</span> returns to the automatic frame (near the start, skipping black).</p>
 <h2>7.8 Preview guides</h2>
 <p><span class="ui">View &gt; Preview Guides</span> draws guides on the EDIT and/or ON AIR preview (<span class="ui">Show on EDIT Preview</span>, <span class="ui">Show on ON AIR Preview (OUT 1-3 in MULTI)</span>): 4:3, 1:1, 9:16 and 2.39:1 frames, <span class="ui">Action / Title Safe (93% / 90%)</span>, <span class="ui">Rule of Thirds</span>, <span class="ui">Center Mark</span>. In MULTI the ON AIR guides are also drawn over the OUT2 and OUT3 monitors, with the same settings as OUT1. Guides do not appear on the outputs. With <span class="ui">Invert Lines Against the Picture</span> (on by default) each line takes the inverse of the picture under it, dark on bright pictures and bright on dark ones (pure black or white near mid grey); off, the lines keep fixed colours. Inverted lines are left out of screen captures and screen sharing.</p>
+<p>The same menu also puts counters at the bottom centre of the ON AIR preview (VidDeck 1.36.12): <span class="ui">ON AIR Preview: Timecode</span>, <span class="ui">Remaining Time</span>, <span class="ui">Total Remaining</span> and <span class="ui">Same as REMAIN TIMER</span>. Each one you tick is shown in its own small box (30% black, white text) in two columns and up to two rows (Timecode and Remaining Time above, Total Remaining and Same as REMAIN TIMER below), so they do not overlap and most of the picture stays visible. The values are worked out as REMAIN TIMER does (ShowTime, playback speed, ∞ for loops); they turn red when REMAIN TIMER would. <span class="ui">Same as REMAIN TIMER</span> follows its mode button and Total switch. The counters show on OUT 1 only.</p>
+<p><span class="ui">Settings &gt; Preview Output</span> (VidDeck 1.38.0) sends the same picture out: the ON AIR picture with these counters, full screen on the PC screens you tick and/or as NDI (its <span class="ui">NDI destination</span> is one of the list in Settings &gt; NDI, 9.4). Frame rate and resolution are the same as OUT 1. <span class="ui">Show guides</span> adds the ticked guides, set per screen and for NDI. Screens used by the Controller or OUT 1 cannot be chosen. No audio is sent with the preview NDI source, and nothing is output in Audio Only projects.</p>
 
 <!-- 8 -->
 <h1 class="chapter" id="en-8">8. ON AIR</h1>
@@ -740,7 +742,7 @@ ol.steps > li { margin: 3pt 0; }
   <li>Display: <span class="ui">View &gt; Fullscreen &gt; Display Destination Window</span> or <kbd>Alt</kbd>+<kbd>W</kbd>. <span class="ui">Always on Top</span> needs separate displays for ON AIR and the Controller.</li>
   <li>Display <span class="ui">None (Controller only)</span>: the Player is not shown, only the Controller (the ON AIR monitor works as usual). Use it to prepare playlists on a computer without an output display. It is saved, so VidDeck also starts without the Player; choosing a display shows it again. NDI output is not affected.</li>
   <li><span class="ui">Fullscreen aspect ratio</span> (Settings &gt; Video Output, or <span class="ui">View &gt; Fullscreen &gt; Fullscreen aspect ratio</span>): <span class="ui">Stretch to the display</span> or <span class="ui">Keep 16:9 (black bars)</span> for 16:10, 4:3 or ultrawide displays.</li>
-  <li>While multi-output is in use (9.2), <span class="ui">View &gt; Fullscreen</span> has one submenu per output. <span class="ui">Output 1</span> holds Always on Top, Minimize, Display Destination Window and Fullscreen aspect ratio. <span class="ui">Output 2</span> / <span class="ui">Output 3</span> (with the target in brackets) hold the same items for an output shown on a display; their display can also be <span class="ui">None (Controller only)</span>, which keeps the output on (the MULTI 3-column playlist can be edited) but opens no window (OUT2 / OUT3 of the 4-split monitor still show the picture); an NDI output shows <span class="ui">Not shown on a display (NDI)</span>, and an output that is off shows <span class="ui">Off (turn it on in Settings &gt; Multi-Output)</span>.</li>
+  <li>While multi-output is in use (9.2), <span class="ui">View &gt; Fullscreen</span> has one submenu per output. <span class="ui">Output 1</span> holds Always on Top, Minimize, Display Destination Window and Fullscreen aspect ratio. <span class="ui">Output 2</span> / <span class="ui">Output 3</span> (with the target in brackets) hold the same items for an output shown on a display; their display can also be <span class="ui">None (Controller only)</span>, which keeps the output on (the MULTI 3-column playlist can be edited) but opens no window (OUT2 / OUT3 of the 4-split monitor still show the picture); an output that sends only NDI has display None (NDI is set in Settings &gt; NDI, 9.4), and an output that is off shows <span class="ui">Off (turn it on in Settings &gt; Multi-Output)</span>.</li>
   <li><span class="ui">Maximum output resolution</span>: 1080p (1920 x 1080) or 4K (3840 x 2160); applies after restarting VidDeck. For 4K also set the display to 3840 x 2160 in Windows. 4K output needs a dedicated graphics card: on a PC with integrated graphics the output can stall for a fraction of a second, so use 1080p there.</li>
 </ul>
 <figure><img src="images/set_video_en.png" alt=""><figcaption>Figure 9-1 Settings &gt; Video Output</figcaption></figure>
@@ -755,25 +757,32 @@ ol.steps > li { margin: 3pt 0; }
 <h2>9.2 Multi-Output (outputs 2 and 3)</h2>
 <p><span class="ui">Settings &gt; Multi-Output</span> (or the SINGLE / MULTI button). The check box at the top, <span class="ui">Use multi-output (outputs 2 and 3; off: both are off)</span>, turns multi-output on: outputs 2 and 3 then play their own decks. While it is off, outputs 2 and 3 are off even if each of them is turned on with <span class="ui">Use</span>.</p>
 <ul>
-  <li><span class="ui">Output to</span>: <span class="ui">Monitor (fullscreen)</span> or <span class="ui">NDI</span>. For a monitor, choose the display and the <span class="ui">Fullscreen aspect ratio</span> (<span class="ui">Stretch to the display</span> / <span class="ui">Keep 16:9 (black bars)</span>), as for output 1 in Settings &gt; Video Output; both can also be changed in <span class="ui">View &gt; Fullscreen</span> (9.1). <span class="ui">Output the deck audio</span> also plays the deck's sound on an audio device.</li>
+  <li><span class="ui">Display</span> and <span class="ui">NDI destination</span> (VidDeck 1.39.0: both can be used at the same time). For the display choose the screen, or <span class="ui">None (Controller only)</span> for no window, and the <span class="ui">Fullscreen aspect ratio</span> (<span class="ui">Stretch to the display</span> / <span class="ui">Keep 16:9 (black bars)</span>), as for output 1 in Settings &gt; Video Output; both can also be changed in <span class="ui">View &gt; Fullscreen</span> (9.1). <span class="ui">NDI destination</span> is one of the list in Settings &gt; NDI (9.4), or <span class="ui">None</span>. <span class="ui">Output the deck audio</span> also plays the deck's sound on an audio device.</li>
   <li><span class="ui">Sync with ON AIR</span> on: TAKE, PLAY, PAUSE, seek and OFF AIR follow ON AIR, and the file assigned to the ON AIR clip plays (empty = black). Off: operate the deck with its own buttons.</li>
   <li>Assign files with the multi-output bar under the playlist (<span class="ui">Choose file…</span>, drop a file, <span class="ui">Same as ON AIR</span>, <span class="ui">Black</span>) or the clip context menu. Assigned clips show OUT2 / OUT3 badges.</li>
   <li>In MULTI the ON AIR monitor is split into four: OUT1 top left, OUT2 top right, OUT3 bottom left, each picture using its whole quadrant with nothing drawn over it. The fourth quadrant shows a small map of where OUT1 / OUT2 / OUT3 are. For clips of a MULTI row, START and END MODE also decide what is shown before and after the clip runs (6.4).</li>
   <li>The OUT2 / OUT3 counters under the REMAIN TIMER work like OUT1's: they follow its remaining / elapsed / source timecode switch, turn red in the last 5 seconds, count ShowTime (minus before Start, plus in red after End), and show <span class="ui">ERROR</span> when the clip cannot be played. <span class="ui">FTB</span> and the master <span class="ui">MUTE</span> also apply to outputs 2 and 3 (picture and deck audio).</li>
 </ul>
-<figure><img src="images/multiout_en.png" alt=""><figcaption>Figure 9-2 Settings &gt; Multi-Output: output 1 is the fullscreen ON AIR output; outputs 2 and 3 each have their own deck</figcaption></figure>
+<figure><img src="images/multiout_en.png" alt=""><figcaption>Figure 9-2 Settings &gt; Multi-Output: output 1 is the fullscreen ON AIR output; outputs 2 and 3 each have their own deck, display and NDI destination</figcaption></figure>
 <p class="lead"><b>Use outputs 2 and 3</b></p>
 <ol>
   <li>Open <span class="ui">Settings &gt; Multi-Output</span> (or click <span class="ui">SINGLE</span>) and turn on <span class="ui">Use multi-output (outputs 2 and 3; off: both are off)</span>.</li>
-  <li>For each output turn on <span class="ui">Use</span>, choose <span class="ui">Output to</span> and the display (with its aspect ratio) or the NDI name, and, if the output needs sound, <span class="ui">Output the deck audio</span> with its device.</li>
+  <li>For each output turn on <span class="ui">Use</span>, choose the display (with its aspect ratio) and/or the NDI destination, and, if the output needs sound, <span class="ui">Output the deck audio</span> with its device.</li>
   <li>With <span class="ui">Sync with ON AIR</span> on, assign a file to each clip with <span class="ui">Assign File...</span> (or <span class="ui">Clear Assignment</span> for black). The file plays whenever that clip is ON AIR.</li>
   <li>With <span class="ui">Sync with ON AIR</span> off, use the deck's own <span class="ui">TAKE</span>, <span class="ui">PLAY</span>, <span class="ui">PAUSE</span> and <span class="ui">BLACK</span>.</li>
 </ol>
 <h2>9.3 Keystone</h2>
-<p><span class="ui">Settings &gt; Keystone</span> lists every screen and the NDI output. Each monitor keeps its own four-corner correction, used by whichever output is on it. Drag the corners or type positions in %; <span class="ui">Size (aspect locked)</span> scales the corrected picture about its centre. While adjusting, a crosshatch is shown on that screen. The ON AIR monitor is not corrected.</p>
+<p><span class="ui">Settings &gt; Keystone</span> lists every screen and every NDI output: OUT 1's NDI, and the NDI destination of OUT 2 / OUT 3 (shown as <span class="ui">NDI</span> and its name while one is chosen). Each monitor keeps its own four-corner correction, used by whichever output is on it; the NDI picture of OUT 2 / OUT 3 has a correction of its own, separate from its display (VidDeck 1.39.0). Drag the corners or type positions in %; <span class="ui">Size (aspect locked)</span> scales the corrected picture about its centre. While adjusting, a crosshatch is shown only on the picture being adjusted (that screen, or that NDI picture), so an NDI receiver on air does not get it while a display is set up. The ON AIR monitor is not corrected.</p>
 <figure><img src="images/keystone_en.png" alt=""><figcaption>Figure 9-3 Keystone: one entry per screen and for the NDI output</figcaption></figure>
 <h2>9.4 NDI® output <span class="small">(Network Video add-on)</span></h2>
-<p>Settings &gt; NDI (shown when the add-on is installed): <span class="ui">Enable NDI output</span>, <span class="ui">Source name</span>, and the output video: <span class="ui">Composite</span> (with background), <span class="ui">Fill</span>, <span class="ui">Key</span>, <span class="ui">Alpha</span>. Audio is the ON AIR stereo mix, or up to 16 channels when an extra output in Audio Channels uses <span class="ui">NDI (main NDI output)</span>.</p>
+<p>Settings &gt; NDI (shown when the add-on is installed) manages every NDI output (VidDeck 1.39.0):</p>
+<ul>
+  <li><span class="ui">NDI destinations</span>: the list of NDI source names. <span class="ui">Add…</span>, <span class="ui">Rename…</span> (or double-click) and <span class="ui">Remove</span>. Each destination is one NDI source on the network.</li>
+  <li><span class="ui">Outputs</span>: ON AIR (OUT 1), Preview Output, OUT 2 and OUT 3 each choose one destination or <span class="ui">None</span>, with its state. A destination serves one output: choosing it for another output takes it from the first. The same choice is in Settings &gt; Multi-Output and Settings &gt; Preview Output. OUT 2 / OUT 3 send while multi-output and that output are on, together with their display.</li>
+  <li>The names used before 1.39.0 are moved into the list on the first start, with what was on. An OUT 2 / OUT 3 that sent only NDI keeps sending, with display <span class="ui">None</span>.</li>
+  <li>A destination combo changes only after you click it: scrolling the page with the mouse wheel over it does not change an output's destination (VidDeck 1.39.1).</li>
+</ul>
+<p>For ON AIR, the output video: <span class="ui">Composite</span> (with background), <span class="ui">Fill</span>, <span class="ui">Key</span>, <span class="ui">Alpha</span>. Audio is the ON AIR stereo mix, or up to 16 channels when an extra output in Audio Channels uses <span class="ui">NDI (main NDI output)</span>.</p>
 <p class="note"><b>Firewall.</b> NDI receivers on other PCs need VidDeck to be allowed through the firewall, including the firewall of security software such as ESET. If the receiver lists the source but shows no picture, allow <code>%LOCALAPPDATA%\Programs\VidDeck\viddeck.exe</code> there. Some security software blocks it again after a VidDeck update: check NDI on the receiver after every update, before the show.</p>
 <h2>9.5 Test patterns</h2>
 <p>The <span class="ui">Test Pattern</span> menu adds a registered test pattern (e.g. SMPTE HD Color Bars); the list is edited in Settings &gt; Test Pattern.</p>
@@ -816,7 +825,7 @@ ol.steps > li { margin: 3pt 0; }
   <li>Play a test tone (for example the bundled 1 kHz stereo check) and confirm every channel on the meters and on the real outputs.</li>
 </ol>
 <h2>10.3 Meters</h2>
-<p>Settings &gt; Audio OUTPUT &gt; <span class="ui">Level Meters</span>: unit (dBFS, dBu, dBV, dBm, dB SPL, LUFS), reference (-20 dBFS = +4 dBu SMPTE/ARIB, or -18 dBFS = 0 dBu EBU R68) and SPL at reference. Faders stay in dB.</p>
+<p>Settings &gt; Audio OUTPUT &gt; <span class="ui">Level Meters</span>: unit (dBFS, dBu, dBV, dBm, dB SPL, LUFS, VU), reference (-20 dBFS = +4 dBu SMPTE/ARIB, or -18 dBFS = 0 dBu EBU R68) and SPL at reference. Faders stay in dB. <b>VU</b> (VidDeck 1.36.11) moves slowly on the average (RMS) level like a VU meter (about 300 ms), with 0 VU at the reference level: green up to 0 VU, yellow up to the permitted maximum and red above it (VidDeck 1.39.1); the lamp at the top of each meter lights when a peak goes above the permitted maximum (-10 dBFS SMPTE / -9 dBFS EBU), which the slow needle would miss.</p>
 
 <!-- 11 -->
 <h1 class="chapter" id="en-11">11. External control</h1>
@@ -1014,9 +1023,9 @@ ol.steps > li { margin: 3pt 0; }
 <tr><td>ON AIR Settings</td><td>Allow the same clip to be taken ON AIR again; Show playback-rate buttons; Disable the FTB button; Toggle ON AIR and OFF AIR with one button</td></tr>
 <tr><td>Test Pattern</td><td>Files listed in the Test Pattern menu (add, remove, order, restore bundled items)</td></tr>
 <tr><td rowspan="4">VIDEO</td><td>Video Output</td><td>Fullscreen display (None = Controller only), Maximum output resolution, Fullscreen aspect ratio; GPU: Rendering GPU, Use software video decoding, Give playout priority over other applications</td></tr>
-<tr><td>Multi-Output</td><td>Use multi-output; outputs 2 and 3: Use, Output to (monitor with aspect ratio, or NDI), deck audio, Sync with ON AIR (9.2)</td></tr>
+<tr><td>Multi-Output</td><td>Use multi-output; outputs 2 and 3: Use, display (with aspect ratio), NDI destination, deck audio, Sync with ON AIR (9.2)</td></tr>
 <tr><td>Keystone</td><td>Four-corner correction per screen and for the NDI output (9.3)</td></tr>
-<tr><td>NDI*</td><td>NDI output, source name, Composite / Fill / Key / Alpha</td></tr>
+<tr><td>NDI*</td><td>NDI destinations (list), which output sends to which, ON AIR Composite / Fill / Key / Alpha (9.4)</td></tr>
 <tr><td rowspan="2">AUDIO</td><td>Audio OUTPUT</td><td>ON AIR / EDIT PFL devices, fallback, follow the default device, Level Meters</td></tr>
 <tr><td>Audio Channels</td><td>16CH Mixer, Output Routing, extra outputs, delays (10.2)</td></tr>
 <tr><td rowspan="5">CONTROL &amp; INTEGRATION</td><td>Shortcut Keys</td><td>Two keys per action</td></tr>
@@ -1522,7 +1531,7 @@ ol.steps > li { margin: 3pt 0; }
   <li><b>TAKE。</b><kbd>Enter</kbd>（または数字を打たずにテンキーの <kbd>Enter</kbd>）を押すか、<span class="ui">オンエア</span>ボタンを押します。クリップが赤くなって<span class="ui">オンエア</span>の表示が付き、オンエアモニターに映像が出ます（図 4-2）。<span class="ui">クロスフェード</span>がオンならクロスフェード、オフならカットで切り替わります。</li>
   <li><b>時間を見る。</b><span class="ui">残り時間</span>に OUT（または ShowTime の End）までの残り時間が表示されます。<span class="ui">Total</span> を押すと、ネクスト・GOTO でつながる一連の再生の終わりまでの残り時間に切り替わります。</li>
   <li><b>止める・続ける。</b><kbd>Space</kbd> で再生／一時停止を切り替えます。開始モードが一時停止のクリップは、<kbd>Space</kbd> を押すまで最初のコマで待ちます。</li>
-  <li><b>次のクリップ。</b><span class="ui">次をスタンバイ</span>がオンなら、新しいクリップの再生が安定したところで次のクリップがスタンバイになります。スタンバイのクリップを確かめてから、もう一度 TAKE します。オンエア中はマウスのクリックでスタンバイは変わりません。変える必要があればキーボードかテンキーを使います。</li>
+  <li><b>次のクリップ。</b><span class="ui">次をスタンバイ</span>がオンなら、新しいクリップの再生が安定したところで次のクリップがスタンバイになります。スタンバイのクリップを確かめてから、もう一度 TAKE します。オンエア中はマウスのクリックでスタンバイは変わりません。変える必要があればキーボードかテンキーを使います。オンエア中のプレイリストは、オンエア中のクリップがいちばん上に来るように自動でスクロールします。EDIT にクリップが入っている間はスクロールせずその位置のままで、<span class="ui">適用</span>するとすぐオンエア中のクリップの位置へ戻ります。Filler Content をオンエアしている間も同じくその位置のままで、プレイリストのクリップがオンエアに戻ったところで追尾を再開します。</li>
   <li><b>終える。</b>OUT 点での動きは終了モードで決まります。すぐに送出を終えるときは <kbd>Esc</kbd> <kbd>Esc</kbd>（<span class="ui">オフエア</span>）を押します。</li>
 </ol>
 <div class="note"><b>メモ</b>エディットで開いたまま適用していないクリップを TAKE した場合は、TAKE の直前に自動で適用し、エディットで見たとおりにオンエアします。</div>
@@ -1697,12 +1706,14 @@ ol.steps > li { margin: 3pt 0; }
 <p><span class="ui">サムネ設定</span>でエディットの現在位置のフレームを、プレイリストと Filler Content のサムネイルにします（時刻の入力も可）。<span class="ui">自動に戻す</span>で、自動で選ばれるフレーム（先頭付近で、黒い画面を避けたもの）に戻ります。</p>
 <h2>7.8 プレビューのガイド</h2>
 <p><span class="ui">表示 &gt; プレビューのガイド</span>で、エディットやオンエアのプレビューにガイドを重ねます（<span class="ui">EDIT プレビューに表示</span>、<span class="ui">ON AIR プレビューに表示（MULTI では OUT 1〜3）</span>）。<span class="ui">4:3 の枠</span>、<span class="ui">1:1 の枠</span>、<span class="ui">9:16 の枠（縦）</span>、<span class="ui">2.39:1 の枠（シネマ）</span>、<span class="ui">アクション／タイトルセーフ（93%／90%）</span>、<span class="ui">三分割線</span>、<span class="ui">中心マーク</span>。MULTI では、オンエアのガイドを OUT2・OUT3 のモニターにも OUT1 と同じ設定で重ねます。ガイドは出力には載りません。<span class="ui">線の色を映像に合わせて反転</span>（既定でオン）では、線がその下の映像を反転した色になり、明るい映像では暗く、暗い映像では明るく見えます（中間のグレーでは黒か白）。オフにすると従来の固定色です。反転表示の線は、画面キャプチャーや画面共有には写りません。</p>
+<p>同じメニューで、ON AIR プレビューの下中央にカウンターを出せます（VidDeck 1.36.12）：<span class="ui">ON AIR プレビュー：タイムコード</span>、<span class="ui">残り時間</span>、<span class="ui">トータル時間</span>、<span class="ui">REMAIN TIMER と同じ表示</span>。チェックしたものが、それぞれ小さな枠（黒 30% の背景・白い文字）で2 列・最大 2 行（上の行にタイムコードと残り時間、下の行にトータル時間と REMAIN TIMER と同じ表示）に並ぶので重ならず、映像はほとんど隠れません。値は REMAIN TIMER と同じ計算（ShowTime・再生速度・ループ時の ∞ を含む）で、REMAIN TIMER が赤くなるときは赤くなります。<span class="ui">REMAIN TIMER と同じ表示</span>は、REMAIN TIMER のモードボタンと TOTAL の切り替えに合わせて変わります。カウンターは OUT 1 のプレビューだけに出ます。</p>
+<p><span class="ui">設定 &gt; プレビュー出力</span>（VidDeck 1.38.0）で、同じ映像を外へ出せます。ON AIR の映像にこのカウンターを重ねたものを、チェックした PC の画面に全画面で表示したり、NDI で送出したりします（<span class="ui">NDI 出力先</span>は 設定 &gt; NDI の一覧から選びます。9.4）。フレームレートと解像度は OUT 1 と同じです。<span class="ui">ガイドも表示</span>は、画面ごと・NDI ごとに選べます。コントローラーや OUT 1 が表示されている画面は選べません。プレビュー出力の NDI には音声を付けません。Audio Only のプロジェクトでは出力しません。</p>
 
 <!-- 8 -->
 <h1 class="chapter" id="ja-8">8. オンエア（ON AIR）</h1>
 <h2>8.1 送出操作と表示</h2>
 <ul>
-  <li><span class="ui">オフエア</span>（<kbd>Esc</kbd> <kbd>Esc</kbd>）で送出を終えます。<span class="ui">再生</span>／<span class="ui">一時停止</span>は <kbd>Space</kbd> で切り替えます。<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>←</kbd>／<kbd>→</kbd> で、一時停止中に 1 コマ戻し／送りします（再生中は効きません）。VidDeck 1.35.6 から、<kbd>Esc</kbd> は 1 秒以内に 2 回押したときだけオフエアします（オフエアボタン・MIDI・Stream Deck はすぐ効きます）。オンエア中は <kbd>Alt</kbd>+<kbd>W</kbd> で出力を別のディスプレイへ移せず、VidDeck の終了（<kbd>Ctrl</kbd>+<kbd>Q</kbd>、<kbd>Alt</kbd>+<kbd>F4</kbd>、ウインドウの閉じるボタン）は確認してから行います。マウスホイールでは音量は変わりません。</li>
+  <li><span class="ui">オフエア</span>（<kbd>Esc</kbd> <kbd>Esc</kbd>）で送出を終えます。<span class="ui">再生</span>／<span class="ui">一時停止</span>は <kbd>Space</kbd> で切り替えます。<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>←</kbd>／<kbd>→</kbd> で、一時停止中に 1 コマ戻し／送りします（再生中は効きません）。VidDeck 1.35.6 から、<kbd>Esc</kbd> は 1 秒以内に 2 回押したときだけオフエアします（オフエアボタン・MIDI・Stream Deck はすぐ効きます）。1 回目を押すと、画面中央に赤い枠の案内が出ます。オンエア中は <kbd>Alt</kbd>+<kbd>W</kbd> で出力を別のディスプレイへ移せず、VidDeck の終了（<kbd>Ctrl</kbd>+<kbd>Q</kbd>、<kbd>Alt</kbd>+<kbd>F4</kbd>、ウインドウの閉じるボタン）は確認してから行います。マウスホイールでは音量は変わりません。</li>
   <li><span class="ui">FTB</span>（<kbd>Shift</kbd>+<kbd>F</kbd>）で出力を黒へフェードし、もう一度で戻します。設定 &gt; オンエア設定の<span class="ui">FTBボタンを無効化</span>で隠せます。</li>
   <li>時間表示：<span class="ui">残り</span>／<span class="ui">経過</span>／<span class="ui">素材TC</span>。<span class="ui">残り時間</span>の <span class="ui">Total</span> は Map の到達点までの残り時間を表示します。</li>
   <li><span class="ui">再生速度</span>：0.5×・0.75×・1×・1.25×・1.5×・2×・3×（設定 &gt; オンエア設定で非表示にできます）。</li>
@@ -1730,7 +1741,7 @@ ol.steps > li { margin: 3pt 0; }
   <li>表示先：<span class="ui">表示 &gt; フルスクリーン &gt; 表示先ウインドウ</span>、または <kbd>Alt</kbd>+<kbd>W</kbd>。<span class="ui">常に最前面</span>はオンエアとコントローラーが別のディスプレイのときに使えます。</li>
   <li>表示先を<span class="ui">なし（コントローラーのみ）</span>にすると、プレーヤーを表示せず、コントローラーだけになります（オンエアモニターは通常どおり映ります）。出力用の画面がないパソコンで事前にプレイリストを作るときに使います。設定は保存され、次回も表示せずに起動します。ディスプレイを選び直すと元どおり表示されます。NDI の出力は変わりません。</li>
   <li><span class="ui">フルスクリーンの比率</span>（設定 &gt; ビデオアウトプット、または<span class="ui">表示 &gt; フルスクリーン &gt; フルスクリーンの比率</span>）：16:10・4:3・ウルトラワイドの画面向けに、<span class="ui">画面に合わせて引き伸ばす</span>か<span class="ui">16:9を保持（黒帯を付ける）</span>を選びます。</li>
-  <li>マルチ出力を使っている間（9.2）は、<span class="ui">表示 &gt; フルスクリーン</span>に出力ごとのサブメニューが並びます。<span class="ui">出力 1</span>には常に最前面・最小化・表示先ウインドウ・フルスクリーンの比率があります。<span class="ui">出力 2</span>／<span class="ui">出力 3</span>（かっこ内は出力先）には、画面に出す出力なら同じ項目があります。出力 2／出力 3 の表示先にも<span class="ui">なし（コントローラーのみ）</span>があり、選ぶと出力を有効のまま（MULTI の 3 列プレイリストは編集できます）ウインドウを開きません（4 分割モニターの OUT2／OUT3 には通常どおり映ります）。NDI の出力では<span class="ui">画面には表示しない出力です（NDI）</span>、オフの出力では<span class="ui">オフ（設定のマルチ出力で有効にします）</span>と表示します。</li>
+  <li>マルチ出力を使っている間（9.2）は、<span class="ui">表示 &gt; フルスクリーン</span>に出力ごとのサブメニューが並びます。<span class="ui">出力 1</span>には常に最前面・最小化・表示先ウインドウ・フルスクリーンの比率があります。<span class="ui">出力 2</span>／<span class="ui">出力 3</span>（かっこ内は出力先）には、画面に出す出力なら同じ項目があります。出力 2／出力 3 の表示先にも<span class="ui">なし（コントローラーのみ）</span>があり、選ぶと出力を有効のまま（MULTI の 3 列プレイリストは編集できます）ウインドウを開きません（4 分割モニターの OUT2／OUT3 には通常どおり映ります）。NDI だけで送る出力は表示先が「なし」です（NDI は 設定 &gt; NDI で選びます。9.4）。オフの出力では<span class="ui">オフ（設定のマルチ出力で有効にします）</span>と表示します。</li>
   <li><span class="ui">最大出力解像度</span>：1080p（1920×1080）または 4K（3840×2160）。VidDeck の再起動後に反映されます。4K では Windows 側でもディスプレイを 3840×2160 にします。4K の出力には単体のグラフィックボードが必要です。CPU 内蔵のグラフィックスの PC では出力が一瞬止まることがあるので、1080p で使ってください。</li>
 </ul>
 <figure><img src="images/set_video_ja.png" alt=""><figcaption>図 9-1 設定 &gt; ビデオアウトプット</figcaption></figure>
@@ -1745,25 +1756,32 @@ ol.steps > li { margin: 3pt 0; }
 <h2>9.2 マルチ出力（出力 2・3）</h2>
 <p><span class="ui">設定 &gt; マルチ出力</span>（または SINGLE／MULTI ボタン）で開きます。いちばん上の<span class="ui">マルチ出力を使う（オフにすると出力 2・3 も止まります）</span>をオンにすると、出力 2・3 がそれぞれのデッキで再生します。オフの間は、出力ごとに<span class="ui">使用する</span>をオンにしていても、出力 2・3 は止まっています。</p>
 <ul>
-  <li><span class="ui">出力先</span>：<span class="ui">モニター（全画面）</span>か <span class="ui">NDI</span>。モニターでは、出力 1 の設定 &gt; ビデオアウトプットと同じように、ディスプレイと<span class="ui">フルスクリーンの比率</span>（<span class="ui">画面に合わせて引き伸ばす</span>／<span class="ui">16:9を保持（黒帯を付ける）</span>）を選びます。どちらも<span class="ui">表示 &gt; フルスクリーン</span>でも変えられます（9.1）。<span class="ui">デッキの音声を出す</span>をオンにすると、デッキの音声も音声デバイスに出力します。</li>
+  <li><span class="ui">画面</span>と <span class="ui">NDI 出力先</span>（VidDeck 1.39.0 から両方を同時に使えます）。画面では、表示する画面（ウィンドウを出さないときは<span class="ui">なし（コントローラーのみ）</span>）を選び、出力 1 の設定 &gt; ビデオアウトプットと同じように、ディスプレイと<span class="ui">フルスクリーンの比率</span>（<span class="ui">画面に合わせて引き伸ばす</span>／<span class="ui">16:9を保持（黒帯を付ける）</span>）を選びます。どちらも<span class="ui">表示 &gt; フルスクリーン</span>でも変えられます（9.1）。<span class="ui">NDI 出力先</span>は、設定 &gt; NDI の一覧から選びます（9.4。送らないときは<span class="ui">なし</span>）。<span class="ui">デッキの音声を出す</span>をオンにすると、デッキの音声も音声デバイスに出力します。</li>
   <li><span class="ui">ON AIR と同期</span>がオン：TAKE・再生・一時停止・シーク・オフエアがオンエアに連動し、オンエア中のクリップに割り当てた素材を再生します（未割り当てなら黒）。オフ：そのデッキのボタンで個別に操作します。</li>
   <li>素材は、プレイリストの下のマルチ出力バー（<span class="ui">ファイルを選択…（ここにドロップも可）</span>、<span class="ui">ON AIR と同じ</span>、<span class="ui">黒</span>）か、クリップの右クリックメニューで割り当てます。割り当てたクリップには OUT2／OUT3 のバッジが付きます。</li>
   <li>MULTI ではオンエアモニターが 4 分割になります（左上 OUT1、右上 OUT2、左下 OUT3）。映像は区画いっぱいに表示し、上には何も重ねません。4 画面目に、OUT1／OUT2／OUT3 の位置を示す小さな配置図を表示します。MULTI の行のクリップでは、開始モードと終了モードが、クリップの前後に映すものも決めます（6.4）。</li>
   <li>REMAIN TIMER の下の OUT2／OUT3 のカウンターは OUT1 と同じ動きです。残り／経過／ソースタイムコードの切り替えに従い、残り 5 秒で赤くなり、ShowTime を数え（Start 前はマイナス、End 後はプラスの赤）、再生できないクリップは<span class="ui">エラー</span>と表示します。<span class="ui">FTB</span> とマスターの <span class="ui">MUTE</span> も出力 2・3（映像とデッキの音声）に効きます。</li>
 </ul>
-<figure><img src="images/multiout_ja.png" alt=""><figcaption>図 9-2 設定 &gt; マルチ出力：出力 1 はオンエアのフルスクリーン出力、出力 2・3 はそれぞれのデッキを持ちます</figcaption></figure>
+<figure><img src="images/multiout_ja.png" alt=""><figcaption>図 9-2 設定 &gt; マルチ出力：出力 1 はオンエアのフルスクリーン出力、出力 2・3 はそれぞれのデッキ・画面・NDI 出力先を持ちます</figcaption></figure>
 <p class="lead"><b>出力 2・3 を使う</b></p>
 <ol>
   <li><span class="ui">設定 &gt; マルチ出力</span>（または <span class="ui">SINGLE</span> ボタン）を開き、<span class="ui">マルチ出力を使う（オフにすると出力 2・3 も止まります）</span>をオンにします。</li>
-  <li>出力ごとに<span class="ui">使用する</span>をオンにして<span class="ui">出力先</span>と、ディスプレイ（と比率）または NDI の名前を選び、音も出すなら<span class="ui">デッキの音声を出す</span>とデバイスを選びます。</li>
+  <li>出力ごとに<span class="ui">使用する</span>をオンにして画面（と比率）と NDI 出力先を選び、音も出すなら<span class="ui">デッキの音声を出す</span>とデバイスを選びます。</li>
   <li><span class="ui">ON AIR と同期</span>がオンのときは、各クリップに<span class="ui">素材を割り当て...</span>でファイルを割り当てます（<span class="ui">割り当てを外す</span>で黒）。そのクリップがオンエアされると割り当てたファイルが再生されます。</li>
   <li><span class="ui">ON AIR と同期</span>がオフのときは、デッキの <span class="ui">TAKE</span>・<span class="ui">PLAY</span>・<span class="ui">PAUSE</span>・<span class="ui">黒</span>で操作します。</li>
 </ol>
 <h2>9.3 キーストーン</h2>
-<p><span class="ui">設定 &gt; キーストーン</span>に、すべての画面と NDI 出力が並びます。台形補正はモニターごとに保存され、その画面に出ている出力に効きます。四隅をドラッグするか位置を % で入力します。<span class="ui">サイズ（比率固定）</span>で補正後の映像を縦横比を保ったまま中心から拡大縮小します。調整中はその画面にクロスハッチを表示します。オンエアモニターには補正はかかりません。</p>
+<p><span class="ui">設定 &gt; キーストーン</span>に、すべての画面と、すべての NDI 出力（OUT 1 の NDI と、OUT 2 / OUT 3 で NDI 出力先を選んでいるときはその NDI。「NDI」と名前で表示）が並びます。台形補正はモニターごとに保存され、その画面に出ている出力に効きます。OUT 2 / OUT 3 の NDI の映像は、画面とは別に補正を持ちます（VidDeck 1.39.0）。四隅をドラッグするか位置を % で入力します。<span class="ui">サイズ（比率固定）</span>で補正後の映像を縦横比を保ったまま中心から拡大縮小します。調整中は、調整している映像（その画面、またはその NDI の映像）にだけクロスハッチを表示します。画面を調整している間に、オンエア中の NDI の受信側へクロスハッチが出ることはありません。オンエアモニターには補正はかかりません。</p>
 <figure><img src="images/keystone_ja.png" alt=""><figcaption>図 9-3 キーストーン：画面ごとと NDI 出力が並びます</figcaption></figure>
 <h2>9.4 NDI® 出力 <span class="small">（Network Video アドオン）</span></h2>
-<p>設定 &gt; NDI（アドオン導入時に表示）：<span class="ui">NDI出力を有効にする</span>、<span class="ui">ソース名</span>、<span class="ui">出力する映像</span>（Composite＝背景を含む完成映像、Fill、Key、Alpha付き）。音声はオンエアのステレオミックスです。オーディオチャンネルの追加出力の機器に <span class="ui">NDI（メインの NDI 出力に載せる）</span>を選ぶと最大 16ch になります。</p>
+<p>設定 &gt; NDI（アドオン導入時に表示）で、すべての NDI 出力をまとめて管理します（VidDeck 1.39.0）。</p>
+<ul>
+  <li><span class="ui">NDI 出力先の一覧</span>：NDI ソース名の一覧です。<span class="ui">追加…</span>、<span class="ui">名前の変更…</span>（ダブルクリックでも可）、<span class="ui">削除</span>ができます。出力先 1 つが、ネットワーク上の NDI ソース 1 つになります。</li>
+  <li><span class="ui">割り当て</span>：ON AIR（OUT 1）・プレビュー出力・OUT 2・OUT 3 のそれぞれが、出力先を 1 つ選びます（送らないときは<span class="ui">なし</span>）。状態も表示します。1 つの出力先は 1 つの出力だけが使えます（別の出力で選ぶと、元の出力からは外れます）。同じ選択は 設定 &gt; マルチ出力・プレビュー出力 にもあります。OUT 2 / OUT 3 は、マルチ出力とその出力がオンのとき、画面と同時に送ります。</li>
+  <li>1.39.0 より前に使っていた名前は、最初の起動のときに一覧へ移し、オン・オフもそのまま引き継ぎます。NDI だけで送っていた OUT 2 / OUT 3 は、表示先を<span class="ui">なし</span>にして送り続けます。</li>
+  <li>出力先の選択欄は、クリックしてから操作したときだけ変わります。ページをマウスのホイールでスクロールしても、出力先は変わりません（VidDeck 1.39.1）。</li>
+</ul>
+<p>ON AIR の<span class="ui">出力する映像</span>（Composite＝背景を含む完成映像、Fill、Key、Alpha付き）。音声はオンエアのステレオミックスです。オーディオチャンネルの追加出力の機器に <span class="ui">NDI（メインの NDI 出力に載せる）</span>を選ぶと最大 16ch になります。</p>
 <p class="note"><b>ファイアウォール</b>：ほかの PC の NDI 受信側に映すには、ファイアウォールで VidDeck を許可する必要があります。ESET などのセキュリティソフトのファイアウォールも対象です。受信側にソースは出るのに映像が出ないときは、そのファイアウォールで <code>%LOCALAPPDATA%\Programs\VidDeck\viddeck.exe</code> を許可してください。セキュリティソフトによっては、VidDeck を更新したあとにまた止めることがあります。更新のたびに、本番の前に受信側で NDI の映像を確かめてください。</p>
 <h2>9.5 テストパターン</h2>
 <p><span class="ui">テストパターン</span>メニューから登録済みのテストパターン（SMPTE HDカラーバー など）を追加します。一覧は設定 &gt; テストパターンで編集します。</p>
@@ -1806,7 +1824,7 @@ ol.steps > li { margin: 3pt 0; }
   <li>テストトーン（同梱の 1 kHz ステレオチェックなど）を流し、全チャンネルをメーターと実際の出力で確かめます。</li>
 </ol>
 <h2>10.3 レベルメーター</h2>
-<p>設定 &gt; オーディオアウトプット &gt; <span class="ui">レベルメーター</span>：<span class="ui">表示単位</span>（dBFS・dBu・dBV・dBm・dB SPL・LUFS）、<span class="ui">基準レベル</span>（−20 dBFS ＝ +4 dBu の SMPTE／ARIB、または −18 dBFS ＝ 0 dBu の EBU R68）、<span class="ui">基準レベルでの音圧</span>。フェーダーの値は dB のままです。</p>
+<p>設定 &gt; オーディオアウトプット &gt; <span class="ui">レベルメーター</span>：<span class="ui">表示単位</span>（dBFS・dBu・dBV・dBm・dB SPL・LUFS・VU）、<span class="ui">基準レベル</span>（−20 dBFS ＝ +4 dBu の SMPTE／ARIB、または −18 dBFS ＝ 0 dBu の EBU R68）、<span class="ui">基準レベルでの音圧</span>。フェーダーの値は dB のままです。<b>VU</b>（VidDeck 1.36.11）は、VU メーターと同じように平均（RMS）のレベルでゆっくり（約 300 ms）動きます。0 VU が基準レベルで、0 VU までは緑、許容最大レベルまでは黄、それより上は赤です（VidDeck 1.39.1）。針が遅いぶん瞬間的な大きな音は見えないので、ピークが許容最大レベル（SMPTE −10 dBFS／EBU −9 dBFS）を超えると、各メーターの上のランプが点きます。</p>
 
 <!-- 11 -->
 <h1 class="chapter" id="ja-11">11. 外部からの操作</h1>
@@ -2004,9 +2022,9 @@ ol.steps > li { margin: 3pt 0; }
 <tr><td>オンエア設定</td><td>オンエア中に、同じクリップのオンエアを許可する、速度変更ボタンを表示する、FTBボタンを無効化、オンエアボタンとオフエアボタンを排他（トグル）で切り替える</td></tr>
 <tr><td>テストパターン</td><td>テストパターンメニューに並ぶファイル（追加・削除・並べ替え・同梱素材を一覧に戻す）</td></tr>
 <tr><td rowspan="4">映像</td><td>ビデオアウトプット</td><td>フルスクリーンの表示先（なし＝コントローラーのみ）、最大出力解像度、フルスクリーンの比率。GPU：描画に使うGPU、動画をソフトウェアでデコードする、送出をほかのアプリより優先する</td></tr>
-<tr><td>マルチ出力</td><td>マルチ出力を使う。出力 2・3 ごとに：使用する、出力先（モニターと比率、または NDI）、デッキの音声、ON AIR と同期（9.2）</td></tr>
+<tr><td>マルチ出力</td><td>マルチ出力を使う。出力 2・3 ごとに：使用する、画面（と比率）、NDI 出力先、デッキの音声、ON AIR と同期（9.2）</td></tr>
 <tr><td>キーストーン</td><td>画面ごとと NDI 出力の四隅の補正（9.3）</td></tr>
-<tr><td>NDI*</td><td>NDI 出力、ソース名、Composite／Fill／Key／Alpha付き</td></tr>
+<tr><td>NDI*</td><td>NDI 出力先の一覧、各出力への割り当て、ON AIR の Composite／Fill／Key／Alpha付き（9.4）</td></tr>
 <tr><td rowspan="2">音声</td><td>オーディオアウトプット</td><td>オンエア／エディット PFL のデバイス、代替デバイス、既定のデバイスへの切り替え、レベルメーター</td></tr>
 <tr><td>オーディオチャンネル</td><td>16CH ミキサー、出力の割り当て、追加の出力、ディレイ（10.2）</td></tr>
 <tr><td rowspan="5">操作・連携</td><td>ショートカットキー</td><td>1 操作に 2 キーまで</td></tr>

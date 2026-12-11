@@ -275,14 +275,21 @@ QDialog#controllerSettingsDialog QToolButton[settingsRole="deckKey"]:checked {
     border-color: #2BD1BE;
 }
 
-/* Lists and tables share selection and text rules; navigation adds its marker. */
+/* Lists and tables share selection and text rules; navigation adds its marker.
+   VidDeck 1.39.1: a list or table always shows its frame (darker, like the
+   inputs), and the selected row stays marked without the focus. */
 QDialog#controllerSettingsDialog QAbstractItemView {
-    background: #252930;
+    background: #1C1F24;
     color: #FFFFFF;
-    border: 1px solid transparent;
+    border: 1px solid #4A505A;
+    border-radius: 2px;
     selection-background-color: #14857A;
     selection-color: #ffffff;
     outline: none;
+}
+QDialog#controllerSettingsDialog QAbstractItemView::item:selected:!active {
+    background: #14857A;
+    color: #ffffff;
 }
 QDialog#controllerSettingsDialog QTableWidget {
     gridline-color: #3E434C;
@@ -328,7 +335,7 @@ QDialog#controllerSettingsDialog QListWidget#settingsNavigationList:focus {
 QDialog#controllerSettingsDialog QTextEdit {
     background: #1C1F24;
     color: #FFFFFF;
-    border: 1px solid transparent;
+    border: 1px solid #4A505A;
     border-radius: 2px;
     padding: 8px;
     selection-background-color: #14857A;

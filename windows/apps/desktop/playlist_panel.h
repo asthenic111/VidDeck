@@ -139,6 +139,11 @@ private:
     int tabIndexForPlaylist(int playlistNumber) const;
     void setTileViewEnabled(bool enabled);
     void updateOnAirPlaylistTab();
+    // VidDeck 1.36.10: while ON AIR the list keeps the ON AIR clip at the
+    // top, except while a clip is in EDIT or Filler Content is ON AIR (the
+    // view stays where it was).
+    bool onAirFollowActive() const;
+    void followOnAirItem();
     void updatePlaylistNameEditor();
     void updateItemOrder(int firstRow, int lastRow = -1);
     void updateSelectionControls();

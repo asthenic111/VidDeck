@@ -4047,6 +4047,86 @@ Attach this JSON file when reporting the results to the author.</translation></m
         <source>Invert Lines Against the Picture</source>
         <translation>Invert Lines Against the Picture</translation>
     </message>
+    <message id="menu.view.guides.counter_tc">
+        <source>ON AIR Preview: Timecode</source>
+        <translation>ON AIR Preview: Timecode</translation>
+    </message>
+    <message id="menu.view.guides.counter_remain">
+        <source>ON AIR Preview: Remaining Time</source>
+        <translation>ON AIR Preview: Remaining Time</translation>
+    </message>
+    <message id="menu.view.guides.counter_total">
+        <source>ON AIR Preview: Total Remaining</source>
+        <translation>ON AIR Preview: Total Remaining</translation>
+    </message>
+    <message id="menu.view.guides.counter_timer">
+        <source>ON AIR Preview: Same as REMAIN TIMER</source>
+        <translation>ON AIR Preview: Same as REMAIN TIMER</translation>
+    </message>
+    <message id="preview.counter.remain">
+        <source>REMAIN</source>
+        <translation>REMAIN</translation>
+    </message>
+    <message id="preview.counter.total">
+        <source>TOTAL</source>
+        <translation>TOTAL</translation>
+    </message>
+    <message id="settings.navigation.preview_output">
+        <source>Preview Output</source>
+        <translation>Preview Output</translation>
+    </message>
+    <message id="settings.preview_output.description">
+        <source>Shows the ON AIR picture with the preview counters full screen on PC screens and/or sends it as its own NDI source, at the same frame rate and resolution as OUT 1. The counters are the ones ticked in View &gt; Preview Guides. No audio is sent.</source>
+        <translation>Shows the ON AIR picture with the preview counters full screen on PC screens and/or sends it as its own NDI source, at the same frame rate and resolution as OUT 1. The counters are the ones ticked in View &gt; Preview Guides. No audio is sent.</translation>
+    </message>
+    <message id="settings.preview_output.screens">
+        <source>Screens</source>
+        <translation>Screens</translation>
+    </message>
+    <message id="settings.preview_output.screen_in_use">
+        <source> (in use by the Controller or OUT 1)</source>
+        <translation> (in use by the Controller or OUT 1)</translation>
+    </message>
+    <message id="settings.preview_output.guides">
+        <source>Show guides</source>
+        <translation>Show guides</translation>
+    </message>
+    <message id="settings.preview_output.screen_note">
+        <source>A ticked screen shows the preview full screen. Screens used by the Controller or OUT 1 cannot be chosen; if one of them moves there later, the preview leaves that screen.</source>
+        <translation>A ticked screen shows the preview full screen. Screens used by the Controller or OUT 1 cannot be chosen; if one of them moves there later, the preview leaves that screen.</translation>
+    </message>
+    <message id="settings.preview_output.ndi">
+        <source>NDI</source>
+        <translation>NDI</translation>
+    </message>
+    <message id="settings.preview_output.ndi_enabled">
+        <source>Send as NDI</source>
+        <translation>Send as NDI</translation>
+    </message>
+    <message id="settings.preview_output.ndi_name">
+        <source>NDI source name</source>
+        <translation>NDI source name</translation>
+    </message>
+    <message id="settings.preview_output.ndi_no_addon">
+        <source>The NDI add-on is not installed.</source>
+        <translation>The NDI add-on is not installed.</translation>
+    </message>
+    <message id="settings.preview_output.ndi_off">
+        <source>Off</source>
+        <translation>Off</translation>
+    </message>
+    <message id="settings.preview_output.ndi_error">
+        <source>Error: %1</source>
+        <translation>Error: %1</translation>
+    </message>
+    <message id="settings.preview_output.ndi_running">
+        <source>Sending as &quot;%1&quot; (%2 frames)</source>
+        <translation>Sending as &quot;%1&quot; (%2 frames)</translation>
+    </message>
+    <message id="settings.preview_output.ndi_starting">
+        <source>Starting…</source>
+        <translation>Starting…</translation>
+    </message>
     <message id="settings.meter.title">
         <source>Level Meters</source>
         <translation>Level Meters</translation>
@@ -4072,8 +4152,8 @@ Attach this JSON file when reporting the results to the author.</translation></m
         <translation>Sound pressure at the reference level</translation>
     </message>
     <message id="settings.meter.description">
-        <source>Each meter shows its level in the selected unit below the bars, and the white line marks the reference level (the loudness target in LUFS/LKFS). Fader values stay in dB because they are gain changes, not levels.</source>
-        <translation>Each meter shows its level in the selected unit below the bars, and the white line marks the reference level (the loudness target in LUFS/LKFS). Fader values stay in dB because they are gain changes, not levels.</translation>
+        <source>Each meter shows its level in the selected unit below the bars, and the white line marks the reference level (the loudness target in LUFS/LKFS). Fader values stay in dB because they are gain changes, not levels. VU moves slowly on the average level (about 300 ms), with 0 VU at the reference level; the lamp at the top lights when a peak goes above the permitted maximum.</source>
+        <translation>Each meter shows its level in the selected unit below the bars, and the white line marks the reference level (the loudness target in LUFS/LKFS). Fader values stay in dB because they are gain changes, not levels. VU moves slowly on the average level (about 300 ms), with 0 VU at the reference level; the lamp at the top lights when a peak goes above the permitted maximum.</translation>
     </message>
     <message id="playlist.status.on_air">
         <source>ON AIR</source>
@@ -5097,5 +5177,26 @@ Right-click: Multi-Output settings.</translation></message>
     <message id="settings.navigation.keystone"><source>Keystone</source><translation>Keystone</translation></message>
     <message id="menu.view.fullscreen.output_off"><source>Off (turn it on in Settings &gt; Multi-Output)</source><translation>Off (turn it on in Settings &gt; Multi-Output)</translation></message>
     <message id="menu.view.fullscreen.not_display"><source>Not shown on a display (NDI)</source><translation>Not shown on a display (NDI)</translation></message>
+    <message id="ndi_outputs.none"><source>None</source><translation>None</translation></message>
+    <message id="ndi_outputs.used_by"><source>%1 (used by %2)</source><translation>%1 (used by %2)</translation></message>
+    <message id="ndi_outputs.source.on_air"><source>ON AIR (OUT 1)</source><translation>ON AIR (OUT 1)</translation></message>
+    <message id="ndi_outputs.source.preview"><source>Preview Output</source><translation>Preview Output</translation></message>
+    <message id="ndi_outputs.destination"><source>NDI destination</source><translation>NDI destination</translation></message>
+    <message id="ndi_outputs.managed_note"><source>NDI destinations are added, renamed and removed in Settings &gt; NDI.</source><translation>NDI destinations are added, renamed and removed in Settings &gt; NDI.</translation></message>
+    <message id="ndi_outputs.list_group"><source>NDI destinations</source><translation>NDI destinations</translation></message>
+    <message id="ndi_outputs.list_note"><source>Each destination is one NDI source on the network, under this name. Double-click a name to rename it.</source><translation>Each destination is one NDI source on the network, under this name. Double-click a name to rename it.</translation></message>
+    <message id="ndi_outputs.add"><source>Add…</source><translation>Add…</translation></message>
+    <message id="ndi_outputs.rename"><source>Rename…</source><translation>Rename…</translation></message>
+    <message id="ndi_outputs.remove"><source>Remove</source><translation>Remove</translation></message>
+    <message id="ndi_outputs.name_prompt"><source>NDI source name:</source><translation>NDI source name:</translation></message>
+    <message id="ndi_outputs.name_invalid"><source>Enter a name (up to 200 characters) that no other destination uses.</source><translation>Enter a name (up to 200 characters) that no other destination uses.</translation></message>
+    <message id="ndi_outputs.remove_confirm"><source>&quot;%1&quot; is used by %2. If you remove it, %2 stops sending NDI. Remove it?</source><translation>&quot;%1&quot; is used by %2. If you remove it, %2 stops sending NDI. Remove it?</translation></message>
+    <message id="ndi_outputs.assign_group"><source>Outputs</source><translation>Outputs</translation></message>
+    <message id="ndi_outputs.assign_note"><source>Choose the destination each output sends to. A destination serves one output: choosing it for another output takes it from the first. The same choice is in Settings &gt; Multi-Output and Settings &gt; Preview Output. OUT 2 / OUT 3 send NDI together with their display.</source><translation>Choose the destination each output sends to. A destination serves one output: choosing it for another output takes it from the first. The same choice is in Settings &gt; Multi-Output and Settings &gt; Preview Output. OUT 2 / OUT 3 send NDI together with their display.</translation></message>
+    <message id="ndi_outputs.unassigned"><source>Not sending</source><translation>Not sending</translation></message>
+    <message id="ndi_outputs.aux_state"><source>Sends while multi-output and this output are on.</source><translation>Sends while multi-output and this output are on.</translation></message>
+    <message id="ndi_outputs.on_air_group"><source>ON AIR (OUT 1) details</source><translation>ON AIR (OUT 1) details</translation></message>
+    <message id="ndi_outputs.on_air_off"><source>ON AIR has no NDI destination.</source><translation>ON AIR has no NDI destination.</translation></message>
+    <message id="multi_output.display"><source>Display</source><translation>Display</translation></message>
 </context>
 </TS>

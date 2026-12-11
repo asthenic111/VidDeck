@@ -4,6 +4,7 @@
 
 #include <cstdint>
 #include <array>
+#include <vector>
 #include <cstddef>
 #include <memory>
 #include <string>
@@ -73,6 +74,14 @@ public:
     // program outputs, and their crosshatch while it is adjusted.
     void setExtraOutputKeystone(int output, const std::array<float, 9> &homography, bool enabled);
     void setExtraOutputCrosshatch(int output, bool enabled);
+    // VidDeck 1.38.0: preview output windows (native HWNDs) that show OUT 1
+    // with the preview overlay; guides picks the overlay with guides.
+    // Called on the GUI thread; replaces the previous set.
+    struct PreviewTarget {
+        std::uintptr_t window = 0;
+        bool guides = false;
+    };
+    void setPreviewOutputTargets(const std::vector<PreviewTarget> &targets);
     std::uint64_t deckDroppedFrames(int deck) const;
     std::uint64_t renderedFrameCount() const;
 

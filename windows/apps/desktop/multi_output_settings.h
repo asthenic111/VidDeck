@@ -35,6 +35,11 @@ struct AuxOutputConfig {
   // stretch to the display, true = keep 16:9 with black bars (like
   // Settings > Video Output for output 1).
   bool fitAspect = false;
+  // VidDeck 1.39.0: in use, not saved. ndiName is the destination chosen in
+  // Settings > NDI (empty = no NDI); it is sent alongside the display. The
+  // NDI picture has its own keystone (the saved `keystone`), the display
+  // the one of its screen.
+  KeystoneCorners ndiKeystone;
   bool operator==(const AuxOutputConfig &) const = default;
 };
 

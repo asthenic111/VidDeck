@@ -4,6 +4,13 @@
 #include "addon_runtime_status_widget.h"
 #include "settings_style.h"
 #include "ndi_notice.h"
+#include "ndi_outputs.h"
+#include <QGridLayout>
+#include <QHBoxLayout>
+#include <QInputDialog>
+#include <QListWidget>
+#include <QMessageBox>
+#include <QPushButton>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QToolButton>
@@ -45,14 +52,40 @@ public:
         runtime_ = new vtrpon::AddonRuntimeStatusWidget(
             vtrpon::networkVideoAddonPath(), this);
         layout->addWidget(runtime_);
-        output_ = new QCheckBox(this); output_->setObjectName(QStringLiteral("networkVideoOutputEnabled"));
-        layout->addWidget(output_);
-        auto *form = new QFormLayout;
-        nameLabel_ = new QLabel(this);
-        vtrpon::setSettingsRole(nameLabel_, "fieldLabel");
-        name_ = new QLineEdit(this); name_->setObjectName(QStringLiteral("networkVideoOutputName"));
-        name_->setMaxLength(200); name_->setPlaceholderText(vtrpon::defaultNetworkVideoOutputName());
-        nameLabel_->setBuddy(name_); form->addRow(nameLabel_, name_); layout->addLayout(form);
+        // VidDeck 1.39.0: the NDI destinations (sender names) in one list,
+        // and which output sends to which. The same choice is in
+        // Multi-Output and Preview Output.
+        layout = vtrpon::addSettingsGroup(contentLayout, "ndi_outputs.list_group", false);
+        listNote_ = new QLabel(this); listNote_->setWordWrap(true);
+        vtrpon::setSettingsRole(listNote_, "description"); layout->addWidget(listNote_);
+        list_ = new QListWidget(this); list_->setObjectName(QStringLiteral("ndiOutputList"));
+        list_->setMinimumHeight(vtrpon::scalePx(120));
+        // VidDeck 1.39.1: the frame and the selection always show (settings.qss).
+        layout->addWidget(list_);
+        auto *listButtons = new QHBoxLayout;
+        add_ = new QPushButton(this); add_->setObjectName(QStringLiteral("ndiOutputAdd"));
+        rename_ = new QPushButton(this); rename_->setObjectName(QStringLiteral("ndiOutputRename"));
+        remove_ = new QPushButton(this); remove_->setObjectName(QStringLiteral("ndiOutputRemove"));
+        listButtons->addWidget(add_); listButtons->addWidget(rename_); listButtons->addWidget(remove_);
+        listButtons->addStretch(1); layout->addLayout(listButtons);
+        layout = vtrpon::addSettingsGroup(contentLayout, "ndi_outputs.assign_group", false);
+        assignNote_ = new QLabel(this); assignNote_->setWordWrap(true);
+        vtrpon::setSettingsRole(assignNote_, "description"); layout->addWidget(assignNote_);
+        auto *grid = new QGridLayout;
+        grid->setHorizontalSpacing(vtrpon::scalePx(16));
+        for (int i = 0; i < vtrpon::kNdiSourceCount; ++i) {
+            sourceLabels_[size_t(i)] = new QLabel(this);
+            vtrpon::setSettingsRole(sourceLabels_[size_t(i)], "fieldLabel");
+            combos_[size_t(i)] = new vtrpon::NdiDestinationCombo(vtrpon::NdiSource(i), this);
+            sourceStates_[size_t(i)] = new QLabel(this);
+            vtrpon::setSettingsRole(sourceStates_[size_t(i)], "status");
+            grid->addWidget(sourceLabels_[size_t(i)], i, 0);
+            grid->addWidget(combos_[size_t(i)], i, 1);
+            grid->addWidget(sourceStates_[size_t(i)], i, 2);
+        }
+        grid->setColumnStretch(2, 1);
+        layout->addLayout(grid);
+        layout = vtrpon::addSettingsGroup(contentLayout, "ndi_outputs.on_air_group", false);
         outputsLabel_ = new QLabel(this);
         vtrpon::setSettingsRole(outputsLabel_, "fieldLabel"); layout->addWidget(outputsLabel_);
         const std::array<const char *, 4> objects{"networkVideoCompositeEnabled", "networkVideoFillEnabled", "networkVideoKeyEnabled", "networkVideoAlphaEnabled"};
@@ -80,8 +113,13 @@ public:
         status_->setTextInteractionFlags(Qt::TextSelectableByMouse);
         layout->addWidget(status_); layout->addStretch();
         reload(); retranslate();
-        connect(output_, &QCheckBox::toggled, this, [this] { save(); });
-        connect(name_, &QLineEdit::editingFinished, this, [this] { save(); });
+        connect(add_, &QPushButton::clicked, this, [this] { addEntry(); });
+        connect(rename_, &QPushButton::clicked, this, [this] { renameEntry(); });
+        connect(list_, &QListWidget::itemDoubleClicked, this, [this] { renameEntry(); });
+        connect(remove_, &QPushButton::clicked, this, [this] { removeEntry(); });
+        connect(list_, &QListWidget::currentRowChanged, this, [this] { updateControls(); });
+        connect(vtrpon::NdiOutputsNotifier::instance(), &vtrpon::NdiOutputsNotifier::changed, this,
+                [this] { reloadList(); updateControls(); refreshStatus(); });
         for (auto *kind : kinds_) connect(kind, &QCheckBox::toggled, this, [this] { save(); });
         connect(fillFormat_, &QComboBox::currentIndexChanged, this, [this] { save(); });
         auto *timer = new QTimer(this);
@@ -90,9 +128,8 @@ public:
     }
     void reload() {
         const auto settings = vtrpon::savedNetworkVideoSettings();
-        const QSignalBlocker output(output_), name(name_);
-        output_->setChecked(settings.outputEnabled);
-        name_->setText(settings.outputName);
+        reloadList();
+        for (auto *combo : combos_) static_cast<vtrpon::NdiDestinationCombo *>(combo)->reload();
         const std::array<bool, 4> enabled{settings.compositeEnabled, settings.fillEnabled, settings.keyEnabled, settings.alphaEnabled};
         for (unsigned i = 0; i < kinds_.size(); ++i) {
             const QSignalBlocker block(kinds_[i]); kinds_[i]->setChecked(enabled[i]);
@@ -105,9 +142,17 @@ public:
         vtrpon::retranslateSettingsGroups(this);
         runtime_->retranslate();
         description_->setText(vtrpon::uiText("network_video.description"));
-        output_->setText(vtrpon::uiText("network_video.enable_output"));
-        nameLabel_->setText(vtrpon::uiText("network_video.source_name"));
-        name_->setAccessibleName(nameLabel_->text());
+        listNote_->setText(vtrpon::uiText("ndi_outputs.list_note"));
+        assignNote_->setText(vtrpon::uiText("ndi_outputs.assign_note"));
+        add_->setText(vtrpon::uiText("ndi_outputs.add"));
+        rename_->setText(vtrpon::uiText("ndi_outputs.rename"));
+        remove_->setText(vtrpon::uiText("ndi_outputs.remove"));
+        for (int i = 0; i < vtrpon::kNdiSourceCount; ++i) {
+            sourceLabels_[size_t(i)]->setText(vtrpon::ndiSourceLabel(vtrpon::NdiSource(i)));
+            combos_[size_t(i)]->setAccessibleName(sourceLabels_[size_t(i)]->text());
+            static_cast<vtrpon::NdiDestinationCombo *>(combos_[size_t(i)])->reload();
+        }
+        reloadList();
         outputsLabel_->setText(vtrpon::uiText("network_video.outputs"));
         const std::array<const char *, 4> labels{"output.on_air_composite", "output.on_air_fill", "output.on_air_key", "output.on_air_alpha"};
         for (unsigned i = 0; i < kinds_.size(); ++i) kinds_[i]->setText(vtrpon::uiText(labels[i]));
@@ -118,8 +163,88 @@ public:
         refreshStatus();
     }
 private:
+    bool onAirAssigned() const {
+        return !vtrpon::savedNdiOutputs().assignedName(vtrpon::NdiSource::OnAir).isEmpty();
+    }
+    QString selectedId() const {
+        const auto *item = list_->currentItem();
+        return item ? item->data(Qt::UserRole).toString() : QString();
+    }
+    void reloadList() {
+        const auto config = vtrpon::savedNdiOutputs();
+        const QString keep = selectedId();
+        const QSignalBlocker block(list_);
+        list_->clear();
+        for (const auto &entry : config.entries) {
+            QString text = entry.name;
+            for (int i = 0; i < vtrpon::kNdiSourceCount; ++i)
+                if (config.assigned[size_t(i)] == entry.id)
+                    text = vtrpon::uiText("ndi_outputs.used_by").arg(entry.name, vtrpon::ndiSourceLabel(vtrpon::NdiSource(i)));
+            auto *item = new QListWidgetItem(text, list_);
+            item->setData(Qt::UserRole, entry.id);
+            if (entry.id == keep) list_->setCurrentItem(item);
+        }
+        if (!list_->currentItem() && list_->count() > 0) list_->setCurrentRow(0);
+    }
+    // Asks for a name no other destination has; empty when cancelled.
+    QString askName(const vtrpon::NdiOutputsConfig &config, const QString &initial, const QString &ownId) {
+        QString name = initial;
+        for (;;) {
+            bool ok = false;
+            name = QInputDialog::getText(this, vtrpon::uiText("ndi_outputs.list_group"),
+                vtrpon::uiText("ndi_outputs.name_prompt"), QLineEdit::Normal, name, &ok).trimmed();
+            if (!ok) return {};
+            bool used = name.isEmpty() || name.size() > 200;
+            // ON AIR also sends "<name> Fill" / " Key" / " Alpha": no
+            // destination may take one of those names.
+            const std::array<QString, 4> suffixes{QString(), QStringLiteral(" Fill"), QStringLiteral(" Key"), QStringLiteral(" Alpha")};
+            for (const auto &entry : config.entries) {
+                if (entry.id == ownId) continue;
+                for (const QString &suffix : suffixes)
+                    used = used || (entry.name + suffix).compare(name, Qt::CaseInsensitive) == 0
+                                || (name + suffix).compare(entry.name, Qt::CaseInsensitive) == 0;
+            }
+            if (!used) return name;
+            QMessageBox::warning(this, vtrpon::uiText("ndi_outputs.list_group"), vtrpon::uiText("ndi_outputs.name_invalid"));
+        }
+    }
+    void addEntry() {
+        auto config = vtrpon::savedNdiOutputs();
+        const QString name = askName(config, vtrpon::uniqueNdiOutputName(config, QStringLiteral("VidDeck-NDI")), {});
+        if (name.isEmpty()) return;
+        const QString id = config.addEntry(name);
+        vtrpon::saveNdiOutputs(config);
+        for (int row = 0; row < list_->count(); ++row)
+            if (list_->item(row)->data(Qt::UserRole).toString() == id) list_->setCurrentRow(row);
+    }
+    void renameEntry() {
+        auto config = vtrpon::savedNdiOutputs();
+        const QString id = selectedId();
+        const auto *entry = config.entry(id);
+        if (!entry) return;
+        const QString name = askName(config, entry->name, id);
+        if (name.isEmpty() || name == entry->name) return;
+        for (auto &e : config.entries) if (e.id == id) e.name = name;
+        vtrpon::saveNdiOutputs(config);
+    }
+    void removeEntry() {
+        auto config = vtrpon::savedNdiOutputs();
+        const QString id = selectedId();
+        const auto *entry = config.entry(id);
+        if (!entry) return;
+        for (int i = 0; i < vtrpon::kNdiSourceCount; ++i) {
+            if (config.assigned[size_t(i)] != id) continue;
+            if (QMessageBox::question(this, vtrpon::uiText("ndi_outputs.list_group"),
+                    vtrpon::uiText("ndi_outputs.remove_confirm").arg(entry->name, vtrpon::ndiSourceLabel(vtrpon::NdiSource(i))),
+                    QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) return;
+        }
+        config.removeEntry(id);
+        vtrpon::saveNdiOutputs(config);
+    }
     void save() {
-        vtrpon::saveNetworkVideoSettings({output_->isChecked(), name_->text(),
+        const auto ndi = vtrpon::savedNdiOutputs();
+        const QString onAir = ndi.assignedName(vtrpon::NdiSource::OnAir);
+        vtrpon::saveNetworkVideoSettings({!onAir.isEmpty(), onAir,
             kinds_[0]->isChecked(), kinds_[1]->isChecked(), kinds_[2]->isChecked(), kinds_[3]->isChecked(),
             fillFormat_->currentIndex() == 1});
         if (changed) changed();
@@ -129,7 +254,8 @@ private:
         const auto state = vtrpon::networkVideoState();
         QString text;
         const std::array<QString, 4> names{vtrpon::uiText("output.on_air_composite"), vtrpon::uiText("output.on_air_fill"), vtrpon::uiText("output.on_air_key"), vtrpon::uiText("output.on_air_alpha")};
-        if (!output_->isChecked()) text = vtrpon::uiText("network_video.output_disabled");
+        refreshSourceStates();
+        if (!onAirAssigned()) text = vtrpon::uiText("ndi_outputs.on_air_off");
         else for (unsigned i = 0; i < kinds_.size(); ++i) if (kinds_[i]->isChecked()) {
             if (!text.isEmpty()) text += QLatin1Char('\n');
             const auto &output = state.outputs[i];
@@ -142,9 +268,33 @@ private:
         if (!state.error.isEmpty()) text += QLatin1Char('\n') + state.error;
         status_->setText(text);
     }
+    void refreshSourceStates() {
+        const auto config = vtrpon::savedNdiOutputs();
+        const auto onAir = vtrpon::networkVideoState();
+        const auto preview = vtrpon::previewNetworkVideoState();
+        for (int i = 0; i < vtrpon::kNdiSourceCount; ++i) {
+            QString text;
+            if (config.assignedName(vtrpon::NdiSource(i)).isEmpty()) {
+                text = vtrpon::uiText("ndi_outputs.unassigned");
+            } else if (i == int(vtrpon::NdiSource::OnAir)) {
+                const auto &composite = onAir.outputs[0];
+                text = !composite.error.isEmpty() ? vtrpon::uiText("network_video.output_error") + QStringLiteral(" ") + composite.error
+                    : vtrpon::uiText(composite.running ? "network_video.output_running" : "network_video.output_starting");
+            } else if (i == int(vtrpon::NdiSource::Preview)) {
+                text = !preview.error.isEmpty() ? vtrpon::uiText("network_video.output_error") + QStringLiteral(" ") + preview.error
+                    : vtrpon::uiText(preview.running ? "network_video.output_running" : "network_video.output_starting");
+            } else {
+                text = vtrpon::uiText("ndi_outputs.aux_state");
+            }
+            if (sourceStates_[size_t(i)]->text() != text) sourceStates_[size_t(i)]->setText(text);
+        }
+    }
     void updateControls() {
-        for (auto *kind : kinds_) kind->setEnabled(output_->isChecked());
-        fillFormat_->setEnabled(output_->isChecked() && kinds_[1]->isChecked());
+        const bool onAir = onAirAssigned();
+        rename_->setEnabled(!selectedId().isEmpty());
+        remove_->setEnabled(!selectedId().isEmpty());
+        for (auto *kind : kinds_) kind->setEnabled(onAir);
+        fillFormat_->setEnabled(onAir && kinds_[1]->isChecked());
         fillLabel_->setEnabled(fillFormat_->isEnabled());
         alphaHelp_->setVisible(kinds_[1]->isChecked() || kinds_[2]->isChecked() || kinds_[3]->isChecked());
     }
@@ -153,8 +303,11 @@ private:
     QToolButton *details_;
     QWidget *detailsBody_;
     QComboBox *fillFormat_;
-    QLabel *title_, *description_, *nameLabel_, *status_;
-    QCheckBox *output_;
-    QLineEdit *name_;
+    QLabel *title_, *description_, *status_;
+    QLabel *listNote_, *assignNote_;
+    QListWidget *list_;
+    QPushButton *add_, *rename_, *remove_;
+    std::array<QLabel *, vtrpon::kNdiSourceCount> sourceLabels_{}, sourceStates_{};
+    std::array<QComboBox *, vtrpon::kNdiSourceCount> combos_{};
     vtrpon::AddonRuntimeStatusWidget *runtime_;
 };

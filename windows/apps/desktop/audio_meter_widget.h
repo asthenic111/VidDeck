@@ -15,8 +15,13 @@ public:
 
     void setCompactStripMode(bool compact);
     void setExtendedTopRange(bool extended);
-    // Returns true while release, cell fade, or clip hold needs another sample.
-    bool setPeakLevelsDbfs(double leftPeakDb, double rightPeakDb, bool clipped);
+    // Returns true while release, cell fade, clip hold or the VU needle
+    // needs another sample. RMS drives the VU meter (VidDeck 1.36.11).
+    bool setPeakLevelsDbfs(double leftPeakDb, double rightPeakDb, bool clipped,
+                           double leftRmsDb, double rightRmsDb);
+    // VU needle position in VU (0 = alignment level), for tests.
+    double vuLeft() const;
+    double vuRight() const;
     // VidDeck: momentary loudness (ITU-R BS.1770, 400 ms) for LUFS/LKFS mode.
     void setMomentaryLoudness(double lufs);
     void clearLoudness();
@@ -46,4 +51,10 @@ private:
     double rightHoldDb_ = -60.0;
     QElapsedTimer leftHoldClock_;
     QElapsedTimer rightHoldClock_;
+    // VidDeck 1.36.11 VU needle (linear amplitude, 1.0 = full scale) and
+    // its speed; a second-order movement per IEC 60268-17.
+    double vuAmplitude_[2] = {0.0, 0.0};
+    double vuSpeed_[2] = {0.0, 0.0};
+    double vuTarget_[2] = {0.0, 0.0};
+    QElapsedTimer vuClock_;
 };

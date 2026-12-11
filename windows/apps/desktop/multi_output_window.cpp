@@ -15,6 +15,9 @@
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QDoubleSpinBox>
+#include "ndi_outputs.h"
+#include "network_video.h"
+
 #include <QDragEnterEvent>
 #include <QDropEvent>
 #include <QFrame>
@@ -55,7 +58,6 @@ constexpr int kProgramKeystoneTarget = 100;
 constexpr int kProgramNdiOutput = 1;
 // VidDeck 1.29: the target combo lists Display and NDI (DeckLink removed).
 int targetIndex(AuxOutputTarget target) { return target == AuxOutputTarget::Ndi ? 1 : 0; }
-AuxOutputTarget targetAt(int index) { return index == 1 ? AuxOutputTarget::Ndi : AuxOutputTarget::Monitor; }
 } // namespace
 
 namespace {
@@ -190,6 +192,10 @@ MultiOutputWindow::MultiOutputWindow(MultiOutputHooks hooks, QWidget *parent)
     : QWidget(parent, Qt::Window | Qt::CustomizeWindowHint | Qt::WindowTitleHint | Qt::WindowCloseButtonHint), hooks_(std::move(hooks)), config_(savedMultiOutputConfig()) {
   setObjectName(QStringLiteral("multiOutputWindow"));
   setAttribute(Qt::WA_StyledBackground, true);
+  {
+    const NdiOutputsConfig ndi = savedNdiOutputs();
+    ndiNames_ = {ndi.assignedName(NdiSource::Out2), ndi.assignedName(NdiSource::Out3)};
+  }
   for (int i = 0; i < kAuxOutputCount; ++i) {
     decks_[size_t(i)] = new AuxOutputDeck(i, this);
     connect(decks_[size_t(i)], &AuxOutputDeck::stateChanged, this, [this] { refreshStatus(); });
@@ -283,18 +289,9 @@ MultiOutputWindow::MultiOutputWindow(MultiOutputHooks hooks, QWidget *parent)
   });
   uiTimer_->start();
 
-  // 1.0.0 kept one keystone per aux output; a monitor output's keystone now
-  // belongs to its screen.
-  bool migrated = false;
-  for (AuxOutputConfig &aux : config_.aux) {
-    if (aux.target == AuxOutputTarget::Monitor && !aux.screenName.isEmpty() && !aux.keystone.isIdentity()
-        && !config_.screenKeystones.contains(aux.screenName)) {
-      config_.screenKeystones.insert(aux.screenName, aux.keystone);
-      aux.keystone = KeystoneCorners{};
-      migrated = true;
-    }
-  }
-  if (migrated) saveMultiOutputConfig(config_);
+  // 1.0.0 kept one keystone per aux output; a display's one was moved to
+  // its screen here. VidDeck 1.39.0: `keystone` is now the NDI picture's,
+  // and the move is done once with the NDI list (ndi_outputs.cpp).
   projectChanged();
   retranslateUi(); // fills the target combos before loadUi selects them
   loadUi();
@@ -328,9 +325,11 @@ QWidget *MultiOutputWindow::buildOutputColumn(int index) {
 
   auto *form = new QFormLayout;
   ui.target = new QComboBox(box);
+  // VidDeck 1.39.0: the display only; NDI is chosen below, from the list
+  // of Settings > NDI, and runs alongside the display.
+  ui.target->hide();
   ui.targetPages = new QStackedWidget(box);
   ui.screen = new QComboBox;
-  ui.ndiName = new QLineEdit;
   // VidDeck 1.29: a display output keeps 16:9 or fills the display.
   auto *monitorPage = new QWidget;
   auto *monitorLayout = new QHBoxLayout(monitorPage);
@@ -344,10 +343,13 @@ QWidget *MultiOutputWindow::buildOutputColumn(int index) {
   monitorLayout->addWidget(ui.scalingLabel);
   monitorLayout->addWidget(ui.scaling);
   ui.targetPages->addWidget(monitorPage);
-  ui.targetPages->addWidget(ui.ndiName);
   ui.targetLabel = new QLabel(box);
-  form->addRow(ui.targetLabel, ui.target);
-  form->addRow(QString(), ui.targetPages);
+  form->addRow(ui.targetLabel, ui.targetPages);
+  ui.ndiLabel = new QLabel(box);
+  ui.ndiDestination = new NdiDestinationCombo(index == 0 ? NdiSource::Out2 : NdiSource::Out3, box);
+  // Enabled without the add-on too (OUT 2 / OUT 3 use GStreamer's NDI
+  // sink), so a destination can always be taken off.
+  form->addRow(ui.ndiLabel, ui.ndiDestination);
   auto *audioRow = new QHBoxLayout;
   ui.audioEnabled = new QCheckBox(box);
   ui.audioDevice = new QComboBox(box);
@@ -405,7 +407,6 @@ QWidget *MultiOutputWindow::buildOutputColumn(int index) {
   });
   connect(ui.screen, &QComboBox::currentIndexChanged, this, changed);
   connect(ui.scaling, &QComboBox::currentIndexChanged, this, changed);
-  connect(ui.ndiName, &QLineEdit::editingFinished, this, changed);
   connect(ui.audioEnabled, &QCheckBox::toggled, this, changed);
   connect(ui.audioDevice, &QComboBox::currentIndexChanged, this, changed);
   connect(ui.sync, &QCheckBox::toggled, this, changed);
@@ -455,7 +456,6 @@ void MultiOutputWindow::loadUi() {
       ui.screen->addItem(c.screenName, c.screenName);
     ui.screen->setCurrentIndex(std::max(0, ui.screen->findData(c.screenName)));
     ui.scaling->setCurrentIndex(c.fitAspect ? 1 : 0);
-    ui.ndiName->setText(c.ndiName.isEmpty() ? QStringLiteral("VidDeck Output %1").arg(i + 2) : c.ndiName);
     ui.audioEnabled->setChecked(c.audioEnabled);
     ui.audioDevice->clear();
     ui.audioDevice->addItem(uiText("routing.system_default"), QString());
@@ -480,10 +480,9 @@ void MultiOutputWindow::saveFromUi() {
     const OutputUi &ui = ui_[size_t(i)];
     AuxOutputConfig &c = config_.aux[size_t(i)];
     c.enabled = ui.enabled->isChecked();
-    c.target = targetAt(ui.target->currentIndex());
+    c.target = AuxOutputTarget::Monitor;
     c.screenName = ui.screen->currentData().toString();
     c.fitAspect = ui.scaling->currentIndex() == 1;
-    c.ndiName = ui.ndiName->text().trimmed();
     c.audioEnabled = ui.audioEnabled->isChecked();
     c.audioDeviceId = ui.audioDevice->currentData().toString();
     c.syncWithMain = ui.sync->isChecked();
@@ -512,10 +511,25 @@ void MultiOutputWindow::setAuxFitAspect(int deck, bool fit) {
   saveFromUi();
 }
 
+void MultiOutputWindow::reloadNdiDestinations() {
+  const NdiOutputsConfig ndi = savedNdiOutputs();
+  const std::array<QString, kAuxOutputCount> names{ndi.assignedName(NdiSource::Out2),
+                                                   ndi.assignedName(NdiSource::Out3)};
+  if (names == ndiNames_) return;
+  ndiNames_ = names;
+  applyDeckConfigs();
+  refreshStatus();
+  rebuildScreenList();
+  refreshAssignBar();
+  if (hooks_.assignmentsChanged) hooks_.assignmentsChanged();
+}
+
 AuxOutputConfig MultiOutputWindow::effectiveAuxConfig(int index) const {
   if (!config_.enabled || !config_.multiDeckMode || externalVideoSuppressed_) return {};
   AuxOutputConfig c = config_.aux[size_t(index)];
-  if (c.target == AuxOutputTarget::Monitor) c.keystone = config_.screenKeystone(c.screenName);
+  c.ndiName = ndiNames_[size_t(index)];
+  c.ndiKeystone = c.keystone;  // the saved keystone is the NDI picture's
+  c.keystone = config_.screenKeystone(c.screenName);
   return c;
 }
 
@@ -617,8 +631,8 @@ void MultiOutputWindow::rebuildScreenList() {
   // NDI outputs keep their own keystone.
   for (int d = 0; d < kAuxOutputCount; ++d) {
     const AuxOutputConfig &c = config_.aux[size_t(d)];
-    if (c.target == AuxOutputTarget::Monitor) continue;
-    const QString target = QStringLiteral("NDI %1").arg(c.ndiName);
+    if (ndiNames_[size_t(d)].isEmpty()) continue;
+    const QString target = QStringLiteral("NDI %1").arg(ndiNames_[size_t(d)]);
     auto *label = new QLabel(target, screensBox_);
     QFont bold = label->font();
     bold.setBold(true);
@@ -659,7 +673,7 @@ void MultiOutputWindow::setCrosshatchFor(const QString &screen, int auxOwn, bool
     return;
   }
   if (screen.isEmpty()) {
-    if (auxOwn >= 0 && auxOwn < kAuxOutputCount) decks_[size_t(auxOwn)]->setCrosshatch(enabled);
+    if (auxOwn >= 0 && auxOwn < kAuxOutputCount) decks_[size_t(auxOwn)]->setCrosshatch(enabled, true);
     return;
   }
   if (screen == programScreen_ && hooks_.setMainCrosshatch) hooks_.setMainCrosshatch(enabled);
@@ -735,7 +749,7 @@ void MultiOutputWindow::editKeystoneTarget(const QString &screen, int auxOwn) {
     }
     if (screen.isEmpty()) {
       config_.aux[size_t(auxOwn)].keystone = corners;
-      decks_[size_t(auxOwn)]->setKeystone(corners);
+      decks_[size_t(auxOwn)]->setNdiKeystone(corners);
       return;
     }
     if (corners.isIdentity()) config_.screenKeystones.remove(screen);
@@ -1166,18 +1180,21 @@ QString MultiOutputWindow::auxChannelGains(int deck, quint64 rowItem) const {
 
 QString MultiOutputWindow::deckTargetLabel(int deck) const {
   const AuxOutputConfig &c = config_.aux[size_t(deck)];
-  switch (c.target) {
-  case AuxOutputTarget::Monitor: {
-    if (c.screenName.isEmpty()) return QStringLiteral("Monitor");
-    if (c.screenName == auxScreenNone()) return uiText("settings.video_output.display_none");
+  // VidDeck 1.39.0: the display, and "NDI" when it also sends NDI.
+  const bool ndi = !ndiNames_[size_t(deck)].isEmpty();
+  QString screen;
+  if (c.screenName.isEmpty()) {
+    screen = QStringLiteral("Monitor");
+  } else if (c.screenName == auxScreenNone()) {
+    if (ndi) return QStringLiteral("NDI");
+    return uiText("settings.video_output.display_none");
+  } else {
+    screen = c.screenName;
     const auto screens = QGuiApplication::screens();
     for (int i = 0; i < screens.size(); ++i)
-      if (screens.at(i)->name() == c.screenName) return QStringLiteral("DISPLAY%1").arg(i + 1);
-    return c.screenName;
+      if (screens.at(i)->name() == c.screenName) screen = QStringLiteral("DISPLAY%1").arg(i + 1);
   }
-  case AuxOutputTarget::Ndi: return QStringLiteral("NDI");
-  }
-  return {};
+  return ndi ? screen + QStringLiteral(" + NDI") : screen;
 }
 
 void MultiOutputWindow::setMultiDeckMode(bool on) {
@@ -1513,7 +1530,8 @@ void MultiOutputWindow::retranslateUi() {
     OutputUi &ui = ui_[size_t(i)];
     ui.title->setText(uiText("multi_output.output_title").arg(i + 2));
     ui.enabled->setText(uiText("routing.enabled"));
-    ui.targetLabel->setText(uiText("multi_output.target"));
+    ui.targetLabel->setText(uiText("multi_output.display"));
+    ui.ndiLabel->setText(uiText("ndi_outputs.destination"));
     ui.audioLabel->setText(uiText("multi_output.audio"));
     {
       const QSignalBlocker blocker(ui.target);

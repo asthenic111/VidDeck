@@ -1,5 +1,119 @@
 # Windows release notes
 
+## VidDeck 1.39.2 (2026-12-11)
+
+- Manual (English / Japanese): Keystone and NDI sections for 1.39 (NDI
+  destination of OUT 2 / OUT 3 with its own keystone, crosshatch only on
+  the picture being adjusted, destination combos and the mouse wheel), the
+  Multi-Output picture taken again (Display and NDI destination), and the
+  version on the title.
+
+## VidDeck 1.39.1 (2026-12-11)
+
+- VU meter colours: green up to 0 VU (the reference level, -20 / -18
+  dBFS), yellow up to the permitted maximum (-10 dBFS SMPTE / -9 dBFS EBU),
+  red above, as for the dB units (before: green, then red above 0 VU).
+- Settings: every list and table (NDI destinations, Test patterns,
+  Shortcuts, MIDI, add-on documents) always shows its frame on a darker
+  background, and the selected row stays marked without clicking (before,
+  the frame showed only after clicking).
+- The NDI destination combos (Settings > NDI, Multi-Output, Preview Output)
+  no longer change when the page is scrolled with the mouse wheel over
+  them; the wheel works only after clicking the combo.
+
+## VidDeck 1.39.0 (2026-12-11)
+
+- Settings > NDI manages all NDI destinations in one list (add, rename,
+  remove; each is one NDI source name) and shows which output sends to
+  which: ON AIR (OUT 1), Preview Output, OUT 2 and OUT 3 each choose one
+  destination or None. A destination serves one output; choosing it for
+  another output takes it from the first. The same choice is in Settings >
+  Multi-Output and Settings > Preview Output. The names and switches of
+  1.38 are moved into the list on the first start.
+- OUT 2 / OUT 3 send NDI together with their display (before: one or the
+  other). The display and the NDI picture each keep their own keystone. An
+  output that sent only NDI keeps doing so, with display "None".
+
+- Preview counters (Controller ON AIR preview and Preview Output): two
+  columns and up to two rows at the bottom centre (Timecode | Remaining
+  Time over Total Remaining | Same as REMAIN TIMER), all boxes the same
+  width, caption on the left and value on the right; a row with one box
+  is centred. Before, they were in one row.
+- The guides and counters on the Controller's ON AIR preview no longer
+  spill out of the window when it is resized in the 4-split view: they are
+  cut to the part of each monitor that shows, and follow at once when the
+  quadrants move.
+- The preview output's NDI source writes its start, name and errors to the
+  log (PREVIEW_NDI). New test network-video-preview (GPU frame -> preview
+  NDI source -> found and received on the same PC; skipped without the
+  add-on).
+
+## VidDeck 1.38.0 (2026-12-11)
+
+- New Settings > Preview Output: the ON AIR (OUT 1) picture with the
+  preview counters (View > Preview Guides) goes full screen to the PC
+  screens you tick, and/or to its own NDI source (default name
+  VidDeck-NDI-PREVIEW), at OUT 1's frame rate and resolution. "Show
+  guides" is set per screen and for NDI. The overlay is drawn into OUT 1's
+  frames on the GPU after OUT 1 has been handed over, so OUT 1 is not
+  changed. Screens used by the Controller or OUT 1 cannot be chosen.
+  Video only (no audio on the preview NDI source). Off in Audio Only
+  projects. (1.37 is skipped: that number was used by withdrawn test
+  builds.)
+
+## VidDeck 1.36.12 (2026-12-11)
+
+- View > Preview Guides adds counters for the ON AIR preview: Timecode,
+  Remaining Time, Total Remaining and Same as REMAIN TIMER. Each ticked
+  counter is a small 30 % black box with white text, in one row at the
+  bottom centre (no overlap, the picture stays visible). The values come
+  from the same code as REMAIN TIMER (ShowTime, speed, infinity, red when
+  ending soon); the total is worked out while it is shown even with the
+  Total switch off.
+
+## VidDeck 1.36.11 (2026-12-11)
+
+- Settings > Audio OUTPUT > Level Meters: the unit list adds **VU**. The meters
+  then move like a VU meter on the average (RMS) level (IEC 60268-17:
+  about 300 ms to 99 %, about 1 % overshoot), with 0 VU at the reference
+  level (-20 dBFS SMPTE / -18 dBFS EBU) and red above 0 VU. Because the
+  needle is slow, the lamp at the top lights when a peak goes above the
+  permitted maximum (-10 / -9 dBFS).
+
+## VidDeck 1.36.10 (2026-12-11)
+
+- While ON AIR, the playlist keeps the ON AIR clip at the top: each time
+  the next clip goes ON AIR the list scrolls with it.
+- While a clip is in EDIT the list stays where it was. After Apply (when
+  EDIT is empty again) it moves to the ON AIR clip at once.
+- While Filler Content is ON AIR the list stays at the clip it left;
+  following starts again when a playlist clip is back ON AIR.
+
+## VidDeck 1.36.9 (2026-12-11)
+
+- Quitting VidDeck no longer risks a crash report from the graphics
+  driver. After VidDeck has stopped every output and written its log, it
+  now ends at once instead of letting Windows unload each DLL; the AMD
+  OpenGL driver used by outputs 2 and 3 could crash during that unload
+  (seen in about one exit out of ten in a test on an AMD Radeon 740M).
+
+## VidDeck 1.36.8 (2026-12-11)
+
+- The "press again to go OFF AIR" message after the first Esc is now a
+  large message with a red frame in the middle of the Controller (the
+  tooltip it replaces was hard to see against the dark background).
+- Larger text and buttons in the dialogs that ask before quitting while
+  ON AIR, before discarding or overwriting a project, and in the
+  Projects, New Project and Save As dialogs.
+
+## VidDeck 1.36.7 (2026-12-11)
+
+- Esc (OFF AIR) works again when the menu bar has the keyboard focus.
+  The menu item ON AIR > OFF AIR held the same key as the keyboard
+  shortcut, and with the menu bar focused the two cancelled each other
+  out, so Esc did nothing. Menu items now only show their keys; the same
+  applies to every other shortcut shown in a menu.
+
 ## VidDeck 1.36.6 (2026-12-10)
 
 - Updating VidDeck no longer removes an installed NDI add-on. Installers

@@ -1,7 +1,9 @@
 // VidDeck 1.25: OUT 2 / OUT 3 deck pipeline (NDI target, so no window opens):
 // preview branch, blank (black + mute), seek, frame step and end of stream.
 #include "aux_output_deck.h"
+#include "language_text.h"
 #include "gui_stall_watchdog.h"
+#include "process_exit.h"
 
 #include <QApplication>
 #include <QDir>
@@ -81,7 +83,7 @@ double meanLevel(const QImage &image) {
 }
 } // namespace
 
-int main(int argc, char **argv) {
+static int runAuxOutputDeckTest(int argc, char **argv) {
   QApplication app(argc, argv);
   gst_init(&argc, &argv);
   if (!gst_element_factory_find("ndisink")) {
@@ -97,9 +99,14 @@ int main(int argc, char **argv) {
   vtrpon::AuxOutputDeck deck(0);
   vtrpon::AuxOutputConfig config;
   config.enabled = true;
-  config.target = vtrpon::AuxOutputTarget::Ndi;
+  // VidDeck 1.39.0: NDI is a destination beside the display; here the
+  // display is "None", as an output that sent only NDI is moved to.
+  config.target = vtrpon::AuxOutputTarget::Monitor;
+  config.screenName = vtrpon::auxScreenNone();
   config.ndiName = QStringLiteral("VidDeck selftest");
   deck.applyConfig(config);
+  check(deck.targetDescription() != vtrpon::uiText("settings.video_output.display_none"),
+        "target is the NDI destination, not None");
 
   check(deck.take(clip, false, 1000), "take");
   if (!await([&] { return deck.state() == vtrpon::AuxOutputDeck::State::Paused
@@ -341,4 +348,10 @@ int main(int argc, char **argv) {
   }
   if (failures == 0) std::cout << "aux-output-deck: all passed\n";
   return failures == 0 ? 0 : 1;
+}
+
+int main(int argc, char **argv) {
+  // VidDeck 1.36.9: the AMD OpenGL driver could crash while Windows unloads
+  // it after all checks had passed (process_exit.h).
+  vtrpon::endProcessWithoutDriverTeardown(runAuxOutputDeckTest(argc, argv));
 }

@@ -18,6 +18,9 @@ public:
     struct AudioLevel {
         double leftPeakDb = -60.0;
         double rightPeakDb = -60.0;
+        // VidDeck 1.36.11: RMS for the VU meter.
+        double leftRmsDb = -60.0;
+        double rightRmsDb = -60.0;
         bool clipped = false;
     };
 

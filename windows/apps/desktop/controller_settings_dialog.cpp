@@ -718,7 +718,8 @@ ControllerSettingsDialog::ControllerSettingsDialog(
     unitCombo->setObjectName(QStringLiteral("levelMeterUnitComboBox"));
     for (const auto unit : {vtrpon::LevelUnit::Dbfs, vtrpon::LevelUnit::Dbu,
                             vtrpon::LevelUnit::Dbv, vtrpon::LevelUnit::Dbm,
-                            vtrpon::LevelUnit::DbSpl, vtrpon::LevelUnit::Lufs}) {
+                            vtrpon::LevelUnit::DbSpl, vtrpon::LevelUnit::Lufs,
+                            vtrpon::LevelUnit::Vu}) {  // VidDeck 1.36.11: VU
       const QString name = unit == vtrpon::LevelUnit::Lufs
           ? QStringLiteral("LUFS / LKFS")
           : unit == vtrpon::LevelUnit::Dbm ? QStringLiteral("dBm (600 Ω)")
@@ -2097,7 +2098,7 @@ const QStringList &audioOnlyDisabledPages() {
       QStringLiteral("video_output"), QStringLiteral("network_video"),
       QStringLiteral("switcher"),
       QStringLiteral("multi_output"),
-      QStringLiteral("keystone")};
+      QStringLiteral("keystone"), QStringLiteral("preview_output")};
   return ids;
 }
 } // namespace

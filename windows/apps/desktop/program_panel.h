@@ -1,6 +1,7 @@
 #pragma once
 
 #include "source_timecode.h"
+#include "preview_counter.h"
 #include "playlist_item.h"
 
 #include <QWidget>
@@ -59,6 +60,11 @@ public:
   void setTotalRemainingInfinite();
   void clearTotalRemainingTime();
   bool totalModeEnabled() const;
+  // VidDeck 1.36.12: counters for the ON AIR preview (PreviewCounterKind
+  // mask). The total is also worked out while the preview shows it.
+  void setPreviewCounterKinds(int kinds);
+  bool totalRemainingNeeded() const;
+  QList<vtrpon::PreviewCounterItem> previewCounters() const;
   void applyTimeSettings();
   void setEndMode(const PlaylistItemSettings &settings,
                   int currentPlayCount);
@@ -102,8 +108,10 @@ public:
   void setDskPlaybackState(bool playing, bool enabled = true);
   void setMuteAppearance(bool explicitlyMuted, bool effectivelyMuted);
   void setInputSignalAppearance(bool active, bool clipped);
-  bool setItemMeter(double leftPeakDb, double rightPeakDb, bool clipped);
-  bool setMasterMeter(double leftPeakDb, double rightPeakDb, bool clipped);
+  bool setItemMeter(double leftPeakDb, double rightPeakDb, bool clipped,
+                    double leftRmsDb = -60.0, double rightRmsDb = -60.0);
+  bool setMasterMeter(double leftPeakDb, double rightPeakDb, bool clipped,
+                      double leftRmsDb = -60.0, double rightRmsDb = -60.0);
   void setMomentaryLoudness(double itemLufs, double masterLufs);
   void resetAudioPresentation();
   void setPlayPauseShortcutLabel(const QString &shortcut);
@@ -150,6 +158,8 @@ public:
   void setVideoOutputModeSwitchVisible(bool visible);
 
 signals:
+  // VidDeck 1.36.12: a value shown by previewCounters() changed.
+  void previewCountersChanged();
   // VidDeck 1.24: MULTI / SINGLE buttons; frame step of output 2/3.
   void videoOutputModeRequested(bool multi);
   void auxFrameStepRequested(int deck, int frames);
@@ -215,6 +225,15 @@ private:
   void updateBackgroundPresentation();
   void updateFilePresentation();
   void updateRemainingPresentation();
+  void updateRemainingLabel();
+  struct RemainingDisplay {
+    QString value;
+    bool alert = false;
+    bool infinite = false;
+  };
+  // The remaining (or total) time as REMAIN TIMER shows it.
+  RemainingDisplay remainingDisplay(bool totalMode) const;
+  void emitPreviewCounters();
   void applyTimeModeTexts();
   QPushButton *timeModeButton_ = nullptr;
   QLabel *remainingTimeTitle_ = nullptr;
@@ -310,6 +329,8 @@ private:
   bool ftbControlsEnabled_ = true;
   bool programFault_ = false;
   bool totalRemainingInfinite_ = false;
+  int previewCounterKinds_ = 0;
+  QList<vtrpon::PreviewCounterItem> lastPreviewCounters_;
   bool inputSignalActive_ = false;
   bool inputSignalClipped_ = false;
   double itemNominalGain_ = 1.0;

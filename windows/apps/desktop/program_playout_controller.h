@@ -111,6 +111,10 @@ public:
     player_.setOutputKeystone(homography, enabled);
   }
   void setOutputCrosshatch(bool enabled) { player_.setOutputCrosshatch(enabled); }
+  // VidDeck 1.38.0: preview output windows.
+  void setPreviewOutputTargets(const std::vector<DualDeckPlayer::PreviewOutputWindow> &windows) {
+    player_.setPreviewOutputTargets(windows);
+  }
   void setExtraOutputKeystone(int output, const std::array<float, 9> &homography, bool enabled) {
     player_.setExtraOutputKeystone(output, homography, enabled);
   }

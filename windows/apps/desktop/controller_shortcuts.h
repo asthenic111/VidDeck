@@ -1,14 +1,25 @@
 #pragma once
 
+#include <QAction>
+#include <QString>
+
 #include <memory>
 
 class ControllerOperations;
 class PlaylistPanel;
 class ProgramPanel;
-class QAction;
 class QWidget;
-class QString;
-namespace vtrpon { class ViewMenuController; }
+namespace vtrpon {
+class ViewMenuController;
+
+// VidDeck 1.36.7: menu items show their key after a tab ("Off air\tEsc")
+// but do not own it (see ControllerShortcuts). Use this for the item's own
+// words, e.g. in a tooltip, a combo box or the log.
+inline constexpr char kMenuKeyLabelProperty[] = "viddeckMenuKeyLabel";
+inline QString menuActionPlainText(const QAction *action) {
+  return action ? action->text().section(QLatin1Char('\t'), 0, 0) : QString();
+}
+}
 
 class ControllerShortcuts final {
 public:

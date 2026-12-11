@@ -3,6 +3,7 @@
 #include "network_video_addon_api.h"
 #include "controller_settings.h"
 #include <QCoreApplication>
+#include <QDebug>
 #include <QDir>
 #include <QDateTime>
 #include <QRegularExpression>
@@ -305,6 +306,123 @@ void runSender(const std::shared_ptr<SenderWorker> &worker) {
     }
 }
 }
+// VidDeck 1.38.0: the preview output's NDI source. One worker thread per
+// enable; a changed name or a disable ends it (generation) and starts anew.
+namespace {
+struct PreviewShared {
+    std::mutex mutex;
+    std::condition_variable wake;
+    bool enabled = false;
+    QString name;
+    std::atomic<quint64> generation{1}, publishing{0};
+    std::atomic_bool stopping{false};
+    Video video;
+    PreviewNetworkVideoState state;
+};
+PreviewShared &previewShared() { static auto *value = new PreviewShared; return *value; }
+void runPreviewSender(quint64 generation, QString name) {
+    auto &data = previewShared();
+    const auto active = [&] { return !data.stopping.load() && data.generation.load() == generation; };
+    while (active()) {
+        Addon addon;
+        void *sender = nullptr;
+        QString error = addon.error;
+        if (addon.context) {
+            NetworkVideoSettings naming;
+            naming.outputName = name;
+            const auto utf8 = networkVideoOutputName(naming, NetworkVideoKind::Composite).toUtf8();
+            sender = addon.api->createSender(addon.context, utf8.constData());
+            if (!sender) error = QStringLiteral("NDI output could not be started.");
+        }
+        if (!error.isEmpty() || !sender) {
+            {
+                std::lock_guard lock(data.mutex);
+                if (data.generation.load() == generation) { data.state.error = error; data.state.running = false; }
+            }
+            qWarning().noquote() << "PREVIEW_NDI could not start:" << error;
+            std::unique_lock lock(data.mutex);
+            data.wake.wait_for(lock, std::chrono::seconds(3), [&] { return !active(); });
+            continue;
+        }
+        {
+            std::lock_guard lock(data.mutex);
+            if (data.generation.load() == generation) {
+                data.state.name = QString::fromUtf8(addon.api->senderName(addon.context, sender));
+                data.state.error.clear();
+                data.publishing.store(generation);
+                qInfo().noquote() << "PREVIEW_NDI started:" << data.state.name;
+            }
+        }
+        while (active()) {
+            Video video;
+            {
+                std::unique_lock lock(data.mutex);
+                data.wake.wait_for(lock, std::chrono::milliseconds(50),
+                                   [&] { return !active() || data.video.generation; });
+                if (!active()) break;
+                std::swap(video, data.video);
+            }
+            if (video.generation != generation || video.composite.isEmpty()
+                || Clock::now() - video.captured >= std::chrono::milliseconds(200)) continue;
+            const VtrPonNetworkVideoFrame frame{reinterpret_cast<const uint8_t *>(video.composite.constData()),
+                video.width, video.height, video.width * 4, 60, 1, false, video.timecode};
+            addon.api->sendVideo(addon.context, sender, &frame);
+            std::lock_guard lock(data.mutex);
+            if (data.generation.load() == generation) {
+                data.state.running = true;
+                if (++data.state.sentFrames == 1)
+                    qInfo().noquote() << "PREVIEW_NDI first frame" << video.width << "x" << video.height;
+            }
+        }
+        addon.api->destroySender(addon.context, sender);
+        qInfo() << "PREVIEW_NDI stopped";
+    }
+}
+}
+void setPreviewNetworkVideoOutput(bool enabled, const QString &name) {
+    auto &data = previewShared();
+    std::unique_lock lock(data.mutex);
+    if (data.enabled == enabled && (!enabled || data.name == name)) return;
+    data.enabled = enabled; data.name = name;
+    const quint64 generation = data.generation.fetch_add(1) + 1;
+    data.publishing.store(0);
+    data.video = {};
+    data.state = {};
+    data.wake.notify_all();
+    lock.unlock();
+    if (!enabled || data.stopping.load()) return;
+    if (!networkVideoAddonInstalled()) {
+        std::lock_guard relock(data.mutex);
+        data.state.error = QStringLiteral("The NDI add-on is not installed.");
+        return;
+    }
+    try {
+        std::thread([generation, name] {
+            try { runPreviewSender(generation, name); }
+            catch (...) { std::lock_guard lock(previewShared().mutex); previewShared().state.error = QStringLiteral("NDI output worker failed."); }
+        }).detach();
+    } catch (const std::system_error &error) {
+        std::lock_guard relock(data.mutex);
+        data.state.error = QStringLiteral("NDI output worker could not start: %1").arg(QString::fromLocal8Bit(error.what()));
+    }
+}
+quint64 previewNetworkVideoGeneration() { return previewShared().publishing.load(); }
+void publishPreviewNetworkVideo(QByteArray pixels, int width, int height, quint64 generation, qint64 timecode) {
+    if (!generation || width <= 0 || height <= 0 || width > 8192 || height > 4320
+        || pixels.size() != qsizetype(width) * height * 4) return;
+    auto &data = previewShared();
+    std::unique_lock lock(data.mutex, std::try_to_lock);
+    if (!lock || generation != data.publishing.load()) return;
+    data.video = {pixels, {}, timecode, width, height, generation, Clock::now()};
+    data.wake.notify_all();
+}
+void reportPreviewNetworkVideoError(const QString &message) {
+    auto &data = previewShared(); std::unique_lock lock(data.mutex, std::try_to_lock);
+    if (lock) data.state.error = message;
+}
+PreviewNetworkVideoState previewNetworkVideoState() {
+    auto &data = previewShared(); std::lock_guard lock(data.mutex); return data.state;
+}
 class NetworkVideoRuntime::Impl {
 public:
     struct Worker { std::atomic_bool stop{false}, done{false}; };
@@ -378,6 +496,8 @@ public:
 NetworkVideoRuntime::NetworkVideoRuntime() : impl_(std::make_unique<Impl>()) {}
 NetworkVideoRuntime::~NetworkVideoRuntime() { requestShutdown(); }
 void NetworkVideoRuntime::requestShutdown() {
+    previewShared().stopping.store(true); previewShared().publishing.store(0);
+    previewShared().wake.notify_all();
     impl_->worker->stop.store(true); shared().stopping.store(true);
     shared().publishing.store(0); shared().outputMask.store(0); shared().wake.notify_all();
 }

@@ -49,6 +49,7 @@
 #include <QSizePolicy>
 #include <QStyle>
 #include <QTabBar>
+#include <QScrollBar>
 #include <QTimer>
 #include <QToolButton>
 #include <QHelpEvent>
@@ -1070,6 +1071,7 @@ void PlaylistPanel::connectModel()
          updateOnAirPlaylistTab();
          updateUserInfo();
          updateSelectionControls();
+         followOnAirItem();
      });
     QObject::connect(model_, &PlaylistModel::cueStateChanged, this,
                      [this](quint64 previousItemId,
@@ -1090,6 +1092,9 @@ void PlaylistPanel::connectModel()
                             quint64 currentItemId) {
         updateItemVisual(previousItemId);
         updateItemVisual(currentItemId);
+        // EDIT is empty again (Apply, or the clip left EDIT): follow the
+        // ON AIR clip again at once.
+        if (currentItemId == 0) followOnAirItem();
     });
     QObject::connect(model_, &PlaylistModel::playlistAdded, this,
                      [this] {
@@ -1209,7 +1214,8 @@ void PlaylistPanel::retranslateUi()
             if (separatorPending)
                 bulkOperationComboBox_->insertSeparator(bulkOperationComboBox_->count());
             separatorPending = false;
-            bulkOperationComboBox_->addItem(action->text(), action->data());
+            // VidDeck 1.36.7: the menu text ends with "\t<key>" (shown, not owned).
+            bulkOperationComboBox_->addItem(action->text().section(QLatin1Char('\t'), 0, 0), action->data());
         }
         const int selectedIndex = selected.isValid() ? bulkOperationComboBox_->findData(selected) : 0;
         bulkOperationComboBox_->setCurrentIndex(selectedIndex >= 0 ? selectedIndex : 0);
@@ -1366,6 +1372,7 @@ void PlaylistPanel::rebuildActivePlaylist()
     updateUserInfo();
     updateSelectionControls();
     emit selectionChanged();
+    followOnAirItem();
 }
 
 void PlaylistPanel::rebuildPlaylistTabs()
@@ -1466,6 +1473,28 @@ void PlaylistPanel::setTileViewEnabled(bool enabled)
     }
 }
 
+bool PlaylistPanel::onAirFollowActive() const
+{
+    if (!model_ || model_->onAirItemId() == 0 || model_->editItemId() != 0) return false;
+    // Filler Content ON AIR: the list stays at the clip it left; following
+    // starts again when a playlist clip is back ON AIR (return or TAKE).
+    const auto onAir = model_->itemState(model_->onAirItemId());
+    return onAir && !model_->isLibraryPlaylist(onAir->playlistNumber);
+}
+
+void PlaylistPanel::followOnAirItem()
+{
+    if (!onAirFollowActive()) return;
+    // After the other updates of this change (selection, layout) settle.
+    QTimer::singleShot(0, this, [this] {
+        if (!onAirFollowActive()) return;
+        if (QListWidgetItem *item = itemsById_.value(model_->onAirItemId(), nullptr)) {
+            list_->doItemsLayout();
+            list_->scrollToItem(item, QAbstractItemView::PositionAtTop);
+        }
+    });
+}
+
 void PlaylistPanel::updateOnAirPlaylistTab()
 {
     int playlistNumber = 0;
@@ -1535,8 +1564,15 @@ bool PlaylistPanel::selectNextItemAfter(quint64 itemId)
     if (!visibleItem) {
         return false;
     }
+    // VidDeck 1.36.10: while a clip is in EDIT the view stays put (selecting
+    // scrolls the view by itself, so the position is put back); otherwise
+    // the ON AIR clip is kept at the top (the next clip shows below it).
+    const bool holdView = model_->onAirItemId() != 0 && !onAirFollowActive();
+    const int heldScroll = list_->verticalScrollBar()->value();
     list_->setCurrentItem(visibleItem);
-    list_->scrollToItem(visibleItem);
+    if (holdView) list_->verticalScrollBar()->setValue(heldScroll);
+    else if (model_->onAirItemId() == 0) list_->scrollToItem(visibleItem);
+    else followOnAirItem();
     return selectedItemId() == nextItemId;
 }
 

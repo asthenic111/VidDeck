@@ -79,7 +79,8 @@ public:
   // stays) and runs on: exact, no seek. Stays State::Playing meanwhile.
   void hold(qint64 ms);
   bool holding() const { return holdGeneration_ != 0; }
-  void setKeystone(const KeystoneCorners &corners);
+  void setKeystone(const KeystoneCorners &corners);     // the display
+  void setNdiKeystone(const KeystoneCorners &corners);  // VidDeck 1.39.0
   // VidDeck 1.26: when the chosen audio device disappears (HDMI unplugged),
   // the picture keeps running and the sound moves to the Windows default
   // device (if true) or stays silent.
@@ -89,7 +90,8 @@ public:
   bool audioOnDefaultFallback() const { return audioFallback_; }
   // Crosshatch test pattern through the keystone while it is adjusted. With
   // nothing loaded, the pattern is drawn on black.
-  void setCrosshatch(bool enabled);
+  // ndi: the NDI picture (its keystone) instead of the display (VidDeck 1.39.0).
+  void setCrosshatch(bool enabled, bool ndi = false);
 
   State state() const { return state_; }
   QString currentPath() const;
@@ -155,6 +157,11 @@ private:
   bool displayNone() const {
     return config_.target == AuxOutputTarget::Monitor && config_.screenName == auxScreenNone();
   }
+  // VidDeck 1.39.0: a display and an NDI destination can run together.
+  bool showsScreen() const {
+    return config_.target == AuxOutputTarget::Monitor && config_.screenName != auxScreenNone();
+  }
+  bool sendsNdi() const { return !config_.ndiName.isEmpty(); }
   void applyKeystoneUniforms();
   void applyAspect(); // VidDeck 1.29: Monitor target, keep 16:9 or stretch
   void refreshOutputPicture(); // shows a uniform change while no frames run
@@ -184,6 +191,7 @@ private:
   std::shared_ptr<AuxOutputLink> link_;
   GstElement *output_ = nullptr;
   GstElement *shader_ = nullptr;
+  GstElement *ndiShader_ = nullptr;  // VidDeck 1.39.0: NDI beside a display
   GstElement *audioVolume_ = nullptr;
   std::shared_ptr<AuxSource> current_;
   std::shared_ptr<AuxSource> standby_;
@@ -202,6 +210,7 @@ private:
   State state_ = State::Idle;
   QString error_;
   bool crosshatch_ = false;
+  bool crosshatchNdi_ = false;  // VidDeck 1.39.0: on the NDI picture, not the display
   // VidDeck 1.14.1: glimagesink subclasses the output window. A new sink
   // must not attach before the previous one (torn down on a worker) has
   // released it; an NDI sender name is exclusive too.

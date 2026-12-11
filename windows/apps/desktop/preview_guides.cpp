@@ -5,6 +5,8 @@
 
 #include <QAction>
 #include <QEvent>
+#include <QFontDatabase>
+#include <QFontMetricsF>
 #include <QImage>
 #include <QMenu>
 #include <QPainter>
@@ -26,6 +28,7 @@ constexpr auto kEditKey = "previewGuides/edit";
 constexpr auto kProgramKey = "previewGuides/onAir";
 constexpr auto kGuidesKey = "previewGuides/guides";
 constexpr auto kAdaptiveKey = "previewGuides/adaptive";
+constexpr auto kCountersKey = "previewGuides/onAirCounters";  // VidDeck 1.36.12
 // VidDeck 1.33.0: how often the picture under the guides is read (15 fps).
 constexpr int kAdaptiveIntervalMs = 66;
 #ifndef WDA_EXCLUDEFROMCAPTURE
@@ -66,65 +69,7 @@ QRgb invertedAgainst(QRgb background) {
 
 } // namespace
 
-class PreviewGuideOverlay final : public QWidget {
-public:
-  explicit PreviewGuideOverlay(QWidget *target)
-      : QWidget(target->window(),
-                Qt::Tool | Qt::FramelessWindowHint |
-                    Qt::WindowTransparentForInput |
-                    Qt::WindowDoesNotAcceptFocus |
-                    Qt::NoDropShadowWindowHint),
-        target_(target) {
-    setObjectName(QStringLiteral("previewGuideOverlay"));
-    setAttribute(Qt::WA_TranslucentBackground);
-    setAttribute(Qt::WA_TransparentForMouseEvents);
-    setAttribute(Qt::WA_ShowWithoutActivating);
-    setAttribute(Qt::WA_NoSystemBackground);
-    setFocusPolicy(Qt::NoFocus);
-    target->installEventFilter(this);
-    target->window()->installEventFilter(this);
-    // Layout changes move the monitor without a Move event on it when an
-    // ancestor moves, so the geometry is also checked periodically.
-    follow_.setInterval(250);
-    QObject::connect(&follow_, &QTimer::timeout, this, [this] { sync(); });
-    capture_.setInterval(kAdaptiveIntervalMs);
-    capture_.setTimerType(Qt::PreciseTimer);
-    QObject::connect(&capture_, &QTimer::timeout, this, [this] { captureBackground(); });
-  }
-
-  void setGuides(bool enabled, int guides, bool adaptive) {
-    enabled_ = enabled;
-    guides_ = guides;
-    adaptive_ = adaptive;
-    if (enabled_) follow_.start(); else follow_.stop();
-    sync();
-    updateCapture();
-    update();
-  }
-
-protected:
-  bool eventFilter(QObject *watched, QEvent *event) override {
-    switch (event->type()) {
-    case QEvent::Move:
-    case QEvent::Resize:
-    case QEvent::Show:
-    case QEvent::Hide:
-    case QEvent::WindowStateChange:
-    case QEvent::ParentChange:
-      QTimer::singleShot(0, this, [this] { sync(); });
-      break;
-    default:
-      break;
-    }
-    return QWidget::eventFilter(watched, event);
-  }
-
-  void paintEvent(QPaintEvent *) override {
-    if (guides_ == 0) return;
-    QPainter screen(this);
-    const QRectF area = QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5);
-    // Dim what falls outside the aspect frames so the framing reads at a
-    // glance (drawn as before in both modes).
+void paintPreviewGuideDimming(QPainter &screen, const QRectF &area, int guides_) {
     using G = PreviewGuideController;
     for (const auto &[flag, ratio] : {std::pair{int(G::Ratio4x3), 4.0 / 3.0}, std::pair{int(G::Ratio1x1), 1.0},
                                       std::pair{int(G::Ratio9x16), 9.0 / 16.0}, std::pair{int(G::Ratio239), 2.39}}) {
@@ -135,43 +80,11 @@ protected:
       inside.addRect(fitRatio(area, ratio));
       screen.fillPath(outside.subtracted(inside), QColor(0, 0, 0, 70));
     }
-    if (!adaptiveActive()) {
-      screen.setRenderHint(QPainter::Antialiasing, false);
-      drawLines(screen, area, false);
-      return;
-    }
-    // VidDeck 1.33.0: the lines take the inverse of the picture under each
-    // pixel ("difference" blend). They are drawn into a mask the size of
-    // the captured picture (physical pixels), then coloured pixel by pixel.
-    const qreal dpr = devicePixelRatioF();
-    QImage mask(background_.size(), QImage::Format_ARGB32_Premultiplied);
-    mask.setDevicePixelRatio(dpr);
-    mask.fill(Qt::transparent);
-    {
-      QPainter p(&mask);
-      p.setRenderHint(QPainter::Antialiasing, false);
-      drawLines(p, area, true);
-    }
-    const int width = std::min(mask.width(), background_.width());
-    const int height = std::min(mask.height(), background_.height());
-    for (int y = 0; y < height; ++y) {
-      auto *line = reinterpret_cast<QRgb *>(mask.scanLine(y));
-      const auto *under = reinterpret_cast<const QRgb *>(background_.constScanLine(y));
-      for (int x = 0; x < width; ++x) {
-        const int alpha = qAlpha(line[x]);
-        if (alpha == 0) continue;
-        const QRgb colour = invertedAgainst(under[x]);
-        line[x] = qRgba(qRed(colour) * alpha / 255, qGreen(colour) * alpha / 255,
-                        qBlue(colour) * alpha / 255, alpha);
-      }
-    }
-    screen.drawImage(QPointF(0, 0), mask);
-  }
+}
 
-  // adaptive: opaque white lines into the mask (the colour comes later);
-  // otherwise the fixed colours.
-  void drawLines(QPainter &p, const QRectF &area, bool adaptive) {
-    constexpr qreal w = 1.0;
+void paintPreviewGuideLines(QPainter &p, const QRectF &area, int guides_, bool adaptive,
+                            qreal lineWidth) {
+    const qreal w = lineWidth;
     const QColor ratioColor = adaptive ? QColor(255, 255, 255, 235) : QColor(43, 209, 190, 220);   // VidDeck accent
     const QColor safeColor = adaptive ? QColor(255, 255, 255, 220) : QColor(255, 255, 255, 150);
     const QColor lineColor = adaptive ? QColor(255, 255, 255, 170) : QColor(255, 255, 255, 90);
@@ -211,13 +124,208 @@ protected:
     }
   }
 
+// Two columns, up to two rows, centred at the bottom (1.36.12 / 1.38.0):
+// TC | REMAIN on the upper row, TOTAL | REMAIN TIMER below (in the order
+// the counters come). Every box has the same width so the grid lines up;
+// a row with one box is centred.
+void paintPreviewCounters(QPainter &p, const QRectF &area,
+                          const QList<PreviewCounterItem> &counters, qreal maxValueSize) {
+    if (counters.isEmpty()) return;
+    const int count = int(counters.size());
+    const int columns = std::min(2, count);
+    const int rows = (count + 1) / 2;
+    // Two rows use slightly smaller text so more of the picture shows.
+    qreal valueSize = std::clamp(area.height() * (rows > 1 ? 0.05 : 0.06),
+                                 std::min(10.0, maxValueSize), maxValueSize);
+    const qreal gap = 0.4;  // x valueSize, between boxes
+    QFont valueFont = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+    valueFont.setWeight(QFont::DemiBold);
+    QFont captionFont = valueFont;
+    captionFont.setWeight(QFont::Normal);
+    qreal boxWidth = 0;
+    qreal gridWidth = 0;
+    for (int pass = 0; pass < 2; ++pass) {
+      valueFont.setPixelSize(std::max(1, int(valueSize)));
+      captionFont.setPixelSize(std::max(1, int(valueSize * 0.55)));
+      const QFontMetricsF valueMetrics(valueFont), captionMetrics(captionFont);
+      boxWidth = 0;
+      for (const PreviewCounterItem &item : counters) {
+        const qreal w = valueSize * 0.5 +
+                        (item.caption.isEmpty() ? 0 : captionMetrics.horizontalAdvance(item.caption) + valueSize * 0.5) +
+                        valueMetrics.horizontalAdvance(item.text) + valueSize * 0.5;
+        boxWidth = std::max(boxWidth, w);
+      }
+      gridWidth = boxWidth * columns + gap * valueSize * (columns - 1);
+      const qreal room = area.width() * 0.96;
+      if (gridWidth <= room || pass == 1) break;
+      valueSize = std::max(7.0, valueSize * room / gridWidth);
+    }
+    const qreal boxHeight = valueSize * 1.35;
+    const qreal rowGap = valueSize * 0.25;
+    const qreal bottomMargin = std::max(2.0, area.height() * 0.02);
+    const qreal gridTop = area.bottom() - bottomMargin - rows * boxHeight - (rows - 1) * rowGap;
+    const qreal gridLeft = area.center().x() - gridWidth / 2;
+    p.setRenderHint(QPainter::Antialiasing, true);
+    p.setRenderHint(QPainter::TextAntialiasing, true);
+    for (int i = 0; i < count; ++i) {
+      const PreviewCounterItem &item = counters.at(i);
+      const int row = i / 2;
+      const int column = i % 2;
+      const bool alone = column == 0 && i == count - 1 && columns == 2;
+      const qreal x = alone ? area.center().x() - boxWidth / 2
+                            : gridLeft + column * (boxWidth + gap * valueSize);
+      const QRectF box(x, gridTop + row * (boxHeight + rowGap), boxWidth, boxHeight);
+      p.setPen(Qt::NoPen);
+      p.setBrush(QColor(0, 0, 0, 77));  // black, 30 %
+      p.drawRoundedRect(box, valueSize * 0.15, valueSize * 0.15);
+      const QColor textColor = item.alert ? QColor(255, 80, 80) : QColor(255, 255, 255);
+      const QRectF inner = box.adjusted(valueSize * 0.5, 0, -valueSize * 0.5, 0);
+      if (!item.caption.isEmpty()) {
+        p.setFont(captionFont);
+        p.setPen(QColor(textColor.red(), textColor.green(), textColor.blue(), 200));
+        p.drawText(inner, Qt::AlignLeft | Qt::AlignVCenter, item.caption);
+      }
+      p.setFont(valueFont);
+      p.setPen(textColor);
+      p.drawText(inner, Qt::AlignRight | Qt::AlignVCenter, item.text);
+    }
+  }
+
+class PreviewGuideOverlay final : public QWidget {
+public:
+  explicit PreviewGuideOverlay(QWidget *target)
+      : QWidget(target->window(),
+                Qt::Tool | Qt::FramelessWindowHint |
+                    Qt::WindowTransparentForInput |
+                    Qt::WindowDoesNotAcceptFocus |
+                    Qt::NoDropShadowWindowHint),
+        target_(target) {
+    setObjectName(QStringLiteral("previewGuideOverlay"));
+    setAttribute(Qt::WA_TranslucentBackground);
+    setAttribute(Qt::WA_TransparentForMouseEvents);
+    setAttribute(Qt::WA_ShowWithoutActivating);
+    setAttribute(Qt::WA_NoSystemBackground);
+    setFocusPolicy(Qt::NoFocus);
+    target->installEventFilter(this);
+    target->window()->installEventFilter(this);
+    // VidDeck 1.38.1: an ancestor that moves or resizes moves the monitor
+    // without an event on it (the 4-split quadrants); follow at once.
+    for (QWidget *w = target->parentWidget(); w && !w->isWindow(); w = w->parentWidget())
+      w->installEventFilter(this);
+    // Layout changes move the monitor without a Move event on it when an
+    // ancestor moves, so the geometry is also checked periodically.
+    follow_.setInterval(250);
+    QObject::connect(&follow_, &QTimer::timeout, this, [this] { sync(); });
+    capture_.setInterval(kAdaptiveIntervalMs);
+    capture_.setTimerType(Qt::PreciseTimer);
+    QObject::connect(&capture_, &QTimer::timeout, this, [this] { captureBackground(); });
+  }
+
+  void setGuides(bool enabled, int guides, bool adaptive) {
+    enabled_ = enabled;
+    guides_ = guides;
+    adaptive_ = adaptive;
+    refresh();
+  }
+
+  // VidDeck 1.36.12: counters along the bottom (ON AIR preview only).
+  void setCounters(const QList<PreviewCounterItem> &counters) {
+    if (counters_ == counters) return;
+    const bool shownBefore = !counters_.isEmpty();
+    counters_ = counters;
+    if (shownBefore != !counters_.isEmpty()) refresh();
+    else update();
+  }
+
+protected:
+  bool eventFilter(QObject *watched, QEvent *event) override {
+    switch (event->type()) {
+    case QEvent::Move:
+    case QEvent::Resize:
+    case QEvent::Show:
+    case QEvent::Hide:
+    case QEvent::WindowStateChange:
+    case QEvent::ParentChange:
+      QTimer::singleShot(0, this, [this] { sync(); });
+      break;
+    default:
+      break;
+    }
+    return QWidget::eventFilter(watched, event);
+  }
+
+  void paintEvent(QPaintEvent *) override {
+    QPainter screen(this);
+    if (showGuides()) drawGuides(screen);
+    drawCounters(screen);
+  }
+
+  // One row at the bottom centre: a 30 % black box with white text per
+  // counter, kept small so most of the picture stays visible.
+  void drawCounters(QPainter &p) {
+    paintPreviewCounters(p, contentRect(), counters_, 30.0);
+  }
+
+  void drawGuides(QPainter &screen) {
+    const QRectF area = contentRect().adjusted(0.5, 0.5, -0.5, -0.5);
+    // Dim what falls outside the aspect frames so the framing reads at a
+    // glance (drawn as before in both modes).
+    paintPreviewGuideDimming(screen, area, guides_);
+    if (!adaptiveActive()) {
+      screen.setRenderHint(QPainter::Antialiasing, false);
+      drawLines(screen, area, false);
+      return;
+    }
+    // VidDeck 1.33.0: the lines take the inverse of the picture under each
+    // pixel ("difference" blend). They are drawn into a mask the size of
+    // the captured picture (physical pixels), then coloured pixel by pixel.
+    const qreal dpr = devicePixelRatioF();
+    QImage mask(background_.size(), QImage::Format_ARGB32_Premultiplied);
+    mask.setDevicePixelRatio(dpr);
+    mask.fill(Qt::transparent);
+    {
+      QPainter p(&mask);
+      p.setRenderHint(QPainter::Antialiasing, false);
+      drawLines(p, area, true);
+    }
+    const int width = std::min(mask.width(), background_.width());
+    const int height = std::min(mask.height(), background_.height());
+    for (int y = 0; y < height; ++y) {
+      auto *line = reinterpret_cast<QRgb *>(mask.scanLine(y));
+      const auto *under = reinterpret_cast<const QRgb *>(background_.constScanLine(y));
+      for (int x = 0; x < width; ++x) {
+        const int alpha = qAlpha(line[x]);
+        if (alpha == 0) continue;
+        const QRgb colour = invertedAgainst(under[x]);
+        line[x] = qRgba(qRed(colour) * alpha / 255, qGreen(colour) * alpha / 255,
+                        qBlue(colour) * alpha / 255, alpha);
+      }
+    }
+    screen.drawImage(QPointF(0, 0), mask);
+  }
+
+  // adaptive: opaque white lines into the mask (the colour comes later);
+  // otherwise the fixed colours.
+  void drawLines(QPainter &p, const QRectF &area, bool adaptive) {
+    paintPreviewGuideLines(p, area, guides_, adaptive, 1.0);
+  }
+
 private:
+  bool showGuides() const { return enabled_ && guides_ != 0; }
+
+  void refresh() {
+    if (showGuides() || !counters_.isEmpty()) follow_.start(); else follow_.stop();
+    sync();
+    updateCapture();
+    update();
+  }
+
   bool adaptiveActive() const {
     return adaptive_ && excludedFromCapture_ && !background_.isNull();
   }
 
   void updateCapture() {
-    const bool wanted = adaptive_ && enabled_ && guides_ != 0 && isVisible();
+    const bool wanted = adaptive_ && showGuides() && isVisible();
     if (wanted && !excludedFromCapture_ && !exclusionTried_) {
       exclusionTried_ = true;
       // Leaves this window out of screen reads (Windows 10 2004 and later),
@@ -274,19 +382,41 @@ private:
     ReleaseDC(nullptr, screenDc);
   }
 
+  // The whole monitor in this window's coordinates: the window covers only
+  // the part of the monitor that shows, so the drawing is offset by that.
+  QRectF contentRect() const { return QRectF(QPointF(contentOffset_), QSizeF(contentSize_)); }
+
   void sync() {
     QWidget *window = target_ ? target_->window() : nullptr;
-    const bool visible = enabled_ && guides_ != 0 && target_ &&
+    const bool visible = (showGuides() || !counters_.isEmpty()) && target_ &&
                          target_->isVisible() && window &&
                          window->isVisible() && !window->isMinimized();
-    if (!visible) {
+    // Inside the 1 px monitor frame, matching the video surface, and
+    // clipped to what the window shows of it (VidDeck 1.38.1: a smaller
+    // window or the 4-split must not let the guides spill out).
+    QRect shown;
+    if (visible) {
+      shown = QRect(QPoint(1, 1), target_->size() - QSize(2, 2));
+      for (QWidget *w = target_; w && !w->isWindow(); w = w->parentWidget()) {
+        QWidget *parent = w->parentWidget();
+        if (!parent) break;
+        shown = shown.translated(w->pos()).intersected(parent->rect());
+      }
+    }
+    if (!visible || shown.isEmpty()) {
       if (isVisible()) hide();
       updateCapture();
       return;
     }
-    // Inside the 1 px monitor frame, matching the video surface.
-    const QRect global(target_->mapToGlobal(QPoint(1, 1)),
-                       target_->size() - QSize(2, 2));
+    const QPoint fullTopLeft = target_->mapToGlobal(QPoint(1, 1));
+    const QRect global(window->mapToGlobal(shown.topLeft()), shown.size());
+    const QPoint offset = fullTopLeft - global.topLeft();
+    const QSize fullSize = target_->size() - QSize(2, 2);
+    if (offset != contentOffset_ || fullSize != contentSize_) {
+      contentOffset_ = offset;
+      contentSize_ = fullSize;
+      update();
+    }
     if (geometry() != global) setGeometry(global);
     if (!isVisible()) {
       show();
@@ -325,6 +455,9 @@ private:
   bool exclusionTried_ = false;
   bool excludedFromCapture_ = false;
   int guides_ = 0;
+  QList<PreviewCounterItem> counters_;
+  QPoint contentOffset_;
+  QSize contentSize_;
 };
 
 PreviewGuideController::PreviewGuideController(QMenu *viewMenu,
@@ -361,9 +494,27 @@ PreviewGuideController::PreviewGuideController(QMenu *viewMenu,
     action->setChecked(guides & guide);
     guideActions_.append({action, guide});
   }
+  // VidDeck 1.36.12: counters on the ON AIR preview.
+  submenu->addSeparator();
+  const int counters = settings.value(QString::fromLatin1(kCountersKey), 0).toInt();
+  for (const PreviewCounterKind kind : {PreviewCounterTimecode, PreviewCounterRemaining,
+                                        PreviewCounterTotal, PreviewCounterTimer}) {
+    auto *action = submenu->addAction(QString());
+    action->setCheckable(true);
+    action->setChecked(counters & kind);
+    action->setObjectName(QStringLiteral("previewCounterAction%1").arg(int(kind)));
+    counterActions_.append({action, kind});
+    connect(action, &QAction::toggled, this, [this] {
+      if (counterKindsChanged_) counterKindsChanged_(counterKinds());
+    });
+  }
   for (QAction *action : submenu->actions()) {
     if (action->isCheckable())
-      connect(action, &QAction::toggled, this, [this] { apply(); save(); });
+      connect(action, &QAction::toggled, this, [this] {
+        apply();
+        save();
+        if (guidesChanged_) guidesChanged_();
+      });
   }
   retranslate();
   apply();
@@ -400,6 +551,44 @@ void PreviewGuideController::retranslate() {
     }
     action->setText(uiText(id));
   }
+  for (const auto &[action, kind] : counterActions_) {
+    const char *id = "";
+    switch (kind) {
+    case PreviewCounterTimecode: id = "menu.view.guides.counter_tc"; break;
+    case PreviewCounterRemaining: id = "menu.view.guides.counter_remain"; break;
+    case PreviewCounterTotal: id = "menu.view.guides.counter_total"; break;
+    case PreviewCounterTimer: id = "menu.view.guides.counter_timer"; break;
+    }
+    action->setText(uiText(id));
+  }
+}
+
+int PreviewGuideController::guideFlags() const {
+  int guides = 0;
+  for (const auto &[action, guide] : guideActions_)
+    if (action->isChecked()) guides |= guide;
+  return guides;
+}
+
+void PreviewGuideController::setGuidesChanged(std::function<void()> callback) {
+  guidesChanged_ = std::move(callback);
+}
+
+int PreviewGuideController::counterKinds() const {
+  int kinds = 0;
+  for (const auto &[action, kind] : counterActions_)
+    if (action->isChecked()) kinds |= kind;
+  return kinds;
+}
+
+void PreviewGuideController::setCounterKindsChanged(std::function<void(int)> callback) {
+  counterKindsChanged_ = std::move(callback);
+  if (counterKindsChanged_) counterKindsChanged_(counterKinds());
+}
+
+void PreviewGuideController::setProgramCounters(const QList<PreviewCounterItem> &counters) {
+  if (auto *overlay = static_cast<PreviewGuideOverlay *>(programOverlay_.data()))
+    overlay->setCounters(counterKinds() ? counters : QList<PreviewCounterItem>{});
 }
 
 void PreviewGuideController::apply() {
@@ -425,6 +614,7 @@ void PreviewGuideController::save() const {
   settings.setValue(QString::fromLatin1(kProgramKey),
                     programAction_ && programAction_->isChecked());
   settings.setValue(QString::fromLatin1(kGuidesKey), guides);
+  settings.setValue(QString::fromLatin1(kCountersKey), counterKinds());
   settings.setValue(QString::fromLatin1(kAdaptiveKey), adaptiveAction_ && adaptiveAction_->isChecked());
   settings.sync();
 }

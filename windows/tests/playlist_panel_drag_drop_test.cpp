@@ -61,6 +61,8 @@
 #include <QLineEdit>
 #include <QListView>
 #include <QListWidget>
+#include <QScopeGuard>
+#include <QScrollBar>
 #include <QMenu>
 #include <QMessageBox>
 #include <QMimeData>
@@ -299,6 +301,82 @@ int verifyThumbnailReuse() {
   CHECK(completions == 4);
   qInfo() << "Thumbnail reuse: 20 pending and 20 cached tab round trips;"
              " replacement, restore, offline recovery and removal passed";
+  return 0;
+}
+
+// VidDeck 1.36.10: while ON AIR the list keeps the ON AIR clip at the top;
+// it holds still while a clip is in EDIT or Filler Content is ON AIR.
+int verifyOnAirFollow() {
+  ControllerOperations operations;
+  PlaylistModel model;
+  model.enableLibraryPlaylist();
+  PlaylistPanel panel(&model, nullptr, false, nullptr, false, &operations);
+  QList<QTemporaryFile *> files;
+  const auto cleanup = qScopeGuard([&] { qDeleteAll(files); });
+  QList<PlaylistItemRegistration> registrations;
+  for (int i = 0; i < 20; ++i) {
+    auto *file = new QTemporaryFile(QDir::tempPath() + QStringLiteral("/follow-XXXXXX.mp4"));
+    files.append(file);
+    CHECK(file->open());
+    PlaylistItemRegistration registration;
+    registration.filePath = file->fileName();
+    registrations.append(registration);
+  }
+  const auto ids = model.addItems(registrations);
+  CHECK(ids.size() == 20);
+  auto *fillerFile = new QTemporaryFile(QDir::tempPath() + QStringLiteral("/follow-filler-XXXXXX.mp4"));
+  files.append(fillerFile);
+  CHECK(fillerFile->open());
+  PlaylistItemRegistration fillerRegistration;
+  fillerRegistration.filePath = fillerFile->fileName();
+  fillerRegistration.playlistNumber = model.libraryPlaylistNumber();
+  const auto filler = model.addItems({fillerRegistration});
+  CHECK(filler.size() == 1 && model.isLibraryPlaylist(model.itemState(filler[0])->playlistNumber));
+  panel.resize(640, 420);
+  panel.show();
+  auto *list = panel.findChild<QListWidget *>(QStringLiteral("playlistList"));
+  CHECK(list && list->count() == 20);
+  const auto settle = [] { for (int i = 0; i < 5; ++i) QApplication::processEvents(); };
+  const auto topRow = [&] { return list->row(list->itemAt(QPoint(4, 4))); };
+  const auto scroll = [&] { return list->verticalScrollBar()->value(); };
+  settle();
+  CHECK(list->verticalScrollBar()->maximum() > 0);  // the list must scroll
+
+  model.setOnAirItemId(ids[6]);
+  settle();
+  CHECK(topRow() == 6);
+  model.setOnAirItemId(ids[8]);
+  settle();
+  CHECK(topRow() == 8);
+
+  // A clip in EDIT: the view stays where it was.
+  model.setEditItemId(ids[2]);
+  settle();
+  const int held = scroll();
+  model.setOnAirItemId(ids[11]);
+  settle();
+  CHECK(scroll() == held);
+  CHECK(panel.selectNextItemAfter(ids[11]));
+  settle();
+  CHECK(scroll() == held && panel.selectedItemId() == ids[12]);
+  // Apply (EDIT empty again): back to the ON AIR clip at once.
+  model.setEditItemId(0);
+  settle();
+  CHECK(topRow() == 11);
+
+  // Filler Content ON AIR: the view stays at the clip it left.
+  model.setOnAirItemId(filler[0]);
+  settle();
+  CHECK(topRow() == 11);
+  list->verticalScrollBar()->setValue(0);
+  model.setOnAirItemId(filler[0]);
+  settle();
+  CHECK(scroll() == 0);
+  // Back to a playlist clip: following again.
+  model.setOnAirItemId(ids[4]);
+  settle();
+  CHECK(topRow() == 4);
+  model.setOnAirItemId(0);
   return 0;
 }
 
@@ -1546,6 +1624,7 @@ int main(int argc, char *argv[]) {
   CHECK(verifyPlaylistWindowScaling(application) == 0);
   CHECK(verifyPlaylistPanelUsesSpareWidth(application) == 0);
   CHECK(verifySelectionOperations() == 0);
+  CHECK(verifyOnAirFollow() == 0);
   CHECK(verifyBulkUndoPresentation() == 0);
   CHECK(verifyPlaylistOperationGuards() == 0);
   CHECK(verifyPlaylistDeletion() == 0);

@@ -1628,7 +1628,8 @@ void EditSessionController::updateUi() {
     }
   }
   const EditPlayer::AudioLevel level = player_.audioLevel();
-  panel_->setAudioLevel(level.leftPeakDb, level.rightPeakDb, level.clipped);
+  panel_->setAudioLevel(level.leftPeakDb, level.rightPeakDb, level.clipped,
+                        level.leftRmsDb, level.rightRmsDb);
   if (vtrpon::LevelDisplayNotifier::instance()->settings().unit == vtrpon::LevelUnit::Lufs)
     panel_->setMomentaryLoudness(player_.momentaryLoudness());
   updateInputSignalIndicator(player_.inputAudioLevel());

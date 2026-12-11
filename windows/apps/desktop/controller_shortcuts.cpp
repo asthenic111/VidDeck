@@ -5,12 +5,12 @@
 #include "controller_operations.h"
 #include "controller_volume_input.h"
 #include "language_text.h"
+#include "large_dialog.h"
 #include "playlist_panel.h"
 #include "program_panel.h"
 
 #include <QAction>
 #include <QElapsedTimer>
-#include <QToolTip>
 #include <QHash>
 #include <QApplication>
 #include <QKeySequence>
@@ -20,6 +20,7 @@
 #include <QPointer>
 #include <QShortcut>
 #include <QString>
+#include <QStringList>
 #include <QWidget>
 
 #include <functional>
@@ -169,11 +170,8 @@ public:
 
     if (controlWindow) {
       const QKeySequence settingsKey(Qt::CTRL | Qt::ALT | Qt::Key_S);
-      if (auto *settingsAction = controlWindow->findChild<QAction *>(QStringLiteral("settingsAction"))) {
-        settingsAction->setShortcut(settingsKey);
-        settingsAction->setShortcutContext(Qt::WidgetShortcut);
-        settingsAction->setAutoRepeat(false);
-      }
+      if (auto *settingsAction = controlWindow->findChild<QAction *>(QStringLiteral("settingsAction")))
+        showMenuKeys(settingsAction, {settingsKey});
       auto *settingsShortcut = new QShortcut(settingsKey, controlWindow);
       settingsShortcut->setContext(Qt::WindowShortcut);
       settingsShortcut->setAutoRepeat(false);
@@ -213,7 +211,7 @@ public:
     QSettings settings = vtrpon::makeControllerSettings();
     bindings_ = vtrpon::shortcutSettings::load(settings);
     for (const auto &entry : installed_) if (entry.second) entry.second->setKeys(keys(entry.first));
-    for (const auto &entry : menus_) if (entry.second) entry.second->setShortcuts(keys(entry.first));
+    for (const auto &entry : menus_) if (entry.second) showMenuKeys(entry.second, keys(entry.first));
     if (playlist_) playlist_->setShortcutLabels(label(Action::LoadEdit), label(Action::TakeOnAir));
     if (program_) program_->setPlayPauseShortcutLabel(label(Action::ToggleOnAirPlayback));
     updateEnabledState(QApplication::focusWidget());
@@ -240,10 +238,33 @@ private:
     if (!menuAction) {
       return;
     }
-    menuAction->setShortcuts(keys(action));
     menus_.append({action, menuAction});
-    menuAction->setShortcutContext(Qt::WidgetShortcut);
-    menuAction->setAutoRepeat(false);
+    showMenuKeys(menuAction, keys(action));
+  }
+
+  // VidDeck 1.36.7: a menu item only shows its key; the window's QShortcut
+  // is the one owner of the key. When the menu item also held the key, the
+  // two matched together while the menu bar (or a menu button) had focus,
+  // Qt called it ambiguous and ran neither: Esc no longer took the
+  // programme off air ("QAction::event: Ambiguous shortcut overload: Esc").
+  void showMenuKeys(QAction *menuAction, const QList<QKeySequence> &keys) {
+    if (!menuAction) return;
+    menuAction->setShortcuts({});
+    QStringList labels;
+    for (const auto &key : keys) labels.append(key.toString(QKeySequence::NativeText));
+    menuAction->setProperty(vtrpon::kMenuKeyLabelProperty, labels.join(QStringLiteral(", ")));
+    if (!menuAction->property("viddeckMenuKeyLabelWatched").toBool()) {
+      menuAction->setProperty("viddeckMenuKeyLabelWatched", true);
+      // The text is set again on a language change: keep the key after it.
+      connect(menuAction, &QAction::changed, this, [menuAction] { applyMenuKeyLabel(menuAction); });
+    }
+    applyMenuKeyLabel(menuAction);
+  }
+  static void applyMenuKeyLabel(QAction *menuAction) {
+    const QString label = menuAction->property(vtrpon::kMenuKeyLabelProperty).toString();
+    const QString plain = vtrpon::menuActionPlainText(menuAction);
+    const QString wanted = label.isEmpty() ? plain : plain + QLatin1Char('\t') + label;
+    if (menuAction->text() != wanted) menuAction->setText(wanted);
   }
 
   void install(Action action, QWidget *controlWindow,
@@ -267,12 +288,12 @@ private:
           if (!offAirArmed_.isValid() || offAirArmed_.elapsed() > 1000) {
             offAirArmed_.start();
             if (controlWindow)
-              QToolTip::showText(controlWindow->mapToGlobal(controlWindow->rect().center()),
-                                 vtrpon::uiText("shortcut.off_air.press_again"), controlWindow, {}, 1500);
+              // VidDeck 1.36.8: a red-framed notice (the tooltip blended in).
+              vtrpon::showCenterNotice(controlWindow, vtrpon::uiText("shortcut.off_air.press_again"), 1500);
             return;
           }
           offAirArmed_.invalidate();
-          QToolTip::hideText();
+          vtrpon::hideCenterNotice(controlWindow);
         }
         triggerAction(id, "Shortcut");
       });

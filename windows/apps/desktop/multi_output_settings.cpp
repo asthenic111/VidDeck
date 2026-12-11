@@ -46,6 +46,12 @@ MultiOutputConfig savedMultiOutputConfig() {
     a.syncWithMain = o.value(QStringLiteral("sync")).toBool(true);
     a.fitAspect = o.value(QStringLiteral("scaling")).toString() == QLatin1String("fit");
     if (target == 1) a.enabled = false; // was DeckLink (removed in 1.29)
+    // VidDeck 1.39.0: NDI is a destination of its own (ndi_outputs.h); an
+    // output that sent only NDI has no display.
+    if (target == int(AuxOutputTarget::Ndi)) {
+      a.target = AuxOutputTarget::Monitor;
+      a.screenName = auxScreenNone();
+    }
   }
   // Before 1.29 there was no switch: multi-output was in use when an output
   // was enabled.

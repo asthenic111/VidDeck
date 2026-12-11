@@ -21,6 +21,22 @@ constexpr double kMeterFloorDb = -60.0;
 constexpr double kReleaseDbPerSecond = 72.0;
 constexpr qint64 kClipHoldMs = 500;
 constexpr qint64 kReadoutHoldMs = 1500;
+// VidDeck 1.36.11 VU ballistics (IEC 60268-17): a step reaches 99 % in
+// 300 ms with about 1 % overshoot (damping 0.815, 13.59 rad/s).
+constexpr double kVuDamping = 0.815;
+constexpr double kVuNaturalRadPerSecond = 13.59;
+constexpr double kVuFloorVu = -40.0;  // below this the readout shows "--"
+
+double amplitudeForDb(double db)
+{
+    return db <= kMeterFloorDb ? 0.0 : std::pow(10.0, db / 20.0);
+}
+
+double dbForAmplitude(double amplitude)
+{
+    return amplitude <= 0.0 ? kMeterFloorDb
+                            : (std::max)(kMeterFloorDb, 20.0 * std::log10(amplitude));
+}
 
 } // namespace
 
@@ -90,11 +106,66 @@ void AudioMeterWidget::setExtendedTopRange(bool extended)
     update();
 }
 
+double AudioMeterWidget::vuLeft() const
+{
+    return dbForAmplitude(vuAmplitude_[0])
+        - vtrpon::LevelDisplayNotifier::instance()->settings().alignmentDbfs();
+}
+
+double AudioMeterWidget::vuRight() const
+{
+    return dbForAmplitude(vuAmplitude_[1])
+        - vtrpon::LevelDisplayNotifier::instance()->settings().alignmentDbfs();
+}
+
 bool AudioMeterWidget::setPeakLevelsDbfs(double leftPeakDb, double rightPeakDb,
-                                         bool clipped)
+                                         bool clipped, double leftRmsDb,
+                                         double rightRmsDb)
 {
     if (!clipClock_.isValid()) {
         clipClock_.start();
+    }
+    const vtrpon::LevelDisplaySettings &levelSettings =
+        vtrpon::LevelDisplayNotifier::instance()->settings();
+    const bool vuMode = levelSettings.unit == vtrpon::LevelUnit::Vu;
+    bool vuMoving = false;
+    bool vuVisualChanged = false;
+    if (vuMode) {
+        // The needle is slow, so a short over-level would go unseen: the
+        // lamp shows a peak above the permitted maximum (where the other
+        // units turn the bar red).
+        if ((std::max)(leftPeakDb, rightPeakDb) > levelSettings.permittedMaximumDbfs()) {
+            clipped = true;
+        }
+        vuTarget_[0] = amplitudeForDb(leftRmsDb);
+        vuTarget_[1] = amplitudeForDb(rightRmsDb);
+        const double seconds = vuClock_.isValid()
+            ? std::clamp(vuClock_.nsecsElapsed() / 1.0e9, 0.0, 0.25) : 0.0;
+        vuClock_.start();
+        constexpr double kStep = 0.001;
+        for (int channel = 0; channel < 2; ++channel) {
+            const double before = dbForAmplitude(vuAmplitude_[channel]);
+            double &x = vuAmplitude_[channel];
+            double &v = vuSpeed_[channel];
+            const double target = vuTarget_[channel];
+            for (double done = 0.0; done < seconds; done += kStep) {
+                const double dt = (std::min)(kStep, seconds - done);
+                const double a = kVuNaturalRadPerSecond * kVuNaturalRadPerSecond * (target - x)
+                    - 2.0 * kVuDamping * kVuNaturalRadPerSecond * v;
+                v += a * dt;
+                x = (std::max)(0.0, x + v * dt);
+            }
+            const double scale = (std::max)(target, 1.0e-4);
+            vuMoving |= std::abs(x - target) > scale * 0.002 || std::abs(v) > scale * 0.02;
+            vuVisualChanged |= std::abs(dbForAmplitude(x) - before) >= 0.1;
+        }
+        if (!vuMoving) {
+            vuAmplitude_[0] = vuTarget_[0];
+            vuAmplitude_[1] = vuTarget_[1];
+            vuSpeed_[0] = vuSpeed_[1] = 0.0;
+        }
+    } else {
+        vuClock_.invalidate();
     }
     if (clipped) {
         clipUntilMs_ = clipClock_.elapsed() + kClipHoldMs;
@@ -138,10 +209,11 @@ bool AudioMeterWidget::setPeakLevelsDbfs(double leftPeakDb, double rightPeakDb,
     constexpr double kVisibleStepDb = 0.25;
     visualChanged |= std::abs(leftPeakDb_ - previousLeft) >= kVisibleStepDb
         || std::abs(rightPeakDb_ - previousRight) >= kVisibleStepDb;
-    if (visualChanged) update();
+    if (visualChanged || vuVisualChanged) update();
     animationPending_ = clipIndicatorOn_
         || leftPeakDb_ > leftPeakDb
-        || rightPeakDb_ > rightPeakDb;
+        || rightPeakDb_ > rightPeakDb
+        || vuMoving;
     return animationPending_;
 }
 
@@ -161,6 +233,9 @@ void AudioMeterWidget::resetToSilence()
     hasLoudness_ = false;
     loudnessLufs_ = -70.0;
     releaseClock_.invalidate();
+    for (int channel = 0; channel < 2; ++channel)
+        vuAmplitude_[channel] = vuSpeed_[channel] = vuTarget_[channel] = 0.0;
+    vuClock_.invalidate();
     clipClock_.invalidate();
     clipUntilMs_ = 0;
     clipIndicatorOn_ = false;
@@ -236,15 +311,36 @@ void AudioMeterWidget::paintEvent(QPaintEvent *)
     const vtrpon::LevelDisplaySettings &level =
         vtrpon::LevelDisplayNotifier::instance()->settings();
     const bool loudnessMode = level.unit == vtrpon::LevelUnit::Lufs;
+    const bool vuMode = level.unit == vtrpon::LevelUnit::Vu;
     // Zones follow the alignment: green up to the reference level, yellow up
     // to the permitted maximum, red above. In LUFS/LKFS mode the reference
     // is the loudness target and red starts 6 LU above it.
     const double referenceDb = loudnessMode ? level.loudnessTarget()
                                             : level.alignmentDbfs();
+    // VidDeck 1.39.1: VU uses the same zones as the dB units: green up to
+    // 0 VU (the reference), yellow up to the permitted maximum (-10 dBFS
+    // SMPTE / -9 dBFS EBU), red above.
     const double highDb = loudnessMode ? level.loudnessTarget() + 6.0
                                        : level.permittedMaximumDbfs();
 
-    if (!compactStripMode_) {
+    if (!compactStripMode_ && vuMode) {
+        // VU scale marks at their dBFS height (0 VU = the alignment level).
+        const int marks[] = {3, 0, -3, -5, -7, -10, -20};
+        QFont meterFont = painter.font();
+        meterFont.setPixelSize(vtrpon::scalePx(10));
+        painter.setFont(meterFont);
+        for (const int vu : marks) {
+            const int y = yForDb(referenceDb + vu);
+            painter.setPen(QColor(QStringLiteral("#454a4d")));
+            painter.drawLine(vtrpon::scalePx(3), y, scaleX - vtrpon::scalePx(3), y);
+            painter.setPen(vu > 0 ? QColor(QStringLiteral("#e0c070"))
+                                  : QColor(QStringLiteral("#b7babc")));
+            painter.drawText(QRect(scaleX, y - vtrpon::scalePx(8),
+                                   width() - scaleX - vtrpon::scalePx(2), vtrpon::scalePx(16)),
+                             Qt::AlignVCenter | Qt::AlignLeft,
+                             vu > 0 ? QStringLiteral("+%1").arg(vu) : QString::number(vu));
+        }
+    } else if (!compactStripMode_) {
         const int ticks[] = {0, -6, -12, -18, -24, -30, -40, -50, -60};
         QFont meterFont = painter.font();
         meterFont.setPixelSize(vtrpon::scalePx(10));
@@ -299,11 +395,15 @@ void AudioMeterWidget::paintEvent(QPaintEvent *)
         }
     };
     const double leftLevel = loudnessMode
-        ? (hasLoudness_ ? loudnessLufs_ : kMeterFloorDb) : leftPeakDb_;
+        ? (hasLoudness_ ? loudnessLufs_ : kMeterFloorDb)
+        : vuMode ? dbForAmplitude(vuAmplitude_[0]) : leftPeakDb_;
     const double rightLevel = loudnessMode
-        ? (hasLoudness_ ? loudnessLufs_ : kMeterFloorDb) : rightPeakDb_;
-    drawContinuousBar(leftBarX, leftLevel, loudnessMode ? kMeterFloorDb : leftHoldDb_);
-    drawContinuousBar(rightBarX, rightLevel, loudnessMode ? kMeterFloorDb : rightHoldDb_);
+        ? (hasLoudness_ ? loudnessLufs_ : kMeterFloorDb)
+        : vuMode ? dbForAmplitude(vuAmplitude_[1]) : rightPeakDb_;
+    // No peak hold line in LUFS/LKFS or VU.
+    const bool holdLine = !loudnessMode && !vuMode;
+    drawContinuousBar(leftBarX, leftLevel, holdLine ? leftHoldDb_ : kMeterFloorDb);
+    drawContinuousBar(rightBarX, rightLevel, holdLine ? rightHoldDb_ : kMeterFloorDb);
 
 
     // Alignment (or loudness target) reference mark across both bars.
@@ -331,6 +431,12 @@ void AudioMeterWidget::paintEvent(QPaintEvent *)
     if (loudnessMode) {
         readout = hasLoudness_ && loudnessLufs_ > -69.5
             ? QString::number(loudnessLufs_, 'f', 1) : QStringLiteral("--");
+    } else if (vuMode) {
+        // The needle (higher channel) in VU.
+        const double vu = (std::max)(vuLeft(), vuRight());
+        readout = vu > kVuFloorVu
+            ? (vu >= 0.05 ? QStringLiteral("+") : QString()) + QString::number(vu, 'f', 1)
+            : QStringLiteral("--");
     } else {
         if (heldPeakDb_ > kMeterFloorDb + 0.05) {
             // Explicit "+" so dBu / dBV / dB SPL values read unambiguously.

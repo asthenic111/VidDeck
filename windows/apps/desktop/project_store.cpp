@@ -3,6 +3,7 @@
 #include "controller_scaling.h"
 #include "controller_settings.h"
 #include "language_text.h"
+#include "large_dialog.h"
 
 #include <QBoxLayout>
 #include <QCheckBox>
@@ -123,11 +124,12 @@ QString askProjectName(QWidget *parent, const QString &title,
     dialog.setTextValue(name);
     dialog.setCancelButtonText(uiText("common.cancel"));
     // Wide enough for typical project names (the default was ~200 px).
-    dialog.setMinimumWidth(scalePx(420));
+    dialog.setMinimumWidth(scalePx(520));
+    makeLargeDialog(&dialog);
     if (dialog.exec() != QDialog::Accepted) return {};
     name = dialog.textValue();
     if (!projectPathForName(projectFolder(), name).isEmpty()) return name.trimmed();
-    QMessageBox::warning(parent, title, uiText("project.name_invalid"));
+    largeMessageBox(parent, QMessageBox::Warning, title, uiText("project.name_invalid"));
   }
 }
 
@@ -137,7 +139,8 @@ std::optional<NewProjectRequest> askNewProject(QWidget *parent, const QString &t
     QDialog dialog(parent);
     dialog.setObjectName(QStringLiteral("newProjectDialog"));
     dialog.setWindowTitle(title);
-    dialog.setMinimumWidth(scalePx(460));
+    dialog.setMinimumWidth(scalePx(560));
+    makeLargeDialog(&dialog);
     auto *layout = new QVBoxLayout(&dialog);
     layout->setSpacing(scalePx(8));
     auto *nameLabel = new QLabel(uiText("project.name_prompt"), &dialog);
@@ -150,9 +153,7 @@ std::optional<NewProjectRequest> askNewProject(QWidget *parent, const QString &t
     auto *description = new QLabel(uiText("project.audio_only_description"), &dialog);
     description->setObjectName(QStringLiteral("newProjectAudioOnlyDescription"));
     description->setWordWrap(true);
-    QFont small = description->font();
-    small.setPointSizeF(small.pointSizeF() * 0.92);
-    description->setFont(small);
+    description->setProperty("largeDialogNote", true);
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
     buttons->button(QDialogButtonBox::Cancel)->setText(uiText("common.cancel"));
     layout->addWidget(nameLabel);
@@ -171,7 +172,7 @@ std::optional<NewProjectRequest> askNewProject(QWidget *parent, const QString &t
       request.name = request.name.trimmed();
       return request;
     }
-    QMessageBox::warning(parent, title, uiText("project.name_invalid"));
+    largeMessageBox(parent, QMessageBox::Warning, title, uiText("project.name_invalid"));
   }
 }
 
@@ -191,17 +192,15 @@ ProjectLauncherDialog::ProjectLauncherDialog(QWidget *parent, bool startup)
     : QDialog(parent) {
   setObjectName(QStringLiteral("projectLauncherDialog"));
   setWindowTitle(uiText("project.launcher_title"));
-  setMinimumSize(scaleSize(560, 420));
+  setMinimumSize(scaleSize(720, 540));
+  makeLargeDialog(this);
   auto *layout = new QVBoxLayout(this);
   layout->setContentsMargins(scalePx(18), scalePx(16), scalePx(18), scalePx(16));
   layout->setSpacing(scalePx(10));
 
   auto *heading = new QLabel(uiText(startup ? "project.launcher_heading_startup"
                                             : "project.launcher_heading"), this);
-  QFont headingFont = heading->font();
-  headingFont.setPointSizeF(headingFont.pointSizeF() * 1.3);
-  headingFont.setBold(true);
-  heading->setFont(headingFont);
+  heading->setProperty("largeDialogHeading", true);
   layout->addWidget(heading);
 
   auto *folderRow = new QHBoxLayout;
@@ -253,7 +252,8 @@ ProjectLauncherDialog::ProjectLauncherDialog(QWidget *parent, bool startup)
     if (!request) return;
     const QString path = projectPathForName(projectFolder(), request->name);
     if (QFileInfo::exists(path)) {
-      QMessageBox::warning(this, uiText("project.new"), uiText("project.exists").arg(request->name));
+      largeMessageBox(this, QMessageBox::Warning, uiText("project.new"),
+                      uiText("project.exists").arg(request->name));
       return;
     }
     choice_ = Choice::New;

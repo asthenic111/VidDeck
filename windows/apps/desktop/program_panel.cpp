@@ -1648,6 +1648,8 @@ void ProgramPanel::setTimelinePosition(qint64 positionMs) {
   timelinePositionMs_ = positionMs;
   if (timeMode_ != vtrpon::DeckTimeMode::Remaining || showTimeRange_)
     updateRemainingPresentation();
+  else if (previewCounterKinds_ & vtrpon::PreviewCounterTimecode)
+    emitPreviewCounters();  // VidDeck 1.36.12: the timecode on the ON AIR preview
 }
 
 void ProgramPanel::setShowTimeRange(std::optional<PlaylistShowTimeRange> range) {
@@ -1701,6 +1703,40 @@ void ProgramPanel::setRemainingTime(qint64 remainingMs) {
 }
 
 void ProgramPanel::updateRemainingPresentation() {
+  updateRemainingLabel();
+  emitPreviewCounters();
+}
+
+ProgramPanel::RemainingDisplay ProgramPanel::remainingDisplay(bool totalMode) const {
+  RemainingDisplay result;
+  const std::optional<PlaylistShowTimeRange> showTime =
+      hasOnAirMedia_ && !fileAbsolutePath_.isEmpty() ? showTimeRange_ : std::nullopt;
+  if (showTime && !totalMode) {
+    const auto count = vtrpon::showTimeCount(timelinePositionMs_, showTime->startMs,
+                                             showTime->endMs, true);
+    const qint64 wallClockMs = static_cast<qint64>(
+        std::ceil(static_cast<double>(count.valueMs) / playbackRate_));
+    result.value = (count.beforeStart ? QStringLiteral("-")
+                    : count.pastEnd ? QStringLiteral("+") : QString()) +
+                   formatRemainingTime(wallClockMs);
+    result.alert = count.pastEnd || (!count.beforeStart && wallClockMs > 0 &&
+                                     wallClockMs <= kRemainingAlertThresholdMs);
+    return result;
+  }
+  const qint64 wallClockRemainingMs = totalMode && totalRemainingMs_
+      ? (std::max)(*totalRemainingMs_, qint64{0})
+      : static_cast<qint64>(std::ceil(
+            static_cast<double>((std::max)(remainingMs_, qint64{0})) /
+            playbackRate_));
+  result.infinite = totalMode && totalRemainingInfinite_;
+  result.value = result.infinite ? QString(QChar(0x221e))
+                                 : formatRemainingTime(wallClockRemainingMs);
+  result.alert = !result.infinite && wallClockRemainingMs > 0 &&
+                 wallClockRemainingMs <= kRemainingAlertThresholdMs;
+  return result;
+}
+
+void ProgramPanel::updateRemainingLabel() {
   const auto setAlert = [this](bool alert) {
     if (remainingTimeLabel_->property("endingSoon").toBool() != alert) {
       remainingTimeLabel_->setProperty("endingSoon", alert);
@@ -1733,48 +1769,74 @@ void ProgramPanel::updateRemainingPresentation() {
   }
   const bool totalMode = totalModeEnabled() &&
                          (totalRemainingMs_ || totalRemainingInfinite_);
-  if (showTime && !totalMode) {
-    const auto count = vtrpon::showTimeCount(timelinePositionMs_, showTime->startMs,
-                                             showTime->endMs, true);
-    const qint64 wallClockMs = static_cast<qint64>(
-        std::ceil(static_cast<double>(count.valueMs) / playbackRate_));
-    const QString value = (count.beforeStart ? QStringLiteral("-")
-                           : count.pastEnd ? QStringLiteral("+") : QString()) +
-                          formatRemainingTime(wallClockMs);
-    if (remainingTimeLabel_->text() != value) remainingTimeLabel_->setText(value);
-    const QString accessibleName =
-        vtrpon::uiText("program.remaining.accessible").arg(value);
-    if (remainingTimeLabel_->accessibleName() != accessibleName)
-      remainingTimeLabel_->setAccessibleName(accessibleName);
-    setAlert(count.pastEnd || (!count.beforeStart && wallClockMs > 0 &&
-                               wallClockMs <= kRemainingAlertThresholdMs));
-    return;
-  }
-  const qint64 wallClockRemainingMs = totalMode && totalRemainingMs_
-      ? (std::max)(*totalRemainingMs_, qint64{0})
-      : static_cast<qint64>(std::ceil(
-            static_cast<double>((std::max)(remainingMs_, qint64{0})) /
-            playbackRate_));
-  const bool infinite = totalMode && totalRemainingInfinite_;
-  const QString value = infinite
-      ? QString(QChar(0x221e))
-      : formatRemainingTime(wallClockRemainingMs);
-  if (remainingTimeLabel_->text() != value) {
-    remainingTimeLabel_->setText(value);
-  }
+  const RemainingDisplay display = remainingDisplay(totalMode);
+  if (remainingTimeLabel_->text() != display.value)
+    remainingTimeLabel_->setText(display.value);
+  // Same as before: ShowTime (without Total) reads as the remaining time.
+  const bool totalName = totalMode && !(showTime && !totalMode);
   const QString accessibleName = vtrpon::uiText(
-      totalMode ? "program.remaining.total_accessible"
-                : "program.remaining.accessible").arg(value);
-  if (remainingTimeLabel_->accessibleName() != accessibleName) {
+      totalName ? "program.remaining.total_accessible"
+                : "program.remaining.accessible").arg(display.value);
+  if (remainingTimeLabel_->accessibleName() != accessibleName)
     remainingTimeLabel_->setAccessibleName(accessibleName);
-  }
+  setAlert(display.alert);
+}
 
-  const bool endingSoon = !infinite && wallClockRemainingMs > 0 &&
-                          wallClockRemainingMs <= kRemainingAlertThresholdMs;
-  if (remainingTimeLabel_->property("endingSoon").toBool() != endingSoon) {
-    remainingTimeLabel_->setProperty("endingSoon", endingSoon);
-    repolish(remainingTimeLabel_);
+void ProgramPanel::setPreviewCounterKinds(int kinds) {
+  if (previewCounterKinds_ == kinds) return;
+  previewCounterKinds_ = kinds;
+  lastPreviewCounters_.clear();
+  emit previewCountersChanged();
+  emitPreviewCounters();
+}
+
+bool ProgramPanel::totalRemainingNeeded() const {
+  return totalModeEnabled() || (previewCounterKinds_ & vtrpon::PreviewCounterTotal);
+}
+
+QList<vtrpon::PreviewCounterItem> ProgramPanel::previewCounters() const {
+  QList<vtrpon::PreviewCounterItem> items;
+  const bool media = hasOnAirMedia_ && !fileAbsolutePath_.isEmpty();
+  if (previewCounterKinds_ & vtrpon::PreviewCounterTimecode) {
+    vtrpon::PreviewCounterItem item{QStringLiteral("TC"), QStringLiteral("--:--:--:--")};
+    if (media) {
+      item.text = vtrpon::formatSourceTimecode(timelinePositionMs_, sourceTimecode_, true);
+      item.alert = showTimeRange_ && timelinePositionMs_ > showTimeRange_->endMs;
+    }
+    items.append(item);
   }
+  if (previewCounterKinds_ & vtrpon::PreviewCounterRemaining) {
+    const RemainingDisplay display = remainingDisplay(false);
+    items.append({vtrpon::uiText("preview.counter.remain"), display.value, display.alert});
+  }
+  if (previewCounterKinds_ & vtrpon::PreviewCounterTotal) {
+    vtrpon::PreviewCounterItem item{vtrpon::uiText("preview.counter.total"),
+                                    QStringLiteral("--:--:--.--")};
+    if (totalRemainingMs_ || totalRemainingInfinite_) {
+      const RemainingDisplay display = remainingDisplay(true);
+      item.text = display.value;
+      item.alert = display.alert;
+    }
+    items.append(item);
+  }
+  if (previewCounterKinds_ & vtrpon::PreviewCounterTimer) {
+    QString caption = remainingTimeTitle_ ? remainingTimeTitle_->text() : QString();
+    if (timeMode_ == vtrpon::DeckTimeMode::Remaining && totalModeEnabled() &&
+        (totalRemainingMs_ || totalRemainingInfinite_))
+      caption += QStringLiteral(" (") + vtrpon::uiText("preview.counter.total") +
+                 QStringLiteral(")");
+    items.append({caption, remainingTimeLabel_->text(),
+                  remainingTimeLabel_->property("endingSoon").toBool()});
+  }
+  return items;
+}
+
+void ProgramPanel::emitPreviewCounters() {
+  if (previewCounterKinds_ == 0) return;
+  QList<vtrpon::PreviewCounterItem> items = previewCounters();
+  if (items == lastPreviewCounters_) return;
+  lastPreviewCounters_ = std::move(items);
+  emit previewCountersChanged();
 }
 
 void ProgramPanel::setTotalRemainingTime(qint64 remainingMs) {
@@ -2071,13 +2133,15 @@ void ProgramPanel::setInputSignalAppearance(bool active, bool clipped) {
 }
 
 bool ProgramPanel::setItemMeter(double leftPeakDb, double rightPeakDb,
-                                bool clipped) {
-  return itemMeter_->setPeakLevelsDbfs(leftPeakDb, rightPeakDb, clipped);
+                                bool clipped, double leftRmsDb, double rightRmsDb) {
+  return itemMeter_->setPeakLevelsDbfs(leftPeakDb, rightPeakDb, clipped,
+                                       leftRmsDb, rightRmsDb);
 }
 
 bool ProgramPanel::setMasterMeter(double leftPeakDb, double rightPeakDb,
-                                  bool clipped) {
-  return masterMeter_->setPeakLevelsDbfs(leftPeakDb, rightPeakDb, clipped);
+                                  bool clipped, double leftRmsDb, double rightRmsDb) {
+  return masterMeter_->setPeakLevelsDbfs(leftPeakDb, rightPeakDb, clipped,
+                                         leftRmsDb, rightRmsDb);
 }
 
 void ProgramPanel::setMomentaryLoudness(double itemLufs, double masterLufs) {

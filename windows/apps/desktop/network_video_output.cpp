@@ -9,6 +9,7 @@ namespace vtrpon {
 using Microsoft::WRL::ComPtr;
 class NetworkVideoOutput::Impl {
 public:
+    bool preview = false;  // VidDeck 1.38.0: feeds the preview output's NDI source
     ComPtr<ID3D11Device> device;
     ComPtr<ID3D11DeviceContext> context;
     struct Slot {
@@ -21,8 +22,9 @@ public:
     unsigned width = 0, height = 0, mask = 0;
     quint64 serial = 0, published = 0;
     void publish(ID3D11RenderTargetView *target, ID3D11RenderTargetView *alpha, qint64 timecode) {
-        const auto generation = networkVideoOutputGeneration();
-        const auto requested = networkVideoOutputMask() & 15u;
+        const auto generation = preview ? previewNetworkVideoGeneration()
+                                        : networkVideoOutputGeneration();
+        const auto requested = preview ? (generation ? 1u : 0u) : (networkVideoOutputMask() & 15u);
         if (!generation || !target || !requested) {
             readbacks = {}; context.Reset(); device.Reset(); width = height = mask = 0;
             return;
@@ -60,7 +62,7 @@ public:
             staging.Usage = D3D11_USAGE_STAGING; staging.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
             for (auto &slot : readbacks) for (unsigned i = 0; i < 2; ++i) {
                 if (needed[i] && FAILED(device->CreateTexture2D(&staging, nullptr, &slot.textures[i]))) {
-                    reportNetworkVideoOutputError(QStringLiteral("NDI output: GPU readback allocation failed."));
+                    (preview ? reportPreviewNetworkVideoError : reportNetworkVideoOutputError)(QStringLiteral("NDI output: GPU readback allocation failed."));
                     width = 0; return;
                 }
             }
@@ -93,10 +95,14 @@ public:
             }
             for (unsigned i = 0; i < 2; ++i)
                 if (mapped[i]) context->Unmap(slot.textures[i].Get(), 0);
-            if (failed) reportNetworkVideoOutputError(QStringLiteral("NDI output: GPU readback failed."));
+            if (failed) (preview ? reportPreviewNetworkVideoError : reportNetworkVideoOutputError)(QStringLiteral("NDI output: GPU readback failed."));
             if (ready && slot.serial > published) {
-                publishNetworkVideo(std::move(pixels[0]), std::move(pixels[1]), int(width), int(height),
-                    generation, slot.timecode);
+                if (preview)
+                    publishPreviewNetworkVideo(std::move(pixels[0]), int(width), int(height),
+                                               generation, slot.timecode);
+                else
+                    publishNetworkVideo(std::move(pixels[0]), std::move(pixels[1]), int(width), int(height),
+                        generation, slot.timecode);
                 published = slot.serial;
             }
             if (ready || failed) slot.generation = 0;
@@ -113,7 +119,7 @@ public:
         }
     }
 };
-NetworkVideoOutput::NetworkVideoOutput() : impl_(std::make_unique<Impl>()) {}
+NetworkVideoOutput::NetworkVideoOutput(bool preview) : impl_(std::make_unique<Impl>()) { impl_->preview = preview; }
 NetworkVideoOutput::~NetworkVideoOutput() = default;
 void NetworkVideoOutput::publish(ID3D11RenderTargetView *target, ID3D11RenderTargetView *alpha, qint64 timecode) { impl_->publish(target, alpha, timecode); }
 }

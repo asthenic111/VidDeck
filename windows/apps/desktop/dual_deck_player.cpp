@@ -88,6 +88,8 @@ public:
             const auto &[homography, enabled] = extraKeystones_[size_t(output)];
             if (enabled) programGpuCompositor_->setExtraOutputKeystone(output, homography, enabled);
         }
+        // VidDeck 1.38.0: preview output windows set earlier.
+        if (!previewTargets_.empty()) programGpuCompositor_->setPreviewOutputTargets(previewTargets_);
         for (int index = 0; index < static_cast<int>(decks_.size()); ++index) {
             decks_[index].attachCompositor(programGpuCompositor_.get());
             if (!programGpuCompositor_->configureDeckInput(
@@ -1046,6 +1048,12 @@ public:
     {
         if (programGpuCompositor_) programGpuCompositor_->setOutputKeystone(homography, enabled);
     }
+    void setPreviewOutputTargets(const std::vector<ProgramGpuCompositor::PreviewTarget> &targets)
+    {
+        previewTargets_ = targets;
+        if (programGpuCompositor_) programGpuCompositor_->setPreviewOutputTargets(targets);
+    }
+
     void setOutputCrosshatch(bool enabled)
     {
         if (programGpuCompositor_) programGpuCompositor_->setOutputCrosshatch(enabled);
@@ -1477,6 +1485,7 @@ private:
     bool compositorShutdownPrepared_ = false;
     ProgramGpuCompositor::OutputGeometry outputGeometry_;
     std::unique_ptr<ProgramGpuCompositor> programGpuCompositor_;
+    std::vector<ProgramGpuCompositor::PreviewTarget> previewTargets_;
     DskPlayback dsk_;
     std::array<Deck, 2> decks_;
     ProgramAudioOutput programAudioOutput_;
@@ -1741,6 +1750,13 @@ void DualDeckPlayer::setOutputKeystone(const std::array<float, 9> &homography, b
 {
     impl_->setOutputKeystone(homography, enabled);
 }
+void DualDeckPlayer::setPreviewOutputTargets(const std::vector<PreviewOutputWindow> &windows)
+{
+    std::vector<ProgramGpuCompositor::PreviewTarget> targets;
+    for (const auto &window : windows) targets.push_back({window.window, window.guides});
+    impl_->setPreviewOutputTargets(targets);
+}
+
 void DualDeckPlayer::setOutputCrosshatch(bool enabled)
 {
     impl_->setOutputCrosshatch(enabled);

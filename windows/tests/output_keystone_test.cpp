@@ -3,6 +3,9 @@
 // transparent (key); off = the input is published as it is.
 #include "keystone.h"
 #include "output_keystone_d3d11.h"
+#include "preview_output_d3d11.h"
+
+#include <QImage>
 
 #include <iostream>
 
@@ -60,6 +63,63 @@ std::array<unsigned char, 4> pixel(ID3D11Device *device, ID3D11DeviceContext *co
     context->Unmap(staging.Get(), 0);
   }
   return result;
+}
+// VidDeck 1.38.0: the preview output draws the overlay (premultiplied)
+// over a copy of the frame, uploads only the changed part, and leaves the
+// frame itself untouched.
+void verifyPreviewOverlay(ID3D11Device *device, ID3D11DeviceContext *context) {
+  const UINT width = 64, height = 36;
+  Target frame = makeTarget(device, width, height);
+  const float blue[4] = {0.0F, 0.0F, 1.0F, 1.0F};
+  context->ClearRenderTargetView(frame.view.Get(), blue);
+  vtrpon::PreviewOutputCompositor compositor;
+  auto &store = vtrpon::previewOverlayStore(0);
+  check(compositor.apply(frame.view.Get(), 0) == frame.view.Get(), "preview: no overlay -> frame itself");
+  {
+    std::lock_guard lock(store.mutex);
+    store.image = QImage(int(width), int(height), QImage::Format_ARGB32_Premultiplied);
+    store.image.fill(Qt::transparent);
+    for (int y = 0; y < 9; ++y)
+      for (int x = 0; x < 16; ++x) store.image.setPixel(x, y, qRgba(255, 255, 255, 255));
+    for (int y = 20; y < 36; ++y)
+      for (int x = 0; x < 64; ++x) store.image.setPixel(x, y, qRgba(0, 0, 0, 77));  // 30 % black
+    store.dirty = store.image.rect();
+    store.present = true;
+  }
+  ID3D11RenderTargetView *out = compositor.apply(frame.view.Get(), 0);
+  check(out && out != frame.view.Get(), "preview: overlay drawn into a copy");
+  if (out) {
+    const auto white = pixel(device, context, out, 2, 2);
+    check(white[0] > 250 && white[1] > 250 && white[2] > 250, "preview: opaque overlay pixel");
+    const auto clear = pixel(device, context, out, 40, 10);
+    check(clear[0] > 250 && clear[1] < 5 && clear[2] < 5, "preview: transparent overlay keeps the picture");
+    const auto dim = pixel(device, context, out, 40, 30);
+    check(dim[0] > 170 && dim[0] < 185 && dim[2] < 5, "preview: 30 % black box");
+  }
+  const auto source = pixel(device, context, frame.view.Get(), 2, 2);
+  check(source[0] > 250 && source[2] < 5, "preview: the frame itself is untouched");
+  {
+    std::lock_guard lock(store.mutex);
+    store.image.setPixel(50, 5, qRgba(255, 255, 255, 255));
+    store.dirty = QRect(50, 5, 1, 1);
+  }
+  out = compositor.apply(frame.view.Get(), 0);
+  if (out) {
+    const auto changed = pixel(device, context, out, 50, 5);
+    check(changed[1] > 250, "preview: changed part uploaded");
+  }
+  {
+    // GUI painting: the frame still gets the last overlay, without waiting.
+    std::lock_guard lock(store.mutex);
+    out = compositor.apply(frame.view.Get(), 0);
+    check(out && out != frame.view.Get(), "preview: busy overlay keeps the last one");
+  }
+  {
+    std::lock_guard lock(store.mutex);
+    store.present = false;
+    store.image = QImage();
+  }
+  check(compositor.apply(frame.view.Get(), 0) == frame.view.Get(), "preview: overlay removed");
 }
 } // namespace
 
@@ -156,6 +216,7 @@ int main() {
       std::cout << "keystone 1080p fill+key: " << ms << " ms GPU per frame" << std::endl;
     }
   }
+  verifyPreviewOverlay(device.Get(), context.Get());
   if (failures == 0) std::cout << "output-keystone: all passed\n";
   return failures == 0 ? 0 : 1;
 }

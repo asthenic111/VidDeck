@@ -9,6 +9,8 @@
 #include <QJsonArray>
 #include <QKeyEvent>
 #include <QLineEdit>
+#include <QMenu>
+#include <QMenuBar>
 #include <QMetaEnum>
 #include <QPushButton>
 #include <QScopeGuard>
@@ -17,6 +19,11 @@
 #include <QVBoxLayout>
 #include <QWheelEvent>
 #include <cstdio>
+
+// QtGui's entry into the shortcut map (QTest uses it the same way).
+Q_GUI_EXPORT bool qt_sendShortcutOverrideEvent(QObject *o, ulong timestamp, int k,
+                                               Qt::KeyboardModifiers mods, const QString &text,
+                                               bool autorep, ushort count);
 
 namespace {
 using Op = ControllerOperations::Action;
@@ -217,8 +224,10 @@ bool runControllerShortcutsRegression() {
     SHORTCUT_CHECK(lastAction == expected.action && lastArguments == expected.arguments && lastSource == "MIDI");
   }
   auto *settingsShortcut = findShortcut(settingsKey);
-  SHORTCUT_CHECK(settingsShortcut && settingsAction->shortcut() == settingsKey);
-  SHORTCUT_CHECK(settingsAction->shortcutContext() == Qt::WidgetShortcut);
+  // VidDeck 1.36.7: the menu item shows the key but the QShortcut owns it.
+  SHORTCUT_CHECK(settingsShortcut && settingsAction->shortcuts().isEmpty());
+  SHORTCUT_CHECK(settingsAction->text() ==
+                 QLatin1Char('\t') + settingsKey.toString(QKeySequence::NativeText));
   SHORTCUT_CHECK(QMetaObject::invokeMethod(settingsShortcut, "activated", Qt::DirectConnection));
   SHORTCUT_CHECK(lastAction == Op::OpenSettings && lastSource == QStringLiteral("Shortcut"));
   SHORTCUT_CHECK(widgetInvocations == 0 && notified == handlerCalls);
@@ -272,5 +281,28 @@ bool runControllerShortcutsRegression() {
     SHORTCUT_CHECK(handlerCalls == beforeWheel && lastArguments == QVariantList{10});
   }
   SHORTCUT_CHECK(handlerCalls == beforeText + 2 && notified == handlerCalls && widgetInvocations == 0);
+
+  // VidDeck 1.36.7: Esc takes the programme off air while the menu bar has
+  // focus. The ON AIR > OFF AIR item used to hold Esc too; with the menu bar
+  // focused both matched, Qt called the key ambiguous and ran neither.
+  auto *menuBar = new QMenuBar(&window);
+  layout->setMenuBar(menuBar);
+  auto *onAirMenu = menuBar->addMenu(QStringLiteral("ON AIR"));
+  auto *offAirItem = window.findChild<QAction *>(QStringLiteral("onAirMenuOffAir"));
+  SHORTCUT_CHECK(offAirItem && offAirItem->shortcuts().isEmpty());
+  offAirItem->setText(QStringLiteral("OFF AIR"));  // a language change sets the text again
+  SHORTCUT_CHECK(offAirItem->text() == QStringLiteral("OFF AIR\tEsc"));
+  SHORTCUT_CHECK(vtrpon::menuActionPlainText(offAirItem) == QStringLiteral("OFF AIR"));
+  offAirItem->setEnabled(true);
+  onAirMenu->addAction(offAirItem);
+  menuBar->show();
+  menuBar->setFocus();
+  QApplication::processEvents();
+  SHORTCUT_CHECK(QApplication::focusWidget() == menuBar);
+  const int beforeEsc = handlerCalls;
+  SHORTCUT_CHECK(qt_sendShortcutOverrideEvent(menuBar, 0, Qt::Key_Escape, Qt::NoModifier,
+                                              QString(), false, 1));
+  SHORTCUT_CHECK(handlerCalls == beforeEsc + 1 && lastAction == Op::OffAir);
+  SHORTCUT_CHECK(lastSource == QStringLiteral("Shortcut") && widgetInvocations == 0);
   return true;
 }

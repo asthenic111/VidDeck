@@ -9,7 +9,10 @@ namespace vtrpon {
 // meter levels are dBFS (sample peak); the other dB units are derived from the
 // alignment reference. LUFS/LKFS is a loudness measurement (ITU-R BS.1770),
 // not a conversion, and is fed separately.
-enum class LevelUnit : int { Dbfs = 0, Dbu, Dbv, Dbm, DbSpl, Lufs };
+// VidDeck 1.36.11: Vu = VU meter ballistics (IEC 60268-17: about 300 ms to
+// 99 %, ~1 % overshoot) on the RMS level; 0 VU = the alignment level. Added
+// last so saved settings keep their numbers.
+enum class LevelUnit : int { Dbfs = 0, Dbu, Dbv, Dbm, DbSpl, Lufs, Vu };
 
 // Alignment: which digital level equals the analogue reference.
 //   Smpte20: -20 dBFS = +4 dBu (SMPTE RP 155, ARIB TR-B32 / Japan), -24 LKFS

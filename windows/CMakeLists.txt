@@ -229,6 +229,8 @@ qt_add_executable(vtr-pon WIN32
   apps/desktop/keystone.h
   apps/desktop/multi_output_settings.cpp
   apps/desktop/multi_output_settings.h
+  apps/desktop/ndi_outputs.cpp
+  apps/desktop/ndi_outputs.h
   apps/desktop/aux_output_deck.cpp
   apps/desktop/aux_output_deck.h
   apps/desktop/multi_row_timeline.h
@@ -393,6 +395,11 @@ qt_add_executable(vtr-pon WIN32
   apps/desktop/controller_scaling.cpp
   apps/desktop/controller_scaling.h
   apps/desktop/preview_guides.cpp
+  apps/desktop/preview_output.cpp
+  apps/desktop/preview_output.h
+  apps/desktop/preview_output_settings_page.h
+  apps/desktop/preview_output_d3d11.h
+  apps/desktop/preview_counter.h
   apps/desktop/preview_guides.h
   apps/desktop/project_store.cpp
   apps/desktop/project_store.h)
@@ -426,6 +433,7 @@ qt_add_resources(vtr-pon "vtrpon_app_icon"
 if(WIN32)
   target_sources(vtr-pon PRIVATE
     apps/desktop/program_gpu_compositor.cpp
+    apps/desktop/preview_output_overlay.cpp
     apps/desktop/output_keystone_d3d11.h
     apps/desktop/program_gpu_compositor.h
     apps/desktop/windows.manifest
@@ -549,7 +557,8 @@ if(WIN32)
   if(BUILD_TESTING)
     qt_add_executable(program-compositor-isolation-test
       tests/program_compositor_isolation_test.cpp
-      apps/desktop/program_gpu_compositor.cpp)
+      apps/desktop/program_gpu_compositor.cpp
+      apps/desktop/preview_output_overlay.cpp)
     target_include_directories(program-compositor-isolation-test PRIVATE apps/desktop)
     target_compile_definitions(program-compositor-isolation-test PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
     if(MSVC)
@@ -657,6 +666,19 @@ if(BUILD_TESTING)
   target_compile_definitions(audio-idle-check PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
   target_link_libraries(audio-idle-check PRIVATE Qt6::Core
     PkgConfig::GSTREAMER PkgConfig::GSTREAMER_AUDIO ole32)
+
+  # VidDeck 1.39.0: NDI destinations list.
+  qt_add_executable(ndi-outputs-test
+    tests/ndi_outputs_test.cpp
+    apps/desktop/ndi_outputs.cpp apps/desktop/ndi_outputs.h
+    apps/desktop/multi_output_settings.cpp apps/desktop/keystone.cpp
+    apps/desktop/language_text.cpp apps/desktop/runtime_text.cpp)
+  target_include_directories(ndi-outputs-test PRIVATE apps/desktop)
+  target_link_libraries(ndi-outputs-test PRIVATE Qt6::Widgets)
+  if(MSVC)
+    target_compile_options(ndi-outputs-test PRIVATE /utf-8)
+  endif()
+  add_test(NAME ndi-outputs COMMAND ndi-outputs-test)
 
   qt_add_executable(controller-settings-storage-test
     tests/controller_settings_storage_test.cpp
@@ -880,6 +902,7 @@ if(BUILD_TESTING)
       apps/desktop/audio_routing_settings.cpp
       apps/desktop/program_audio_meter.cpp
       apps/desktop/program_gpu_compositor.cpp
+      apps/desktop/preview_output_overlay.cpp
       apps/desktop/audio_output_settings.cpp
       apps/desktop/audio_fader_widget.cpp
       apps/desktop/audio_level_units.cpp
@@ -943,7 +966,8 @@ if(BUILD_TESTING)
       apps/desktop/audio_routing_settings.cpp
       apps/desktop/deck_source_session.cpp
       apps/desktop/deck_source_session.h
-      apps/desktop/program_gpu_compositor.cpp)
+      apps/desktop/program_gpu_compositor.cpp
+      apps/desktop/preview_output_overlay.cpp)
     target_include_directories(deck-source-session-test PRIVATE apps/desktop)
     target_compile_definitions(deck-source-session-test PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
     target_link_libraries(deck-source-session-test PRIVATE
@@ -973,7 +997,8 @@ if(BUILD_TESTING)
       apps/desktop/audio_routing_settings.cpp
       apps/desktop/deck_source_session.cpp
       apps/desktop/deck_source_session.h
-      apps/desktop/program_gpu_compositor.cpp)
+      apps/desktop/program_gpu_compositor.cpp
+      apps/desktop/preview_output_overlay.cpp)
     target_include_directories(program-output-health-test PRIVATE apps/desktop)
     target_compile_definitions(program-output-health-test PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
     target_link_libraries(program-output-health-test PRIVATE
@@ -1005,7 +1030,8 @@ if(BUILD_TESTING)
       apps/desktop/program_audio_meter.cpp
       apps/desktop/audio_output_settings.cpp
       apps/desktop/audio_output_settings.h
-      apps/desktop/program_gpu_compositor.cpp)
+      apps/desktop/program_gpu_compositor.cpp
+      apps/desktop/preview_output_overlay.cpp)
     target_include_directories(dual-deck-player-contract-test PRIVATE apps/desktop)
     target_compile_definitions(dual-deck-player-contract-test PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
     target_link_libraries(dual-deck-player-contract-test PRIVATE PkgConfig::GSTREAMER_AUDIO
@@ -1028,7 +1054,8 @@ if(BUILD_TESTING)
       apps/desktop/audio_channel_map.cpp
       apps/desktop/audio_routing_settings.cpp
       apps/desktop/dsk_playback.cpp
-      apps/desktop/program_gpu_compositor.cpp)
+      apps/desktop/program_gpu_compositor.cpp
+      apps/desktop/preview_output_overlay.cpp)
     target_include_directories(aux-playback-test PRIVATE apps/desktop)
     target_compile_definitions(aux-playback-test PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
     target_link_libraries(aux-playback-test PRIVATE
@@ -1212,9 +1239,11 @@ if(BUILD_TESTING)
   qt_add_executable(output-keystone-test
     tests/output_keystone_test.cpp
     apps/desktop/output_keystone_d3d11.h
+    apps/desktop/preview_output_d3d11.h
+    apps/desktop/preview_output_overlay.cpp
     apps/desktop/keystone.cpp)
   target_include_directories(output-keystone-test PRIVATE apps/desktop)
-  target_link_libraries(output-keystone-test PRIVATE Qt6::Core d3d11 d3dcompiler)
+  target_link_libraries(output-keystone-test PRIVATE Qt6::Core Qt6::Gui d3d11 d3dcompiler)
   add_test(NAME output-keystone COMMAND output-keystone-test)
 
   qt_add_executable(media-import-queue-test
@@ -1283,6 +1312,8 @@ if(BUILD_TESTING)
     apps/desktop/source_timecode.cpp
     apps/desktop/audio_level_units.h
     apps/desktop/controller_settings_dialog.cpp
+    apps/desktop/ndi_outputs.cpp
+    apps/desktop/ndi_outputs.h
     apps/desktop/addon_management_page.cpp
     apps/desktop/addon_management_page.h
     apps/desktop/controller_settings_io.cpp
@@ -1365,6 +1396,7 @@ if(BUILD_TESTING)
   endif()
 
   qt_add_executable(edit-panel-duration-control-test
+    apps/desktop/preview_guides.cpp
     apps/desktop/midi_control_input.cpp
     apps/desktop/midi_control_input.h
     apps/desktop/controller_window_scaling.cpp
@@ -1630,6 +1662,19 @@ foreach(network_video_consumer IN ITEMS
     target_link_libraries(${network_video_consumer} PRIVATE vtrpon-network-video)
   endif()
 endforeach()
+if(BUILD_TESTING)
+  # VidDeck 1.38.1: preview NDI source end to end (skips without the add-on).
+  qt_add_executable(network-video-preview-test tests/network_video_preview_test.cpp)
+  target_include_directories(network-video-preview-test PRIVATE apps/desktop)
+  target_link_libraries(network-video-preview-test PRIVATE
+    vtrpon-network-video Qt6::Core PkgConfig::GSTREAMER PkgConfig::GSTREAMER_APP d3d11)
+  target_compile_definitions(network-video-preview-test PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+  if(MSVC)
+    target_compile_options(network-video-preview-test PRIVATE /utf-8)
+  endif()
+  add_test(NAME network-video-preview COMMAND network-video-preview-test)
+  set_tests_properties(network-video-preview PROPERTIES TIMEOUT 90)
+endif()
 if(VTRPON_BUILD_NETWORK_VIDEO_ADDON)
   add_subdirectory(addons/network-video)
   if(BUILD_TESTING)

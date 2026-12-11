@@ -26,6 +26,7 @@
 
 #include "controller_numpad_entry.h"
 #include "controller_shortcuts.h"
+#include "large_dialog.h"
 #include "midi_control_input.h"
 #include "streamdeck_controller.h"
 #include "streamdeck_device.h"
@@ -64,6 +65,9 @@
 #include "language_manager.h"
 #include "language_text.h"
 #include "preview_guides.h"
+#include "ndi_outputs.h"
+#include "preview_output.h"
+#include "preview_output_settings_page.h"
 #include "project_store.h"
 
 #include <QAction>
@@ -182,6 +186,10 @@ public:
             programController_, this)) {
 
     fileIo_ = new BackgroundIoQueue(this);
+    // VidDeck 1.39.0: NDI destinations are one list (Settings > NDI). The
+    // first start moves the names of 1.38 into it, before the outputs read
+    // their settings.
+    vtrpon::savedNdiOutputs();
     // VidDeck 1.16.1: a clip open in EDIT that goes ON AIR is applied and
     // released from EDIT first, so ON AIR plays what EDIT showed.
     programController_->setBeforeOnAirHook([this](quint64 itemId) {
@@ -370,6 +378,34 @@ public:
     // VidDeck 1.29: OUT 2 / OUT 3 of the 4-split view show the ON AIR guides.
     for (const char *name : {"onAirAuxMonitor2", "onAirAuxMonitor3"})
       previewGuides_->addProgramMonitor(programPanel_->findChild<QWidget *>(QString::fromLatin1(name)));
+    // VidDeck 1.36.12: TC / remaining / total / REMAIN TIMER on the ON AIR preview.
+    // VidDeck 1.38.0: preview output (screens / NDI) with the same counters.
+    previewOutput_ = new vtrpon::PreviewOutputController(
+        controlWindow_,
+        [this](const std::vector<vtrpon::PreviewOutputTarget> &targets) {
+          std::vector<DualDeckPlayer::PreviewOutputWindow> windows;
+          for (const auto &target : targets) windows.push_back({target.window, target.guides});
+          if (programController_) programController_->setPreviewOutputTargets(windows);
+        },
+        this);
+    connect(programPanel_, &ProgramPanel::previewCountersChanged, this, [this] {
+      const auto counters = programPanel_->previewCounters();
+      if (previewGuides_) previewGuides_->setProgramCounters(counters);
+      if (previewOutput_) previewOutput_->setCounters(counters);
+    });
+    previewGuides_->setGuidesChanged([this] {
+      if (previewOutput_) previewOutput_->setGuides(previewGuides_->guideFlags());
+    });
+    previewOutput_->setGuides(previewGuides_->guideFlags());
+    // VidDeck 1.39.0: a destination chosen or renamed anywhere reaches
+    // ON AIR, Preview Output and OUT 2 / OUT 3 at once.
+    connect(vtrpon::NdiOutputsNotifier::instance(), &vtrpon::NdiOutputsNotifier::changed, this, [this] {
+      vtrpon::applyNetworkVideoSettings(vtrpon::savedNetworkVideoSettings());
+      if (previewOutput_) previewOutput_->applySettings(vtrpon::savedPreviewOutputSettings());
+      if (multiOutputWindow_) multiOutputWindow_->reloadNdiDestinations();
+    });
+    previewGuides_->setCounterKindsChanged(
+        [this](int kinds) { programPanel_->setPreviewCounterKinds(kinds); });
     retranslateUi();
     // VidDeck 1.29: no Tools menu. Audio Channels, Keystone and
     // Multi-Output are pages of Settings; clock sync is in Settings > Time.
@@ -533,7 +569,7 @@ public:
             [](quint64 id) { qInfo() << "ITEM replaced" << id; });
     for (auto *action : menuBar->findChildren<QAction *>()) {
       connect(action, &QAction::triggered, this, [action](bool checked) {
-        qInfo() << "MENU" << action->objectName() << action->text()
+        qInfo() << "MENU" << action->objectName() << vtrpon::menuActionPlainText(action)
                 << "checked=" << checked;
       });
     }
@@ -726,8 +762,8 @@ public:
     fullscreenStatsTimer->start();
     auto *settingsButton = new SettingsButton(woodTrim);
     const auto updateSettingsLabel = [this, settingsButton] {
-      settingsButton->setToolTip(settingsAction_->text());
-      settingsButton->setAccessibleName(settingsAction_->text());
+      settingsButton->setToolTip(vtrpon::menuActionPlainText(settingsAction_));
+      settingsButton->setAccessibleName(vtrpon::menuActionPlainText(settingsAction_));
       settingsButton->setEnabled(settingsAction_->isEnabled());
     };
     connect(settingsAction_, &QAction::changed, settingsButton, updateSettingsLabel);
@@ -875,13 +911,10 @@ protected:
 private:
   bool confirmQuitWhileOnAir() {
     if (!playlistModel_ || playlistModel_->onAirItemId() == 0) return true;
-    QMessageBox box(QMessageBox::Warning, vtrpon::uiText("quit.on_air.title"),
-                    vtrpon::uiText("quit.on_air.question"), QMessageBox::Yes | QMessageBox::No,
-                    controlWindow_);
-    box.setInformativeText(vtrpon::uiText("quit.on_air.detail"));
-    box.setDefaultButton(QMessageBox::No);
-    box.setEscapeButton(QMessageBox::No);
-    return box.exec() == QMessageBox::Yes;
+    return vtrpon::largeMessageBox(controlWindow_, QMessageBox::Warning,
+               vtrpon::uiText("quit.on_air.title"), vtrpon::uiText("quit.on_air.question"),
+               QMessageBox::Yes | QMessageBox::No, QMessageBox::No,
+               vtrpon::uiText("quit.on_air.detail"), QMessageBox::No) == QMessageBox::Yes;
   }
   void beginClose() {
     if (closing_) return;
@@ -907,6 +940,7 @@ private:
         thumbnailer->requestShutdown();
       }
     }
+    if (previewOutput_) previewOutput_->shutdown();  // VidDeck 1.38.0
     networkVideoRuntime_.requestShutdown();
     switcherController_->requestShutdown();
     savePreviousSession();
@@ -1381,6 +1415,9 @@ private:
     rebuildTestPatternMenu();
     // VidDeck 1.30.0: reset / import may change output 1 display "None".
     if (viewMenuController_) viewMenuController_->reloadSavedOutputOneDisabled();
+    // VidDeck 1.39.0: an import / reset set ON AIR's NDI keys; the NDI
+    // list (and everything shown from it) follows.
+    vtrpon::reconcileNdiOnAirWithSettings();
     vtrpon::applyNetworkVideoSettings(vtrpon::savedNetworkVideoSettings());
     playlistPanel_->applyTimeSettings();
     programPanel_->applyTimeSettings();
@@ -1479,6 +1516,11 @@ private:
     host(multiOutputWindow_, "multi_output", "settings.navigation.multi_output", "video_output");
     host(multiOutputWindow_ ? multiOutputWindow_->keystoneWidget() : nullptr, "keystone",
          "settings.navigation.keystone", "multi_output");
+    // VidDeck 1.38.0: preview output (a fresh page each time; owned by the dialog).
+    if (previewOutput_)
+      dialog.addHostedPage(QStringLiteral("preview_output"), "settings.navigation.preview_output",
+                           new vtrpon::PreviewOutputSettingsPage(previewOutput_, &dialog),
+                           QStringLiteral("keystone"));
     if (tab >= 0 && audioChannelWindow_) audioChannelWindow_->showTab(tab);
     if (page == QStringLiteral("audio_output")) dialog.showAudioOutputPage();
     else if (!page.isEmpty()) dialog.showPage(page);
@@ -1609,6 +1651,7 @@ private:
   void applyExternalVideoSuppression() {
     const bool suppressed = projectAudioOnly_;
     vtrpon::setNetworkVideoOutputSuppressed(suppressed);
+    if (previewOutput_) previewOutput_->setSuppressed(suppressed);
     // ON AIR fullscreen window and the return (operator) monitor.
     if (viewMenuController_) viewMenuController_->setExternalVideoSuppressed(suppressed);
     if (multiOutputWindow_) multiOutputWindow_->setExternalVideoSuppressed(suppressed);
@@ -2004,6 +2047,7 @@ private:
     if (midiInput_) midiInput_->stop();
     if (streamDeck_) streamDeck_->stop();
     if (audioOutputs_) audioOutputs_->requestShutdown();
+    if (previewOutput_) previewOutput_->shutdown();  // VidDeck 1.38.0
     programController_->shutdown();
     editController_->shutdown();
   }
@@ -2304,8 +2348,9 @@ private:
     if (name.isEmpty()) return false;
     const QString path = vtrpon::projectPathForName(vtrpon::projectFolder(), name);
     if (QFileInfo::exists(path) && QDir::cleanPath(path) != QDir::cleanPath(currentProjectPath_) &&
-        QMessageBox::question(controlWindow_, vtrpon::uiText("menu.file.save_project_as"),
-            vtrpon::uiText("project.overwrite").arg(name)) != QMessageBox::Yes)
+        vtrpon::largeMessageBox(controlWindow_, QMessageBox::Question,
+            vtrpon::uiText("menu.file.save_project_as"), vtrpon::uiText("project.overwrite").arg(name),
+            QMessageBox::Yes | QMessageBox::No) != QMessageBox::Yes)
       return false;
     return writeProjectFile(path);
   }
@@ -2322,6 +2367,7 @@ private:
             : vtrpon::projectNameFromPath(currentProjectPath_)),
         QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, controlWindow_);
     box.setDefaultButton(QMessageBox::Save);
+    vtrpon::makeLargeDialog(&box);
     const int answer = box.exec();
     if (answer == QMessageBox::Save) return saveProject();
     return answer == QMessageBox::Discard;
@@ -2430,8 +2476,9 @@ private:
   bool rejectNewProjectWhileOnAir() {
     if (!playlistModel_ || (playlistModel_->onAirItemId() == 0 && playlistModel_->dskItemId() == 0))
       return false;
-    QMessageBox::warning(controlWindow_, vtrpon::uiText("menu.file.new_project"),
-                         vtrpon::uiText("project.new_on_air"));
+    vtrpon::largeMessageBox(controlWindow_, QMessageBox::Warning,
+                            vtrpon::uiText("menu.file.new_project"),
+                            vtrpon::uiText("project.new_on_air"));
     return true;
   }
 
@@ -2447,6 +2494,7 @@ private:
             : vtrpon::projectNameFromPath(currentProjectPath_)),
         QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, controlWindow_);
     box.setDefaultButton(QMessageBox::Save);
+    vtrpon::makeLargeDialog(&box);
     const int answer = box.exec();
     if (answer == QMessageBox::Save) return saveProject();
     return answer == QMessageBox::Discard;
@@ -2461,8 +2509,9 @@ private:
     if (!request) return;
     const QString path = vtrpon::projectPathForName(vtrpon::projectFolder(), request->name);
     if (QFileInfo::exists(path)) {
-      QMessageBox::warning(controlWindow_, vtrpon::uiText("menu.file.new_project"),
-                           vtrpon::uiText("project.exists").arg(request->name));
+      vtrpon::largeMessageBox(controlWindow_, QMessageBox::Warning,
+                              vtrpon::uiText("menu.file.new_project"),
+                              vtrpon::uiText("project.exists").arg(request->name));
       return;
     }
     newProject(request->name, request->audioOnly);
@@ -3276,6 +3325,7 @@ private:
   QPointer<QPushButton> macroStopButton_;
   vtrpon::ViewMenuController *viewMenuController_ = nullptr;
   vtrpon::PreviewGuideController *previewGuides_ = nullptr;
+  vtrpon::PreviewOutputController *previewOutput_ = nullptr;
   ControllerOperations *operations_ = nullptr;
   UserInfoCenter *userInfoCenter_ = nullptr;
   PlaylistModel *playlistModel_ = nullptr;

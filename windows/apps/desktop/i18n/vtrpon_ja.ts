@@ -4047,6 +4047,86 @@ Attach this JSON file when reporting the results to the author.</source><transla
         <source>Invert Lines Against the Picture</source>
         <translation>線の色を映像に合わせて反転</translation>
     </message>
+    <message id="menu.view.guides.counter_tc">
+        <source>ON AIR Preview: Timecode</source>
+        <translation>ON AIR プレビュー：タイムコード</translation>
+    </message>
+    <message id="menu.view.guides.counter_remain">
+        <source>ON AIR Preview: Remaining Time</source>
+        <translation>ON AIR プレビュー：残り時間</translation>
+    </message>
+    <message id="menu.view.guides.counter_total">
+        <source>ON AIR Preview: Total Remaining</source>
+        <translation>ON AIR プレビュー：トータル時間</translation>
+    </message>
+    <message id="menu.view.guides.counter_timer">
+        <source>ON AIR Preview: Same as REMAIN TIMER</source>
+        <translation>ON AIR プレビュー：REMAIN TIMER と同じ表示</translation>
+    </message>
+    <message id="preview.counter.remain">
+        <source>REMAIN</source>
+        <translation>REMAIN</translation>
+    </message>
+    <message id="preview.counter.total">
+        <source>TOTAL</source>
+        <translation>TOTAL</translation>
+    </message>
+    <message id="settings.navigation.preview_output">
+        <source>Preview Output</source>
+        <translation>プレビュー出力</translation>
+    </message>
+    <message id="settings.preview_output.description">
+        <source>Shows the ON AIR picture with the preview counters full screen on PC screens and/or sends it as its own NDI source, at the same frame rate and resolution as OUT 1. The counters are the ones ticked in View &gt; Preview Guides. No audio is sent.</source>
+        <translation>ON AIR の映像にプレビューのカウンターを重ねて、PC の画面に全画面で表示したり、専用の NDI ソースとして送出したりします。フレームレートと解像度は OUT 1 と同じです。カウンターは「表示 &gt; プレビューのガイド」でチェックしたものです。音声は送りません。</translation>
+    </message>
+    <message id="settings.preview_output.screens">
+        <source>Screens</source>
+        <translation>画面</translation>
+    </message>
+    <message id="settings.preview_output.screen_in_use">
+        <source> (in use by the Controller or OUT 1)</source>
+        <translation>（コントローラーまたは OUT 1 が使用中）</translation>
+    </message>
+    <message id="settings.preview_output.guides">
+        <source>Show guides</source>
+        <translation>ガイドも表示</translation>
+    </message>
+    <message id="settings.preview_output.screen_note">
+        <source>A ticked screen shows the preview full screen. Screens used by the Controller or OUT 1 cannot be chosen; if one of them moves there later, the preview leaves that screen.</source>
+        <translation>チェックした画面に全画面で表示します。コントローラーや OUT 1 が表示されている画面は選べません。あとからそれらが移ってきた場合は、その画面のプレビュー出力を止めます。</translation>
+    </message>
+    <message id="settings.preview_output.ndi">
+        <source>NDI</source>
+        <translation>NDI</translation>
+    </message>
+    <message id="settings.preview_output.ndi_enabled">
+        <source>Send as NDI</source>
+        <translation>NDI で送出</translation>
+    </message>
+    <message id="settings.preview_output.ndi_name">
+        <source>NDI source name</source>
+        <translation>NDI ソース名</translation>
+    </message>
+    <message id="settings.preview_output.ndi_no_addon">
+        <source>The NDI add-on is not installed.</source>
+        <translation>NDI アドオンが入っていません。</translation>
+    </message>
+    <message id="settings.preview_output.ndi_off">
+        <source>Off</source>
+        <translation>オフ</translation>
+    </message>
+    <message id="settings.preview_output.ndi_error">
+        <source>Error: %1</source>
+        <translation>エラー：%1</translation>
+    </message>
+    <message id="settings.preview_output.ndi_running">
+        <source>Sending as &quot;%1&quot; (%2 frames)</source>
+        <translation>「%1」として送出中（%2 フレーム）</translation>
+    </message>
+    <message id="settings.preview_output.ndi_starting">
+        <source>Starting…</source>
+        <translation>開始中…</translation>
+    </message>
     <message id="settings.meter.title">
         <source>Level Meters</source>
         <translation>レベルメーター</translation>
@@ -4072,8 +4152,8 @@ Attach this JSON file when reporting the results to the author.</source><transla
         <translation>基準レベルでの音圧</translation>
     </message>
     <message id="settings.meter.description">
-        <source>Each meter shows its level in the selected unit below the bars, and the white line marks the reference level (the loudness target in LUFS/LKFS). Fader values stay in dB because they are gain changes, not levels.</source>
-        <translation>各メーターの下に、選んだ単位でレベルを表示します。白い線は基準レベル（LUFS／LKFS ではラウドネス目標）です。フェーダーの値はレベルではなく増減量なので dB のまま表示します。</translation>
+        <source>Each meter shows its level in the selected unit below the bars, and the white line marks the reference level (the loudness target in LUFS/LKFS). Fader values stay in dB because they are gain changes, not levels. VU moves slowly on the average level (about 300 ms), with 0 VU at the reference level; the lamp at the top lights when a peak goes above the permitted maximum.</source>
+        <translation>各メーターの下に、選んだ単位でレベルを表示します。白い線は基準レベル（LUFS／LKFS ではラウドネス目標）です。フェーダーの値はレベルではなく増減量なので dB のまま表示します。VU は平均のレベルでゆっくり（約 300 ms）動き、0 VU が基準レベルです。ピークが許容最大レベルを超えると上のランプが点きます。</translation>
     </message>
     <message id="playlist.status.on_air">
         <source>ON AIR</source>
@@ -5097,5 +5177,26 @@ Right-click: Multi-Output settings.</source><translation>SINGLE：出力1だけ�
     <message id="settings.navigation.keystone"><source>Keystone</source><translation>キーストーン</translation></message>
     <message id="menu.view.fullscreen.output_off"><source>Off (turn it on in Settings &gt; Multi-Output)</source><translation>オフ（設定のマルチ出力で有効にします）</translation></message>
     <message id="menu.view.fullscreen.not_display"><source>Not shown on a display (NDI)</source><translation>画面には表示しない出力です（NDI）</translation></message>
+    <message id="ndi_outputs.none"><source>None</source><translation>なし</translation></message>
+    <message id="ndi_outputs.used_by"><source>%1 (used by %2)</source><translation>%1（%2 で使用中）</translation></message>
+    <message id="ndi_outputs.source.on_air"><source>ON AIR (OUT 1)</source><translation>ON AIR（OUT 1）</translation></message>
+    <message id="ndi_outputs.source.preview"><source>Preview Output</source><translation>プレビュー出力</translation></message>
+    <message id="ndi_outputs.destination"><source>NDI destination</source><translation>NDI 出力先</translation></message>
+    <message id="ndi_outputs.managed_note"><source>NDI destinations are added, renamed and removed in Settings &gt; NDI.</source><translation>NDI の出力先の追加・名前の変更・削除は、設定 &gt; NDI で行います。</translation></message>
+    <message id="ndi_outputs.list_group"><source>NDI destinations</source><translation>NDI 出力先の一覧</translation></message>
+    <message id="ndi_outputs.list_note"><source>Each destination is one NDI source on the network, under this name. Double-click a name to rename it.</source><translation>出力先 1 つが、ネットワーク上の NDI ソース 1 つになります（この名前で見えます）。名前をダブルクリックすると変更できます。</translation></message>
+    <message id="ndi_outputs.add"><source>Add…</source><translation>追加…</translation></message>
+    <message id="ndi_outputs.rename"><source>Rename…</source><translation>名前の変更…</translation></message>
+    <message id="ndi_outputs.remove"><source>Remove</source><translation>削除</translation></message>
+    <message id="ndi_outputs.name_prompt"><source>NDI source name:</source><translation>NDI ソース名：</translation></message>
+    <message id="ndi_outputs.name_invalid"><source>Enter a name (up to 200 characters) that no other destination uses.</source><translation>ほかの出力先と重ならない名前（200 文字まで）を入れてください。</translation></message>
+    <message id="ndi_outputs.remove_confirm"><source>&quot;%1&quot; is used by %2. If you remove it, %2 stops sending NDI. Remove it?</source><translation>「%1」は %2 で使用中です。削除すると %2 の NDI 送出が止まります。削除しますか？</translation></message>
+    <message id="ndi_outputs.assign_group"><source>Outputs</source><translation>割り当て</translation></message>
+    <message id="ndi_outputs.assign_note"><source>Choose the destination each output sends to. A destination serves one output: choosing it for another output takes it from the first. The same choice is in Settings &gt; Multi-Output and Settings &gt; Preview Output. OUT 2 / OUT 3 send NDI together with their display.</source><translation>各出力がどの出力先へ送るかを選びます。1 つの出力先は 1 つの出力だけが使えます（別の出力で選ぶと、元の出力からは外れます）。同じ選択は 設定 &gt; マルチ出力・プレビュー出力 にもあります。OUT 2 / OUT 3 は画面と同時に NDI でも送ります。</translation></message>
+    <message id="ndi_outputs.unassigned"><source>Not sending</source><translation>送出なし</translation></message>
+    <message id="ndi_outputs.aux_state"><source>Sends while multi-output and this output are on.</source><translation>マルチ出力とこの出力がオンのときに送ります。</translation></message>
+    <message id="ndi_outputs.on_air_group"><source>ON AIR (OUT 1) details</source><translation>ON AIR（OUT 1）の詳細</translation></message>
+    <message id="ndi_outputs.on_air_off"><source>ON AIR has no NDI destination.</source><translation>ON AIR に NDI 出力先が割り当てられていません。</translation></message>
+    <message id="multi_output.display"><source>Display</source><translation>画面</translation></message>
 </context>
 </TS>

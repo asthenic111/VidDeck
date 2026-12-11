@@ -45,6 +45,8 @@ double LevelDisplaySettings::fromDbfs(double dbfs) const {
     return relative + alignmentDbu() - kDbuToDbv;
   case LevelUnit::DbSpl:
     return relative + splAtAlignment;
+  case LevelUnit::Vu:
+    return relative;  // 0 VU = the alignment level
   }
   return dbfs;
 }
@@ -64,6 +66,7 @@ QString levelUnitName(LevelUnit unit, LevelAlignment alignment) {
     // Same measurement; ITU/ATSC/ARIB say LKFS, EBU says LUFS.
     return alignment == LevelAlignment::Ebu18 ? QStringLiteral("LUFS")
                                               : QStringLiteral("LKFS");
+  case LevelUnit::Vu: return QStringLiteral("VU");
   }
   return QStringLiteral("dBFS");
 }
@@ -72,7 +75,7 @@ LevelDisplaySettings savedLevelDisplaySettings() {
   const auto settings = makeControllerSettings();
   LevelDisplaySettings result;
   const int unit = settings.value(QString::fromLatin1(kUnitKey), 0).toInt();
-  result.unit = static_cast<LevelUnit>(std::clamp(unit, 0, int(LevelUnit::Lufs)));
+  result.unit = static_cast<LevelUnit>(std::clamp(unit, 0, int(LevelUnit::Vu)));
   const int alignment = settings.value(QString::fromLatin1(kAlignmentKey), 0).toInt();
   result.alignment = static_cast<LevelAlignment>(std::clamp(alignment, 0, 1));
   result.splAtAlignment = std::clamp(

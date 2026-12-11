@@ -3514,7 +3514,7 @@ void ProgramPlayoutController::synchronizeProgramPosition() {
 
 void ProgramPlayoutController::updateTotalRemainingTime(
     qint64 currentItemRemainingMs) {
-  if (!programPanel_ || !programPanel_->totalModeEnabled()) {
+  if (!programPanel_ || !programPanel_->totalRemainingNeeded()) {
     if (programPanel_) {
       programPanel_->clearTotalRemainingTime();
     }
