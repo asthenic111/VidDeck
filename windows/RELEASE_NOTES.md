@@ -1,5 +1,11 @@
 # Windows release notes
 
+## VidDeck 1.39.3 (2026-12-11)
+
+- The manual PDF (Help > User Manual) is made again from the current
+  manual. It had not been made since 1.36.5, so the changes of 1.36.7 to
+  1.39.2 were only in the HTML source. No change to VidDeck itself.
+
 ## VidDeck 1.39.2 (2026-12-11)
 
 - Manual (English / Japanese): Keystone and NDI sections for 1.39 (NDI
