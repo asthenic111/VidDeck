@@ -1,5 +1,7 @@
 # VidDeck
 
+![VidDeck: the controller window and its outputs (OUT 1 ON AIR, OUT 2 / OUT 3, Preview Output) on screens and NDI®](.github/hero.png)
+
 VidDeck is a Windows 11 x64 playout application for live events and
 productions: playlists of video, audio and still images, an EDIT preview,
 fullscreen ON AIR output, multi-output (screens and NDI®), audio routing,
