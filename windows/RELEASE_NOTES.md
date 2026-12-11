@@ -1,5 +1,26 @@
 # Windows release notes
 
+## VidDeck 1.39.5 (2026-12-11)
+
+- One place for every message: the messages that showed under the
+  playlist (SUCCESS, warnings, Yes/No questions), the redundancy banner
+  (with Return to primary) and the redundancy messages (SEEK, async,
+  waiting, transfer, Takeover NG) now all show in the message area of the
+  status bar, between PRI/SEC and the load figures. The status bar keeps
+  its height; the message bar under the playlist is gone, so the playlist
+  shows more clips.
+- The status bar figures have fixed widths (room for a sign and four
+  digits), so a changing number no longer moves the icons and figures
+  beside it. IO Δ keeps its place when hidden.
+- PRI/SEC sit right of WC. Once the word clock is synced, WC shrinks to
+  its lamp and PRI/SEC move up beside it; while syncing, the bar keeps its
+  width.
+- Every status bar item has the same pop-up (name in bold, values, a grey
+  description), shown at once on hover.
+- Manual (English / Japanese): the status bar figure and its description
+  made again, the message bar removed from the playlist figure, and the
+  PDF made again.
+
 ## VidDeck 1.39.4 (2026-12-11)
 
 - Settings > NDI: "Enable NDI output" is back at the top (it was missing

@@ -4511,6 +4511,50 @@ Attach this JSON file when reporting the results to the author.</translation></m
         <source>Frames dropped since the current clip went ON AIR: frames missing in the decoded video plus fullscreen frames shown too long. Red when any frame was dropped.</source>
         <translation>Frames dropped since the current clip went ON AIR: frames missing in the decoded video plus fullscreen frames shown too long. Red when any frame was dropped.</translation>
     </message>
+    <message id="footer.tip.wordclock">
+        <source>Word clock</source>
+        <translation>Word clock</translation>
+    </message>
+    <message id="footer.tip.sync">
+        <source>Redundancy (PRI / SEC)</source>
+        <translation>Redundancy (PRI / SEC)</translation>
+    </message>
+    <message id="footer.tip.sync_description">
+        <source>Lamps: green blinking slowly = in step; yellow blinking = catching up (not in step, SEEK, takeover not ready, or more than 2 frames apart); red = not connected or ON AIR differs. The ms value is how far the secondary is from the primary (+ = ahead). Messages are shown to the right.</source>
+        <translation>Lamps: green blinking slowly = in step; yellow blinking = catching up (not in step, SEEK, takeover not ready, or more than 2 frames apart); red = not connected or ON AIR differs. The ms value is how far the secondary is from the primary (+ = ahead). Messages are shown to the right.</translation>
+    </message>
+    <message id="footer.tip.pair">
+        <source>PC %1% / VidDeck %2%</source>
+        <translation>PC %1% / VidDeck %2%</translation>
+    </message>
+    <message id="footer.tip.out">
+        <source>OUT - fullscreen output</source>
+        <translation>OUT - fullscreen output</translation>
+    </message>
+    <message id="footer.tip.preview">
+        <source>PV - ON AIR preview</source>
+        <translation>PV - ON AIR preview</translation>
+    </message>
+    <message id="footer.tip.av">
+        <source>A/V - audio/video offset</source>
+        <translation>A/V - audio/video offset</translation>
+    </message>
+    <message id="footer.tip.io">
+        <source>IO Δ - audio timing between outputs</source>
+        <translation>IO Δ - audio timing between outputs</translation>
+    </message>
+    <message id="footer.tip.drop">
+        <source>Drop - dropped frames</source>
+        <translation>Drop - dropped frames</translation>
+    </message>
+    <message id="footer.tip.resolution">
+        <source>Resolution: %1</source>
+        <translation>Resolution: %1</translation>
+    </message>
+    <message id="footer.tip.settings">
+        <source>Opens the settings.</source>
+        <translation>Opens the settings.</translation>
+    </message>
     <message id="audio_channels.button_tooltip">
         <source>Channel volume and output routing of up to 16 audio channels</source>
         <translation>Channel volume and output routing of up to 16 audio channels</translation>

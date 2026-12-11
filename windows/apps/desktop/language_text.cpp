@@ -2153,6 +2153,28 @@ constexpr auto kUiTextIds = std::to_array<const char *>({
     QT_TRID_NOOP("system_load.drop"),
     //% "Frames dropped since the current clip went ON AIR: frames missing in the decoded video plus fullscreen frames shown too long. Red when any frame was dropped."
     QT_TRID_NOOP("system_load.drop_tooltip"),
+    //% "Word clock"
+    QT_TRID_NOOP("footer.tip.wordclock"),
+    //% "Redundancy (PRI / SEC)"
+    QT_TRID_NOOP("footer.tip.sync"),
+    //% "Lamps: green blinking slowly = in step; yellow blinking = catching up (not in step, SEEK, takeover not ready, or more than 2 frames apart); red = not connected or ON AIR differs. The ms value is how far the secondary is from the primary (+ = ahead). Messages are shown to the right."
+    QT_TRID_NOOP("footer.tip.sync_description"),
+    //% "PC %1% / VidDeck %2%"
+    QT_TRID_NOOP("footer.tip.pair"),
+    //% "OUT - fullscreen output"
+    QT_TRID_NOOP("footer.tip.out"),
+    //% "PV - ON AIR preview"
+    QT_TRID_NOOP("footer.tip.preview"),
+    //% "A/V - audio/video offset"
+    QT_TRID_NOOP("footer.tip.av"),
+    //% "IO Δ - audio timing between outputs"
+    QT_TRID_NOOP("footer.tip.io"),
+    //% "Drop - dropped frames"
+    QT_TRID_NOOP("footer.tip.drop"),
+    //% "Resolution: %1"
+    QT_TRID_NOOP("footer.tip.resolution"),
+    //% "Opens the settings."
+    QT_TRID_NOOP("footer.tip.settings"),
     //% "Channel volume and output routing of up to 16 audio channels"
     QT_TRID_NOOP("audio_channels.button_tooltip"),
     //% "AUDIO"

@@ -723,7 +723,8 @@ void PlaylistPanel::createUi()
     layout->addWidget(list_, 1);
     layout->addLayout(itemControlRow);
     if (userInfoCenter_) {
-        layout->addWidget(new UserInfoBar(userInfoCenter_, this));
+        userInfoBar_ = new UserInfoBar(userInfoCenter_, this);
+        layout->addWidget(userInfoBar_);
     }
 
     setTabOrder(playlistNameEdit_, playlistTabs_);
@@ -731,6 +732,15 @@ void PlaylistPanel::createUi()
     setTabOrder(listViewButton_, tileViewButton_);
     setTabOrder(tileViewButton_, list_);
     setTabOrder(list_, moveUpButton_);
+}
+
+QWidget *PlaylistPanel::takeUserInfoBar()
+{
+    QWidget *bar = userInfoBar_;
+    if (!bar) return nullptr;
+    if (layout()) layout()->removeWidget(bar);
+    userInfoBar_ = nullptr;
+    return bar;
 }
 
 void PlaylistPanel::bindSelectionOperations()

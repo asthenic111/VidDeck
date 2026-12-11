@@ -52,6 +52,9 @@ public:
                            ControllerOperations *operations = nullptr);
 
     QMenu *bulkOperationsMenu() const { return bulkMenu_; }
+    // VidDeck 1.39.5: the info message bar leaves the panel for the
+    // controller footer (one place for every message). Null if none.
+    QWidget *takeUserInfoBar();
     // VidDeck: multi-output assignment bar under the list, extra context
     // menu entries and a repaint after assignments change.
     void insertBelowList(QWidget *widget);
@@ -191,6 +194,7 @@ private:
     PlaylistItemOperations *itemOperations_ = nullptr;
     PlaylistContextMenu *contextMenu_ = nullptr;
     UserInfoCenter *userInfoCenter_ = nullptr;
+    QWidget *userInfoBar_ = nullptr;
     vtrpon::NetworkTimeClock *networkTimeClock_ = nullptr;
     QWidget *clockRow_ = nullptr;
     QLabel *clockTitleLabel_ = nullptr;

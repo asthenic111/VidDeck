@@ -47,11 +47,14 @@ public:
   void shutdown();
   bool active() const { return settings_.enabled; }
   QString statusLine() const;
-  QString footerText() const;  // VidDeck 1.35.4: short form for the status bar
+  QString footerText() const;  // VidDeck 1.35.4: short form for the status bar (lamps only since 1.39.5)
   bool recentSeek() const;     // VidDeck 1.35.4: SEEK mark in the footer
   // Widgets placed by the main window.
   QWidget *createBanner(QWidget *parent);
   QLabel *createFooterLabel(QWidget *parent);
+  // VidDeck 1.39.5: the redundancy messages for the footer message area.
+  QLabel *createFooterMessageLabel(QWidget *parent);
+  QStringList footerMessages() const;
   // The playlist changed locally (any model signal).
   void projectEdited();
   // VidDeck MAL: TAKE / RETURN are not ControllerOperations.
@@ -116,6 +119,7 @@ private:
   bool pathOnAir(const QString &path) const;
   void updateIndicators();
   void updateFooter();  // VidDeck 1.35.4: footer only (refreshed every 500 ms)
+  QString footerTooltipText() const;  // VidDeck 1.39.5
   QString syncDetail(bool *warning) const;
   QString asyncReasons() const;
   // 1.18: the primary is following a secondary that took over.
@@ -140,6 +144,7 @@ private:
   QPointer<QWidget> banner_;
   QPointer<QLabel> bannerLabel_;
   QPointer<QLabel> footerLabel_;
+  QPointer<QLabel> footerMessageLabel_;
   QPointer<QPushButton> takeBackButton_;
   bool appInactiveSeen_ = false;
   bool takeBackOffered_ = false;

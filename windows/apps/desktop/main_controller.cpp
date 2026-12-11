@@ -56,6 +56,9 @@
 #include "program_playout_controller.h"
 #include "switcher_control.h"
 #include "sync_runtime.h"
+#include "footer_tooltip.h"
+#include <QFontMetrics>
+#include "user_info.h"
 #include "playout_resources.h"
 #include "sync_settings_page.h"
 #include "user_info.h"
@@ -616,7 +619,6 @@ public:
     windowLayout->addLayout(layout);
     createMacroStatus(windowLayout);
     createResumeBanner(windowLayout);
-    windowLayout->addWidget(sync_->createBanner(controlWindow_));
 
     auto *woodTrim = new QWidget(controlWindow_);
     woodTrim->setObjectName(QStringLiteral("controllerWoodTrim"));
@@ -634,6 +636,16 @@ public:
     wordClockLabel->setToolTip(vtrpon::uiText("wordclock.tooltip"));
     footerLayout->addSpacing(vtrpon::scalePx(8));
     footerLayout->addWidget(wordClockLabel);
+    // VidDeck 1.39.5: a fixed width per WC state (lamp only once synced, the
+    // widest bar while syncing or ✖) and its place kept while hidden, so a
+    // changing number never moves PRI / SEC beside it.
+    {
+      QSizePolicy keepPlace = wordClockLabel->sizePolicy();
+      keepPlace.setRetainSizeWhenHidden(true);
+      wordClockLabel->setSizePolicy(keepPlace);
+      wordClockLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+      vtrpon::installFooterTooltip(wordClockLabel);
+    }
     auto *wordClockTimer = new QTimer(wordClockLabel);
     // VidDeck 1.36.2: 500 ms ticks for the blinking pilot lamp.
     wordClockTimer->setInterval(500);
@@ -706,7 +718,23 @@ public:
                                "border: 1px solid #c62828; border-radius: %1px; padding: 0 %2px; }")
                     .arg(vtrpon::scalePx(3)).arg(vtrpon::scalePx(6)).arg(background);
       }
-      const QString tip = detail + QStringLiteral("\n\n") + vtrpon::uiText("wordclock.tooltip");
+      const QString tip = vtrpon::footerTooltip(vtrpon::uiText("footer.tip.wordclock"), {detail},
+                                                vtrpon::uiText("wordclock.tooltip"));
+      {
+        // Synced: just "WC ●", so PRI / SEC sits right beside it. Syncing or
+        // ✖: room for the widest bar, so the percentage never moves PRI / SEC.
+        QFont bold = wordClockLabel->font();
+        bold.setBold(true);
+        const int width = status.synced
+            ? QFontMetrics(bold).horizontalAdvance(note + QStringLiteral(" ●")) +
+                  2 * vtrpon::scalePx(4) + vtrpon::scalePx(2)
+            : QFontMetrics(bold).horizontalAdvance(
+                  note + QLatin1Char(' ') + vtrpon::uiText("wordclock.short.syncing") +
+                  QStringLiteral(" 100%")) +
+                  2 * vtrpon::scalePx(6) + vtrpon::scalePx(6);
+        if (wordClockLabel->minimumWidth() != width || wordClockLabel->maximumWidth() != width)
+          wordClockLabel->setFixedWidth(width);
+      }
       if (wordClockLabel->text() != text) wordClockLabel->setText(text);
       if (wordClockLabel->toolTip() != tip) wordClockLabel->setToolTip(tip);
       if (wordClockLabel->styleSheet() != style) wordClockLabel->setStyleSheet(style);
@@ -715,8 +743,29 @@ public:
     connect(wordClockTimer, &QTimer::timeout, wordClockLabel, refreshWordClock);
     refreshWordClock();
     wordClockTimer->start();
-    footerLayout->addStretch();
+    // VidDeck 1.39.5: PRI / SEC beside WC, then one message area for every
+    // message (redundancy warnings, the messages that were under the
+    // playlist, the redundancy state), then the load values.
     footerLayout->addWidget(sync_->createFooterLabel(woodTrim));
+    {
+      auto *messages = new QWidget(woodTrim);
+      messages->setObjectName(QStringLiteral("footerMessageArea"));
+      messages->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+      messages->setMinimumWidth(0);
+      auto *messageRow = new QHBoxLayout(messages);
+      messageRow->setContentsMargins(vtrpon::scalePx(4), 0, vtrpon::scalePx(8), 0);
+      messageRow->setSpacing(vtrpon::scalePx(6));
+      messageRow->addWidget(sync_->createBanner(messages), 0, Qt::AlignVCenter);
+      messageRow->addWidget(sync_->createFooterMessageLabel(messages));
+      if (auto *bar = qobject_cast<UserInfoBar *>(playlistPanel_->takeUserInfoBar())) {
+        bar->setParent(messages);
+        bar->setCompact(true);
+        messageRow->addWidget(bar, 1, Qt::AlignVCenter);
+      } else {
+        messageRow->addStretch(1);
+      }
+      footerLayout->addWidget(messages, 1);
+    }
     auto *systemLoad = new SystemLoadWidget(woodTrim);
     footerLayout->addWidget(systemLoad);
     auto *fullscreenStatsTimer = new QTimer(systemLoad);
@@ -762,13 +811,15 @@ public:
     fullscreenStatsTimer->start();
     auto *settingsButton = new SettingsButton(woodTrim);
     const auto updateSettingsLabel = [this, settingsButton] {
-      settingsButton->setToolTip(vtrpon::menuActionPlainText(settingsAction_));
+      settingsButton->setToolTip(vtrpon::footerTooltip(vtrpon::menuActionPlainText(settingsAction_), {},
+                                                       vtrpon::uiText("footer.tip.settings")));
       settingsButton->setAccessibleName(vtrpon::menuActionPlainText(settingsAction_));
       settingsButton->setEnabled(settingsAction_->isEnabled());
     };
     connect(settingsAction_, &QAction::changed, settingsButton, updateSettingsLabel);
     updateSettingsLabel();
     connect(settingsButton, &QPushButton::clicked, settingsAction_, &QAction::trigger);
+    vtrpon::installFooterTooltip(settingsButton);
     footerLayout->addWidget(settingsButton);
     windowLayout->addWidget(woodTrim);
 

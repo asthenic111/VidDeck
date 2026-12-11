@@ -99,6 +99,9 @@ class UserInfoBar final : public QWidget {
 
 public:
   explicit UserInfoBar(UserInfoCenter *center, QWidget *parent = nullptr);
+  // VidDeck 1.39.5: one line for the controller footer (fixed height, no
+  // wrapping; the whole message is in the pop-up).
+  void setCompact(bool compact);
 
 private:
   void updateMessage(UserInfoSeverity severity, const QString &source,
@@ -107,8 +110,10 @@ private:
   QLabel *severityLabel_ = nullptr;
   QLabel *sourceLabel_ = nullptr;
   QLabel *messageLabel_ = nullptr;
+  QLabel *actionLabel_ = nullptr;  // VidDeck 1.39.5: links, compact only
   QPointer<UserInfoCenter> center_;
   QString severityProperty_;
+  bool compact_ = false;
 };
 
 Q_DECLARE_METATYPE(UserInfoSeverity)

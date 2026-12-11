@@ -3,6 +3,7 @@
 
 #include "controller_scaling.h"
 #include "language_text.h"
+#include "footer_tooltip.h"
 #include "runtime_text.h"
 
 #include <QHBoxLayout>
@@ -342,22 +343,58 @@ UserInfoBar::UserInfoBar(UserInfoCenter *center, QWidget *parent)
   layout->addWidget(severityLabel_);
   layout->addWidget(sourceLabel_);
   layout->addWidget(messageLabel_, 1);
+  actionLabel_ = new QLabel(this);
+  actionLabel_->setObjectName(QStringLiteral("userInfoActionLabel"));
+  actionLabel_->setTextFormat(Qt::RichText);
+  actionLabel_->setTextInteractionFlags(Qt::LinksAccessibleByMouse | Qt::LinksAccessibleByKeyboard);
+  actionLabel_->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Preferred);
+  actionLabel_->hide();
+  layout->addWidget(actionLabel_);
 
   if (center) {
-    connect(messageLabel_, &QLabel::linkActivated, center,
-            [center](const QString &link) {
-              if (link == QStringLiteral("audio-settings"))
-                center->activateAudioSettings();
-              else if (link == QStringLiteral("pfl-yes"))
-                center->resolvePflSameDeviceConfirmation(true);
-              else if (link == QStringLiteral("pfl-no"))
-                center->resolvePflSameDeviceConfirmation(false);
-            });
+    const auto activate = [center](const QString &link) {
+      if (link == QStringLiteral("audio-settings"))
+        center->activateAudioSettings();
+      else if (link == QStringLiteral("pfl-yes"))
+        center->resolvePflSameDeviceConfirmation(true);
+      else if (link == QStringLiteral("pfl-no"))
+        center->resolvePflSameDeviceConfirmation(false);
+    };
+    connect(messageLabel_, &QLabel::linkActivated, center, activate);
+    connect(actionLabel_, &QLabel::linkActivated, center, activate);
     connect(center, &UserInfoCenter::messageChanged, this,
             &UserInfoBar::updateMessage);
     updateMessage(center->severity(), center->source(), center->text(),
                   center->detail());
   }
+}
+
+void UserInfoBar::setCompact(bool compact) {
+  compact_ = compact;
+  auto *row = qobject_cast<QHBoxLayout *>(layout());
+  if (compact) {
+    setMinimumHeight(0);
+    setFixedHeight(vtrpon::scalePx(22));
+    setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    if (row) row->setContentsMargins(vtrpon::scalePx(4), 0, vtrpon::scalePx(4), 0);
+    messageLabel_->setWordWrap(false);
+    messageLabel_->setMinimumWidth(vtrpon::scalePx(40));
+    messageLabel_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    severityLabel_->setMinimumWidth(0);
+    sourceLabel_->setMinimumWidth(0);
+    vtrpon::installFooterTooltip(this);
+  } else {
+    setMaximumHeight(QWIDGETSIZE_MAX);
+    setMinimumHeight(vtrpon::scalePx(34));
+    setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Minimum);
+    if (row) row->setContentsMargins(vtrpon::scalePx(6), vtrpon::scalePx(3),
+                                     vtrpon::scalePx(8), vtrpon::scalePx(3));
+    messageLabel_->setWordWrap(true);
+    messageLabel_->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Minimum);
+    actionLabel_->hide();
+  }
+  if (center_)
+    updateMessage(center_->severity(), center_->source(), center_->text(), center_->detail());
 }
 
 void UserInfoBar::updateMessage(UserInfoSeverity severity,
@@ -372,9 +409,27 @@ void UserInfoBar::updateMessage(UserInfoSeverity severity,
   sourceLabel_->setText(displayedSource);
   const bool hasAction = center_ && center_->hasAudioSettingsAction();
   const bool pflConfirmation = center_ && center_->hasPflSameDeviceConfirmation();
-  messageLabel_->setTextFormat(hasAction ? Qt::RichText : Qt::PlainText);
-  QString displayedText = text;
-  if (hasAction) {
+  if (compact_) {
+    // VidDeck 1.39.5: one line; the links sit apart so a long message never
+    // cuts them off.
+    messageLabel_->setTextFormat(Qt::PlainText);
+    messageLabel_->setText(QString(text).replace(QLatin1Char('\n'), QLatin1Char(' ')));
+    QString links;
+    if (hasAction) {
+      const auto linkColor = messageLabel_->palette().color(QPalette::WindowText).name();
+      if (pflConfirmation)
+        links += QStringLiteral("<a href=\"pfl-yes\" style=\"color: %1; text-decoration: underline;\">Yes</a>"
+                                " / <a href=\"pfl-no\" style=\"color: %1; text-decoration: underline;\">No</a> &nbsp; ")
+                     .arg(linkColor);
+      links += QStringLiteral("<a href=\"audio-settings\" style=\"color: %1; text-decoration: underline;\">%2</a>")
+                   .arg(linkColor, vtrpon::uiText("info.action.audio_settings").toHtmlEscaped());
+    }
+    actionLabel_->setText(links);
+    actionLabel_->setVisible(hasMessage && !links.isEmpty());
+  }
+  messageLabel_->setTextFormat(hasAction && !compact_ ? Qt::RichText : Qt::PlainText);
+  QString displayedText = compact_ ? QString(text).replace(QLatin1Char('\n'), QLatin1Char(' ')) : text;
+  if (hasAction && !compact_) {
     displayedText = text.toHtmlEscaped().replace(QLatin1Char('\n'), QStringLiteral("<br>"));
     if (pflConfirmation) {
       const auto linkColor = messageLabel_->palette().color(QPalette::WindowText).name();
@@ -388,7 +443,15 @@ void UserInfoBar::updateMessage(UserInfoSeverity severity,
              vtrpon::uiText("info.action.audio_settings").toHtmlEscaped());
   }
   messageLabel_->setText(displayedText);
-  if (severity == UserInfoSeverity::None) {
+  if (compact_ && severity != UserInfoSeverity::None) {
+    // VidDeck 1.39.5: the footer pop-up layout (title = kind and source).
+    setToolTip(vtrpon::footerTooltip(severityName(severity) + QStringLiteral("  ") + displayedSource,
+                                     {text}, detail));
+    setAccessibleName(
+        vtrpon::uiText("info.accessible.summary")
+            .arg(severityName(severity), displayedSource, text));
+    setAccessibleDescription(detail);
+  } else if (severity == UserInfoSeverity::None) {
     setToolTip(QString());
     setAccessibleName(QString());
     setAccessibleDescription(QString());

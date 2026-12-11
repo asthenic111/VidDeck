@@ -2,6 +2,7 @@
 #include "system_load_widget.h"
 #include "controller_scaling.h"
 #include "language_text.h"
+#include "footer_tooltip.h"
 
 #include <QHBoxLayout>
 #include <QLabel>
@@ -44,6 +45,16 @@ void setLoadWarning(QLabel *label, bool warning) {
   label->update();
 }
 
+// VidDeck 1.39.5: a footer value keeps one width whatever its number.
+void fixWidth(QLabel *label, const QString &widest) {
+  const int width = label->fontMetrics().horizontalAdvance(widest) + vtrpon::scalePx(4);
+  if (label->minimumWidth() != width || label->maximumWidth() != width) label->setFixedWidth(width);
+}
+
+void setTip(QLabel *label, const QString &tip) {
+  if (label->toolTip() != tip) label->setToolTip(tip);
+}
+
 // VidDeck 1.36.1: one compact label per metric, "CPU 12/3%" = whole PC /
 // VidDeck (DISK: PC active time; VidDeck's MB/s is in the tooltip). A PC
 // value of 90% or more turns that metric red (cleared below 85%).
@@ -61,19 +72,30 @@ void renderLoadSnapshot(const std::array<QLabel *, kMetricCount> &labels,
     const bool available = pc >= 0 && std::isfinite(pc);
     setLoadWarning(label, available &&
         (pc >= 90.0 || (label->property("loadWarning").toBool() && pc >= 85.0)));
+    fixWidth(label, names[metric] + (metric == kDiskMetric ? QStringLiteral(" 100%")
+                                                           : QStringLiteral(" 100/100%")));
     if (metric == kDiskMetric) {
       label->setText(names[metric] + QLatin1Char(' ') + number(pc) + QLatin1Char('%'));
       const QString appRate = app >= 0 && std::isfinite(app)
           ? QString::number(app, 'f', 1) : QStringLiteral("--");
-      label->setToolTip(vtrpon::uiText("system_load.disk_tooltip")
-          + QLatin1Char('\n') + vtrpon::uiText("system_load.process_disk_tooltip")
-          + QStringLiteral(": %1 MB/s").arg(appRate)
-          + (snapshot.diskDetail.isEmpty() ? QString()
-                                           : QStringLiteral("\n\n") + snapshot.diskDetail));
+      // VidDeck 1.39.5: the same pop-up layout as the rest of the footer.
+      const QString tip = vtrpon::footerTooltip(
+          names[metric],
+          {vtrpon::uiText("system_load.pc") + QStringLiteral(" %1%").arg(number(pc)),
+           vtrpon::uiText("system_load.process_disk_tooltip")
+               + QStringLiteral(": %1 MB/s").arg(appRate),
+           snapshot.diskDetail},
+          vtrpon::uiText("system_load.disk_tooltip"));
+      if (label->toolTip() != tip) label->setToolTip(tip);
       continue;
     }
     label->setText(names[metric] + QLatin1Char(' ') + number(pc) + QLatin1Char('/')
                    + number(app) + QLatin1Char('%'));
+    const QString tip = vtrpon::footerTooltip(
+        names[metric], {vtrpon::uiText("footer.tip.pair").arg(number(pc), number(app))},
+        vtrpon::uiText("system_load.description") + QLatin1Char('\n')
+            + vtrpon::uiText("system_load.pair_note").arg(QCoreApplication::applicationVersion()));
+    if (label->toolTip() != tip) label->setToolTip(tip);
   }
 }
 
@@ -289,8 +311,11 @@ SystemLoadWidget::SystemLoadWidget(QWidget *parent) : QWidget(parent) {
   for (size_t i = 0; i < labels.size(); ++i) {
     labels[i] = new QLabel(this);
     labels[i]->setObjectName(QStringLiteral("systemLoad") + names[i]);
-    labels[i]->setMinimumWidth(labels[i]->fontMetrics().horizontalAdvance(
-        names[i] + (i == kDiskMetric ? QStringLiteral(" 100%") : QStringLiteral(" 100/100%"))));
+    // VidDeck 1.39.5: fixed widths, so a changing number never moves the
+    // items beside it.
+    fixWidth(labels[i], names[i] + (i == kDiskMetric ? QStringLiteral(" 100%")
+                                                     : QStringLiteral(" 100/100%")));
+    vtrpon::installFooterTooltip(labels[i]);
     layout->addWidget(labels[i]);
   }
   layout->addSpacing(vtrpon::scalePx(6));
@@ -303,7 +328,9 @@ SystemLoadWidget::SystemLoadWidget(QWidget *parent) : QWidget(parent) {
   previewOutput_ = new QLabel(this);
   previewOutput_->setObjectName(QStringLiteral("previewOutputStatus"));
   layout->addWidget(previewOutput_);
-  for (QLabel **label : {&avSync_, &ioSync_, &frameDrops_}) {
+  // VidDeck 1.39.5: IO Δ last, and its place kept while it is hidden, so
+  // showing it moves nothing.
+  for (QLabel **label : {&avSync_, &frameDrops_, &ioSync_}) {
     layout->addSpacing(vtrpon::scalePx(8));
     *label = new QLabel(this);
     layout->addWidget(*label);
@@ -311,16 +338,14 @@ SystemLoadWidget::SystemLoadWidget(QWidget *parent) : QWidget(parent) {
   avSync_->setObjectName(QStringLiteral("avSyncStatus"));
   ioSync_->setObjectName(QStringLiteral("ioSyncStatus"));
   frameDrops_->setObjectName(QStringLiteral("frameDropStatus"));
+  QSizePolicy keepPlace = ioSync_->sizePolicy();
+  keepPlace.setRetainSizeWhenHidden(true);
+  ioSync_->setSizePolicy(keepPlace);
+  for (QLabel *label : {fullscreenOutput_, previewOutput_, avSync_, ioSync_, frameDrops_})
+    vtrpon::installFooterTooltip(label);
   setPlayoutHealth({});
   setFullscreenOutput(0, {});
   renderLoadSnapshot(labels, names, LoadSnapshot{});
-  const auto description = [] {
-    return vtrpon::uiText("system_load.description") + QLatin1Char('\n')
-        + vtrpon::uiText("system_load.pair_note").arg(QCoreApplication::applicationVersion());
-  };
-  setToolTip(description());
-  for (QLabel *label : labels)
-    if (label != labels[kDiskMetric]) label->setToolTip(description());
   sampler_ = QThread::create([this, labels, names] {
     Sampler sampler;
     while (!QThread::currentThread()->isInterruptionRequested()) {
@@ -363,10 +388,11 @@ void SystemLoadWidget::setFullscreenOutput(quint64 presentedFrames,
   // VidDeck 1.36.1: the resolution moved to the tooltip.
   fullscreenOutput_->setText(format.arg(fpsText));
   // Reserve stable metric width across FPS updates, skins and UI languages.
-  fullscreenOutput_->setMinimumWidth(fullscreenOutput_->fontMetrics().horizontalAdvance(
-      format.arg(locale().toString(999.9, 'f', 1))));
-  fullscreenOutput_->setToolTip(vtrpon::uiText("system_load.fullscreen_description")
-                                + QLatin1Char('\n') + resolutionText);
+  fixWidth(fullscreenOutput_, format.arg(locale().toString(9999.9, 'f', 1)));
+  setTip(fullscreenOutput_, vtrpon::footerTooltip(
+      vtrpon::uiText("footer.tip.out"),
+      {format.arg(fpsText), vtrpon::uiText("footer.tip.resolution").arg(resolutionText)},
+      vtrpon::uiText("system_load.fullscreen_description")));
 }
 
 void SystemLoadWidget::setPreviewFrames(quint64 shownFrames, bool onAir) {
@@ -378,10 +404,11 @@ void SystemLoadWidget::setPreviewFrames(quint64 shownFrames, bool onAir) {
   if (onAir) previewClock_.start(); else previewClock_.invalidate();
   previousPreviewFrames_ = shownFrames;
   const QString format = vtrpon::uiText("system_load.preview");
-  previewOutput_->setText(format.arg(fps >= 0 ? locale().toString(fps, 'f', 1) : QStringLiteral("--")));
-  previewOutput_->setMinimumWidth(previewOutput_->fontMetrics().horizontalAdvance(
-      format.arg(locale().toString(99.9, 'f', 1))));
-  previewOutput_->setToolTip(vtrpon::uiText("system_load.preview_description"));
+  const QString text = format.arg(fps >= 0 ? locale().toString(fps, 'f', 1) : QStringLiteral("--"));
+  previewOutput_->setText(text);
+  fixWidth(previewOutput_, format.arg(locale().toString(9999.9, 'f', 1)));
+  setTip(previewOutput_, vtrpon::footerTooltip(vtrpon::uiText("footer.tip.preview"), {text},
+                                               vtrpon::uiText("system_load.preview_description")));
 }
 
 void SystemLoadWidget::setPlayoutHealth(const PlayoutHealth &health) {
@@ -401,18 +428,25 @@ void SystemLoadWidget::setPlayoutHealth(const PlayoutHealth &health) {
     avSync_->setText(vtrpon::uiText("system_load.av").arg(QStringLiteral("--")));
     setState(avSync_, "idle");
   }
-  avSync_->setToolTip(vtrpon::uiText("system_load.av_tooltip") +
-                      (health.detail.isEmpty() ? QString() : QStringLiteral("\n") + health.detail));
+  // VidDeck 1.39.5: room for a sign and 4 digits.
+  fixWidth(avSync_, vtrpon::uiText("system_load.av").arg(QStringLiteral("+9999")));
+  setTip(avSync_, vtrpon::footerTooltip(vtrpon::uiText("footer.tip.av"),
+                                        {avSync_->text(), health.detail},
+                                        vtrpon::uiText("system_load.av_tooltip")));
   ioSync_->setVisible(health.outputSpreadMs.has_value());
+  fixWidth(ioSync_, vtrpon::uiText("system_load.io").arg(9999));
   if (health.outputSpreadMs) {
     ioSync_->setText(vtrpon::uiText("system_load.io").arg(*health.outputSpreadMs));
     setState(ioSync_, *health.outputSpreadMs <= 5 ? "ok" : "warn");
-    ioSync_->setToolTip(vtrpon::uiText("system_load.io_tooltip"));
+    setTip(ioSync_, vtrpon::footerTooltip(vtrpon::uiText("footer.tip.io"), {ioSync_->text()},
+                                          vtrpon::uiText("system_load.io_tooltip")));
   }
   frameDrops_->setText(vtrpon::uiText("system_load.drop")
                            .arg(health.onAir ? QString::number(health.droppedFrames) : QStringLiteral("--")));
+  fixWidth(frameDrops_, vtrpon::uiText("system_load.drop").arg(QStringLiteral("99999")));
   setState(frameDrops_, !health.onAir ? "idle" : health.droppedFrames == 0 ? "ok" : "bad");
-  frameDrops_->setToolTip(vtrpon::uiText("system_load.drop_tooltip"));
+  setTip(frameDrops_, vtrpon::footerTooltip(vtrpon::uiText("footer.tip.drop"), {frameDrops_->text()},
+                                            vtrpon::uiText("system_load.drop_tooltip")));
 }
 
 SystemLoadWidget::~SystemLoadWidget() {

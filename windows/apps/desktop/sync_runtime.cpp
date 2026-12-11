@@ -10,6 +10,7 @@
 #include "skins/controller_skin.h"
 #include "switcher_control.h"
 #include "user_info.h"
+#include "footer_tooltip.h"
 
 #include <QApplication>
 #include <QDebug>
@@ -650,7 +651,22 @@ QString SyncRuntime::footerText() const {
                 .arg(sync.offsetMs > 0 ? QStringLiteral("+")
                      : sync.offsetMs < 0 ? QStringLiteral("−") : QStringLiteral("±"))
                 .arg(std::abs(sync.offsetMs));
+  return text;
+}
+
+// VidDeck 1.39.5: the messages that used to follow the lamps; they now share
+// the footer message area with the banner and the info messages.
+QStringList SyncRuntime::footerMessages() const {
   QStringList messages;
+  if (!settings_.enabled) return messages;
+  const auto mode = coordinator_.mode();
+  const auto sync = coordinator_.peerSync();
+  const TakeoverReadiness readiness = coordinator_.readiness();
+  const bool sessionMode = mode == SyncCoordinator::Mode::Leading ||
+                           mode == SyncCoordinator::Mode::HandingOver ||
+                           mode == SyncCoordinator::Mode::Following ||
+                           mode == SyncCoordinator::Mode::Recovering;
+  const bool connected = sessionMode && sync.known;
   if (recentSeek()) messages.append(vtrpon::uiText("sync.footer.seek"));
   if (coordinator_.asyncOnAir()) messages.append(vtrpon::uiText("sync.footer.async"));
   if (connected) {
@@ -666,8 +682,7 @@ QString SyncRuntime::footerText() const {
     messages.append(vtrpon::uiText("sync.status.transfer").arg(transfer_.pendingFiles()));
   }
   if (readiness.known && !readiness.ready()) messages.append(vtrpon::uiText("sync.footer.takeover_ng"));
-  for (const QString &message : messages) text += QStringLiteral(" · ") + message.toHtmlEscaped();
-  return text;
+  return messages;
 }
 
 // VidDeck 1.35.4: the secondary seeked to the primary within the last few
@@ -755,16 +770,25 @@ QWidget *SyncRuntime::createBanner(QWidget *parent) {
   banner_ = new QWidget(parent);
   banner_->setObjectName(QStringLiteral("syncBanner"));
   banner_->setAttribute(Qt::WA_StyledBackground, true);
+  // VidDeck 1.39.5: a compact pill in the footer message area (one line,
+  // the footer keeps its height); the whole text is in the pop-up.
   auto *row = new QHBoxLayout(banner_);
-  row->setContentsMargins(vtrpon::scalePx(14), vtrpon::scalePx(6), vtrpon::scalePx(14),
-                          vtrpon::scalePx(6));
+  row->setContentsMargins(vtrpon::scalePx(8), vtrpon::scalePx(1), vtrpon::scalePx(2),
+                          vtrpon::scalePx(1));
+  row->setSpacing(vtrpon::scalePx(8));
+  banner_->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
+  banner_->setFixedHeight(vtrpon::scalePx(20));
   bannerLabel_ = new QLabel(banner_);
   bannerLabel_->setObjectName(QStringLiteral("syncBannerLabel"));
-  bannerLabel_->setWordWrap(true);
+  bannerLabel_->setWordWrap(false);
+  bannerLabel_->setMinimumWidth(vtrpon::scalePx(40));
+  bannerLabel_->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
+  vtrpon::installFooterTooltip(banner_);
   row->addWidget(bannerLabel_, 1);
   takeBackButton_ = new QPushButton(vtrpon::uiText("sync.banner.take_back"), banner_);
   takeBackButton_->setObjectName(QStringLiteral("syncTakeBackButton"));
   takeBackButton_->setFocusPolicy(Qt::NoFocus);
+  takeBackButton_->setFixedHeight(vtrpon::scalePx(18));
   takeBackButton_->hide();
   connect(takeBackButton_, &QPushButton::clicked, this, [this] {
     if (coordinator_.demoted()) {
@@ -784,21 +808,56 @@ QLabel *SyncRuntime::createFooterLabel(QWidget *parent) {
   footerLabel_ = new QLabel(parent);
   footerLabel_->setObjectName(QStringLiteral("syncFooterLabel"));
   footerLabel_->setContentsMargins(vtrpon::scalePx(10), 0, vtrpon::scalePx(10), 0);
+  vtrpon::installFooterTooltip(footerLabel_);
   updateIndicators();
   return footerLabel_;
+}
+
+QLabel *SyncRuntime::createFooterMessageLabel(QWidget *parent) {
+  footerMessageLabel_ = new QLabel(parent);
+  footerMessageLabel_->setObjectName(QStringLiteral("syncFooterMessageLabel"));
+  footerMessageLabel_->setContentsMargins(vtrpon::scalePx(6), 0, vtrpon::scalePx(6), 0);
+  footerMessageLabel_->setMinimumWidth(vtrpon::scalePx(40));
+  footerMessageLabel_->setStyleSheet(QStringLiteral("#syncFooterMessageLabel { color: #FDD663; }"));
+  vtrpon::installFooterTooltip(footerMessageLabel_);
+  updateIndicators();
+  return footerMessageLabel_;
 }
 
 void SyncRuntime::updateFooter() {
   if (footerLabel_) {
     footerLabel_->setVisible(settings_.enabled);
-    footerLabel_->setText(footerText());
-    const QString detailText = coordinator_.statusText();
-    footerLabel_->setToolTip(detailText.isEmpty() ? statusLine()
-                                                  : statusLine() + QLatin1Char('\n') + detailText);
+    const QString text = footerText();
+    if (footerLabel_->text() != text) footerLabel_->setText(text);
+    // VidDeck 1.39.5: one width whatever the offset (sign and 4 digits), so
+    // the lamps and what follows never move.
+    const int width = footerLabel_->fontMetrics().horizontalAdvance(
+                          vtrpon::uiText("sync.footer.role_primary") + QStringLiteral(" ● ") +
+                          vtrpon::uiText("sync.footer.role_secondary") +
+                          QStringLiteral(" ● −9999ms")) +
+                      footerLabel_->contentsMargins().left() +
+                      footerLabel_->contentsMargins().right() + vtrpon::scalePx(4);
+    if (footerLabel_->width() != width || footerLabel_->minimumWidth() != width)
+      footerLabel_->setFixedWidth(width);
+    const QString tip = footerTooltipText();
+    if (footerLabel_->toolTip() != tip) footerLabel_->setToolTip(tip);
     // VidDeck 1.36.5: the lamps carry the state; the text stays neutral.
     const QString style = QStringLiteral("#syncFooterLabel { color: #c8ccd2; }");
     if (footerLabel_->styleSheet() != style) footerLabel_->setStyleSheet(style);
   }
+  if (footerMessageLabel_) {
+    const QString text = footerMessages().join(QStringLiteral(" · "));
+    if (footerMessageLabel_->text() != text) footerMessageLabel_->setText(text);
+    footerMessageLabel_->setVisible(settings_.enabled && !text.isEmpty());
+    const QString tip = footerTooltipText();
+    if (footerMessageLabel_->toolTip() != tip) footerMessageLabel_->setToolTip(tip);
+  }
+}
+
+QString SyncRuntime::footerTooltipText() const {
+  return vtrpon::footerTooltip(vtrpon::uiText("footer.tip.sync"),
+                               {statusLine(), coordinator_.statusText()},
+                               vtrpon::uiText("footer.tip.sync_description"));
 }
 
 void SyncRuntime::updateIndicators() {
@@ -860,13 +919,22 @@ void SyncRuntime::updateIndicators() {
     return;
   }
   const QStringList c = colors.split(QLatin1Char(','));
-  banner_->setStyleSheet(QStringLiteral("#syncBanner { background: %1; border-bottom: 2px solid %2; }"
-                                        "#syncBannerLabel { color: %3; font-size: %4px;"
-                                        " font-weight: 700; background: transparent; }")
-                             .arg(c.at(0), c.at(1), c.at(2))
-                             .arg(vtrpon::scalePx(14)));
+  // VidDeck 1.39.5: the same colours as before, as a pill in the footer.
+  const QString style =
+      QStringLiteral("#syncBanner { background: %1; border: 1px solid %2; border-radius: %4px; }"
+                     "#syncBannerLabel { color: %3; font-weight: 700; background: transparent;"
+                     " border: none; padding: 0; }"
+                     "#syncTakeBackButton { color: %3; background: transparent; border: 1px solid %2;"
+                     " border-radius: %4px; padding: 0 %5px; font-weight: 700; }"
+                     "#syncTakeBackButton:hover { background: %2; color: %1; }")
+          .arg(c.at(0), c.at(1), c.at(2))
+          .arg(vtrpon::scalePx(3))
+          .arg(vtrpon::scalePx(8));
+  if (banner_->styleSheet() != style) banner_->setStyleSheet(style);
   if (text.isEmpty()) text = vtrpon::uiText(key);
   if (qstrcmp(key, "sync.banner.async") == 0) text = text.arg(asyncReasons());
-  bannerLabel_->setText(text);
+  if (bannerLabel_->text() != text) bannerLabel_->setText(text);
+  const QString tip = vtrpon::footerTooltip(vtrpon::uiText("footer.tip.sync"), {text, statusLine()});
+  if (banner_->toolTip() != tip) banner_->setToolTip(tip);
   banner_->show();
 }

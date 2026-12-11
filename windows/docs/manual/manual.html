@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>VidDeck 1.39.4 User Manual</title>
+<title>VidDeck 1.39.5 User Manual</title>
 <style>
 @page { size: A4; margin: 18mm 16mm; }
 * { box-sizing: border-box; }
@@ -362,7 +362,6 @@ ol.steps > li { margin: 3pt 0; }
 <tr><td class="n"><span>11</span></td><td><span class="ui">START</span> / <span class="ui">END</span>: the clip's Start and End modes (+ FI, + FO, + CF show fades; REPEAT shows played / total count).</td></tr>
 <tr><td class="n"><span>12</span></td><td><span class="ui">Standby ready</span>: the standby clip is prepared (teal frame).</td></tr>
 <tr><td class="n"><span>13</span></td><td><span class="ui">EDIT</span>: this clip is loaded in EDIT.</td></tr>
-<tr><td class="n"><span>14</span></td><td>Message bar: warnings and the keypad clip number.</td></tr>
 </tbody>
 </table>
 <p>There is no scroll bar: the chevron at the bottom shows that more clips follow (use the mouse wheel or the keys). The <span class="ui">EDIT</span> and <span class="ui">ADD FILES</span> buttons of VTR-PON are not shown in VidDeck; use double-click / <kbd>E</kbd> and <span class="ui">File &gt; Add File</span> / <kbd>Ctrl</kbd>+<kbd>I</kbd> / drag and drop instead.</p>
@@ -424,19 +423,21 @@ ol.steps > li { margin: 3pt 0; }
 <h2>4.6 Status bar</h2>
 <figure>
 <img src="images/statusbar_stack_en.png" alt="Status bar" class="w85">
-<figcaption>Figure 4-7 Status bar (right part, shown in three rows for legibility)</figcaption>
+<figcaption>Figure 4-7 Status bar (shown in two rows for legibility: the left part above, the right part below)</figcaption>
 </figure>
 <table class="callouts">
 <tbody>
-<tr><td class="n"><span>1</span></td><td>Load as whole PC / VidDeck, for example <span class="ui">CPU 12/3%</span> (CPU, GPU, RAM, VRAM, DISK). A metric turns red when the whole PC reaches 90 %.</td>
-<td class="n"><span>4</span></td><td><span class="ui">A/V</span>: audio/video offset of ON AIR as calculated in theory, not measured (green within EBU R37).</td></tr>
-<tr><td class="n"><span>2</span></td><td>DISK shows the whole PC only. Point at it for VidDeck's read and write rate; the version is in the tooltip.</td>
-<td class="n"><span>5</span></td><td><span class="ui">Drop</span>: frames dropped since the current clip went ON AIR.</td></tr>
-<tr><td class="n"><span>3</span></td><td><span class="ui">OUT</span>: frames per second of the fullscreen output (point at it for the resolution). <span class="ui">PV</span>: preview monitor.</td>
-<td class="n"><span>6</span></td><td>Gear button: opens Settings.</td></tr>
+<tr><td class="n"><span>1</span></td><td><span class="ui">WC</span>: word clock state of the ON AIR audio output (14.1).</td>
+<td class="n"><span>5</span></td><td><span class="ui">OUT</span>: frames per second of the fullscreen output (point at it for the resolution). <span class="ui">PV</span>: preview monitor.</td></tr>
+<tr><td class="n"><span>2</span></td><td><span class="ui">PRI ● SEC ●</span>: redundancy lamps and the offset of the secondary (only while redundancy is on, 12.4).</td>
+<td class="n"><span>6</span></td><td><span class="ui">A/V</span>: audio/video offset of ON AIR as calculated in theory, not measured (green within EBU R37).</td></tr>
+<tr><td class="n"><span>3</span></td><td>Message area: every message of the controller (warnings, results, redundancy messages with <span class="ui">Return to primary</span>, the keypad clip number).</td>
+<td class="n"><span>7</span></td><td><span class="ui">Drop</span>: frames dropped since the current clip went ON AIR.</td></tr>
+<tr><td class="n"><span>4</span></td><td>Load as whole PC / VidDeck, for example <span class="ui">CPU 12/3%</span> (CPU, GPU, RAM, VRAM, DISK). A metric turns red when the whole PC reaches 90 %. DISK shows the whole PC only.</td>
+<td class="n"><span>8</span></td><td>Gear button: opens Settings.</td></tr>
 </tbody>
 </table>
-<p>The left end of the status bar shows the word clock state (<span class="ui">WC</span>); the right part shows the redundancy state (for example <span class="ui">PRI ● SEC ●</span>) and, when extra audio outputs are used, <span class="ui">IO Δ</span>. See 14.1 for all fields.</p>
+<p>Each value keeps its width, so a changing number never moves the other items. Once <span class="ui">WC</span> is in step it shrinks to <span class="ui">WC ●</span> and the redundancy lamps move next to it. A long message is cut to one line. Point at any item for a pop-up with its title, current values and description (for a message: the whole text). When extra audio outputs are used, <span class="ui">IO Δ</span> appears after <span class="ui">Drop</span>. See 14.1 for all fields.</p>
 
 <h2>4.7 Menus</h2>
 <figure>
@@ -633,7 +634,7 @@ ol.steps > li { margin: 3pt 0; }
 <ul>
   <li><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd>: next / previous clip (wraps around). In the Controller, Tab always works on the playlist. <kbd>↑</kbd> / <kbd>↓</kbd>: clip above / below. <kbd>1</kbd>–<kbd>9</kbd> (top row): select clip 1–9.</li>
   <li>To remove a clip from the playlist, right-click it and choose <span class="ui">Remove from Playlist</span> (in Filler Content: <span class="ui">Remove from Filler Content</span>), then <span class="ui">Remove</span> in the confirmation (the file is not deleted). The <kbd>Delete</kbd> key does not remove clips (from VidDeck 1.35.4), also in MULTI and Filler Content. While ON AIR, clips cannot be moved or removed (go OFF AIR first); duplicating and EDIT of clips that are not ON AIR still work. <kbd>Ctrl</kbd>+<kbd>D</kbd>: duplicate the clip.</li>
-  <li><b>Keypad clip number:</b> type the clip number on the numeric keypad (e.g. <kbd>1</kbd> <kbd>1</kbd>) and press keypad <kbd>Enter</kbd> to put clip 11 on standby. The message bar shows <span class="ui">Clip 11 (keypad Enter: standby)</span>; a missing clip shows <span class="ui">Clip 11 is not in this playlist</span>.</li>
+  <li><b>Keypad clip number:</b> type the clip number on the numeric keypad (e.g. <kbd>1</kbd> <kbd>1</kbd>) and press keypad <kbd>Enter</kbd> to put clip 11 on standby. The message area of the status bar shows <span class="ui">Clip 11 (keypad Enter: standby)</span>; a missing clip shows <span class="ui">Clip 11 is not in this playlist</span>.</li>
   <li>Keypad <kbd>Enter</kbd> with no number typed takes the standby clip ON AIR. Keypad <kbd>.</kbd> / <kbd>Del</kbd> clears the number; it also clears itself after 3 seconds. Text fields keep the keypad keys.</li>
 </ul>
 <div class="warn"><b>Note</b>Typing a number and pressing keypad Enter only selects the clip. Press keypad Enter a second time (with no number) to take it ON AIR.</div>
@@ -867,7 +868,7 @@ ol.steps > li { margin: 3pt 0; }
   <li>Click its <span class="ui">Key 1</span> or <span class="ui">Key 2</span> field and press the new key or combination; clear a field to remove the key.</li>
   <li>Click <span class="ui">Save and Apply</span>. A duplicated, reserved or invalid key is reported and not saved. <span class="ui">Restore Defaults</span> loads the defaults (save to apply).</li>
 </ol>
-<p><b>Numeric keypad.</b> Type the clip number on the keypad and press keypad <kbd>Enter</kbd> to put that clip on standby (the message bar shows it); press keypad <kbd>Enter</kbd> again to take it ON AIR. Keypad <kbd>.</kbd> clears the number (6.3).</p>
+<p><b>Numeric keypad.</b> Type the clip number on the keypad and press keypad <kbd>Enter</kbd> to put that clip on standby (the message area of the status bar shows it); press keypad <kbd>Enter</kbd> again to take it ON AIR. Keypad <kbd>.</kbd> clears the number (6.3).</p>
 <h2>11.2 MIDI</h2>
 <p>Settings &gt; MIDI Control: turn on <span class="ui">Enable MIDI control</span>, choose the <span class="ui">MIDI input</span>, select an action, click <span class="ui">MIDI Learn</span> and operate the controller, then save. Buttons use Note or CC; volume faders (MASTER, ON AIR clip volume, Nominal volume (EDIT)) need CC, absolute or relative, with optional <span class="ui">Pickup</span>, <span class="ui">Reverse</span> and volume range. By default CC 0 = silence and CC 127 = +6 dB. MIDI is suspended while Settings or another dialog is open. Actions include all shortcut actions plus <span class="ui">Mute the ON AIR clip (toggle)</span>.</p>
 
@@ -977,7 +978,7 @@ ol.steps > li { margin: 3pt 0; }
 <ul>
   <li>Operate the primary. The following PC does not accept playout or playlist operations made on it (EDIT preview and monitoring stay available).</li>
   <li>The project and media are copied by VidDeck over TCP, encrypted (AES-256-GCM) and checked with SHA-256. A file that is ON AIR is never replaced; nothing is copied while that PC is ON AIR unless the option is on.</li>
-  <li>The footer shows a lamp for each PC (<span class="ui">PRI</span> = primary, <span class="ui">SEC</span> = secondary): green blinking slowly when it is in step; yellow blinking while it is catching up (settings, media or standby not in step, just after SEEK, takeover not ready, or more than 2 frames (33 ms) apart); red steady when the other PC is not connected or the ON AIR state differs. After the lamps comes the offset of the secondary (<span class="ui">+3ms</span>), and a message only while something needs attention (for example <span class="ui">Media copying 3 (40%)</span>, <span class="ui">Standby preparing…</span>, <span class="ui">Takeover NG</span>). Point at the footer to see the full status. The offset is measured in 1 ms steps (<span class="ui">+35ms</span> = 35 ms ahead of the primary); <span class="ui">SEEK</span> is shown for about 3 seconds after the secondary jumped to the primary's position. Going ON AIR while the secondary is not in step shows a red <span class="ui">ASYNC</span> banner with the reason.</li>
+  <li>The footer shows a lamp for each PC (<span class="ui">PRI</span> = primary, <span class="ui">SEC</span> = secondary): green blinking slowly when it is in step; yellow blinking while it is catching up (settings, media or standby not in step, just after SEEK, takeover not ready, or more than 2 frames (33 ms) apart); red steady when the other PC is not connected or the ON AIR state differs. After the lamps comes the offset of the secondary (<span class="ui">+3ms</span>); the message area to the right shows a message only while something needs attention (for example <span class="ui">Media copying 3 (40%)</span>, <span class="ui">Standby preparing…</span>, <span class="ui">Takeover NG</span>). Point at the footer to see the full status. The offset is measured in 1 ms steps (<span class="ui">+35ms</span> = 35 ms ahead of the primary); <span class="ui">SEEK</span> is shown for about 3 seconds after the secondary jumped to the primary's position. Going ON AIR while the secondary is not in step shows a red <span class="ui">ASYNC</span> message with the reason in the message area.</li>
   <li>If the primary is lost for 0.5 s, the secondary continues by itself without a break, shows <span class="ui">PRIMARY LOST</span> and can be operated; the switcher is switched to it if the option is on.</li>
   <li>If the primary is still connected but its ON AIR output fails (the picture stops or does not advance, see 12.1), the secondary takes over in the same way after about a second and both PCs show a notice. The primary is then <b>demoted</b>: it shows a red bar, follows the secondary, refuses project and playout operations, and does not take the lead back by itself (not even when the secondary goes OFF AIR). Restart VidDeck on the primary, then click <span class="ui">Return to primary</span> and confirm. The backup takes over only when it is ON AIR with the same clip and has received the project and media; otherwise it does not follow the failed output and shows a notice instead. If the backup PC is restarted while the other PC is demoted, the backup leads, not the PC whose output failed.</li>
   <li>With redundancy on, VidDeck does not show the project list at start. When the other PC is leading (after a failover), the restarted PC takes its project and ON AIR state, so it continues from the state before the restart; otherwise it opens the last project. The list appears only when there is no last project.</li>
@@ -989,7 +990,7 @@ ol.steps > li { margin: 3pt 0; }
 <h2>12.5 Failover test (rehearsal)</h2>
 <ol>
   <li>Set up both PCs as in 12.3 and open the same project on the primary. Wait until the footer shows the settings, media and standby as synchronised.</li>
-  <li>On the primary, choose a standby clip and TAKE. Check that the secondary plays the same clip in step (no red <span class="ui">ASYNC</span> banner).</li>
+  <li>On the primary, choose a standby clip and TAKE. Check that the secondary plays the same clip in step (no red <span class="ui">ASYNC</span> message in the status bar).</li>
   <li>Simulate a failure of the primary (for example close VidDeck on the primary or disconnect its network cable). Within about 0.5 s the secondary shows <span class="ui">PRIMARY LOST</span> and continues on its own; check the program output for a break.</li>
   <li>Operate the secondary for a while (TAKE, PAUSE, OFF AIR).</li>
   <li>Restart or reconnect the primary. It first follows the secondary; click <span class="ui">Return to primary</span> (or go OFF AIR on the secondary) to give the lead back.</li>
@@ -997,7 +998,7 @@ ol.steps > li { margin: 3pt 0; }
 </ol>
 
 <h2>12.6 If the PCs do not connect</h2>
-<p>Messages from the Redundancy page appear under its <span class="ui">Apply</span> button; other messages appear in the message bar under the playlist. Connection details are written to the log: open <span class="ui">Help &gt; Show Log</span> and search for <code>SYNC</code> (log messages are in English).</p>
+<p>Messages from the Redundancy page appear under its <span class="ui">Apply</span> button; other messages appear in the message area of the status bar. Connection details are written to the log: open <span class="ui">Help &gt; Show Log</span> and search for <code>SYNC</code> (log messages are in English).</p>
 <table class="long">
 <thead><tr><th style="width:34%">What you see</th><th style="width:22%">Cause</th><th>What to do</th></tr></thead>
 <tbody>
@@ -1059,7 +1060,8 @@ ol.steps > li { margin: 3pt 0; }
 <tr><td>A/V</td><td>Audio/video offset of ON AIR as calculated in theory (positive = sound later): the audio processing latency reported inside VidDeck plus the DLY settings, minus a fixed 25 ms for the picture. It is not measured: the delays of the display (TV, projector), the audio interface, amplifier and speakers are not included. Green within EBU R37 (-40 to +60 ms). To check lip sync on the real equipment, use the A/V sync test pattern and measure (for example with a camera), then correct with DLY.</td></tr>
 <tr><td>IO Δ</td><td>Largest audio timing difference between ON AIR and extra outputs.</td></tr>
 <tr><td>Drop</td><td>Frames dropped since the current clip went ON AIR (red when &gt; 0).</td></tr>
-<tr><td>PRI ● SEC ●</td><td>Redundancy: a lamp per PC (PRI = primary, SEC = secondary). Green blinking slowly = in step, yellow blinking = catching up or more than 2 frames apart, red steady = not connected or ON AIR differs. Then the offset of the secondary (1 ms steps) and a message only when needed. Point at it for the full status.</td></tr>
+<tr><td>PRI ● SEC ●</td><td>Redundancy: a lamp per PC (PRI = primary, SEC = secondary). Green blinking slowly = in step, yellow blinking = catching up or more than 2 frames apart, red steady = not connected or ON AIR differs. Then the offset of the secondary (1 ms steps); its messages go to the message area. Point at it for the full status.</td></tr>
+<tr><td>Message area</td><td>Every message of the controller: warnings, results, redundancy messages (with <span class="ui">Return to primary</span> when it can be used) and the keypad clip number. A long message is cut to one line; point at it for the whole text.</td></tr>
 <tr><td>Word clock (left end)</td><td>Whether the ON AIR audio output is in step with the word clock of the audio device. A red band (white text) shows <span class="ui">WC Syncing 40%</span> while it is still pulling in (the band fills as a bar; 100% is the 3 minute limit, and it turns green as soon as it is in step, often well before), or <span class="ui">WC ✖</span> when the audio output device is not running. Once in step a green lamp <span class="ui">WC ●</span> blinks slowly: it is ready. A yellow blinking lamp means the error is growing but it is still in step; a steady red lamp means it is close to the 25 ms limit. Beyond the limit it pulls in again (the sound may click once) and the red band is back. Point at it for the applied rate change (ppm) and the remaining error (ms). Right after VidDeck starts or the device changes, it takes up to 3 minutes to turn green (it always turns green within 3 minutes).</td></tr>
 </tbody>
 </table>
@@ -1067,7 +1069,7 @@ ol.steps > li { margin: 3pt 0; }
 <h2>14.2 Media tips</h2>
 <ul>
   <li>Test every file before the show, on the PC and outputs you will use. Support depends on the codecs inside the file, not on its extension.</li>
-  <li>Interlaced (field-coded) video is decoded in software and deinterlaced on ON AIR, AUX and EDIT; RES shows e.g. "60i ⚠", and the first time an interlaced file is loaded a warning is shown in the message bar under the playlist. Other files use GPU decoding. Interlaced media loads the CPU more; for a show, use a progressive copy if you can. If a file still plays badly, try <span class="ui">Use software video decoding</span> (restart needed).</li>
+  <li>Interlaced (field-coded) video is decoded in software and deinterlaced on ON AIR, AUX and EDIT; RES shows e.g. "60i ⚠", and the first time an interlaced file is loaded a warning is shown in the message area of the status bar. Other files use GPU decoding. Interlaced media loads the CPU more; for a show, use a progressive copy if you can. If a file still plays badly, try <span class="ui">Use software video decoding</span> (restart needed).</li>
   <li>Still images keep transparency (PNG). Their duration is set when they are added.</li>
   <li>Keep media on a fast local disk; watch the DISK field.</li>
 </ul>
@@ -1090,7 +1092,7 @@ ol.steps > li { margin: 3pt 0; }
 <tr><td>The receiver lists the VidDeck NDI source but shows no picture</td><td>A firewall blocks the video stream (finding the source still works). This is often the firewall of security software (for example ESET) rather than Windows Firewall. Allow <code>%LOCALAPPDATA%\Programs\VidDeck\viddeck.exe</code> for incoming and outgoing traffic in that firewall, and use a private (trusted) network profile. After updating VidDeck the program file changes, and some security software then blocks it again: check the rule after every update (9.4).</td></tr>
 <tr><td>Stream Deck keys change by themselves</td><td>Quit the Elgato Stream Deck software, also from the notification area.</td></tr>
 <tr><td>A clip cannot be deleted or trimmed</td><td>It is ON AIR. Wait until it ends.</td></tr>
-<tr><td>A clip never shows <span class="ui">Standby ready</span></td><td>Wait until <span class="ui">Analyzing media…</span> has finished; read the message bar under the playlist. Try the file in EDIT; if it does not play there, it will not play on air.</td></tr>
+<tr><td>A clip never shows <span class="ui">Standby ready</span></td><td>Wait until <span class="ui">Analyzing media…</span> has finished; read the message area of the status bar. Try the file in EDIT; if it does not play there, it will not play on air.</td></tr>
 <tr><td>Horizontal lines or judder on the fullscreen (HDMI) output on fast cuts</td><td>Set the output display to 60 Hz (not 59.94 Hz) in Windows, and turn off frame generation and low-latency features of the graphics driver (for AMD: AMD Fluid Motion Frames and Radeon Anti-Lag). See 9.1.</td></tr>
 <tr><td>The output stalls or stutters at 4K</td><td>The graphics are not fast enough for 4K at 60 frames per second (typical for graphics built into the CPU). Set <span class="ui">Maximum output resolution</span> to 1080p and the display to 1920 x 1080 (9.1).</td></tr>
 <tr><td>The fullscreen output is on the wrong display</td><td><span class="ui">View &gt; Fullscreen &gt; Display Destination Window</span>, or <kbd>Alt</kbd>+<kbd>W</kbd>.</td></tr>
@@ -1362,7 +1364,6 @@ ol.steps > li { margin: 3pt 0; }
 <tr><td class="n"><span>11</span></td><td><span class="ui">開始</span>／<span class="ui">終了</span>：クリップの開始・終了モード（+ FI・+ FO・+ CF はフェード、リピートは再生済み／全体の回数）。</td></tr>
 <tr><td class="n"><span>12</span></td><td><span class="ui">スタンバイ完了</span>：スタンバイのクリップの準備ができています（青緑の枠）。</td></tr>
 <tr><td class="n"><span>13</span></td><td><span class="ui">エディット</span>：このクリップをエディットで開いています。</td></tr>
-<tr><td class="n"><span>14</span></td><td>メッセージ欄：警告やテンキーで入力中のクリップ番号。</td></tr>
 </tbody>
 </table>
 <p>スクロールバーはありません。下の山形の印は、さらにクリップが続くことを示します（ホイールやキーで移動）。VTR-PON にあった<span class="ui">エディット</span>・<span class="ui">ファイル追加</span>ボタンは VidDeck では表示しません。代わりにダブルクリックまたは <kbd>E</kbd>、<span class="ui">ファイル &gt; ファイル追加</span>／<kbd>Ctrl</kbd>+<kbd>I</kbd>／ドラッグ＆ドロップを使います。</p>
@@ -1424,19 +1425,21 @@ ol.steps > li { margin: 3pt 0; }
 <h2>4.6 ステータスバー</h2>
 <figure>
 <img src="images/statusbar_stack_ja.png" alt="ステータスバー" class="w85">
-<figcaption>図 4-7 ステータスバー（右側。見やすいように 3 段に分けて表示）</figcaption>
+<figcaption>図 4-7 ステータスバー（見やすいように 2 段に分けて表示。上が左側、下が右側）</figcaption>
 </figure>
 <table class="callouts">
 <tbody>
-<tr><td class="n"><span>1</span></td><td><span class="ui">CPU 12/3%</span> のように「PC 全体／VidDeck」の負荷（CPU・GPU・RAM・VRAM・DISK）。PC 全体が 90% に達した項目は赤くなります。</td>
-<td class="n"><span>4</span></td><td><span class="ui">A/V</span>：オンエアの音声と映像のずれの、計算上の理論値（実測ではありません。EBU R37 の範囲内なら緑）。</td></tr>
-<tr><td class="n"><span>2</span></td><td>DISK は PC 全体のみ。VidDeck の読み書きの量とバージョンは、マウスを重ねると表示します。</td>
-<td class="n"><span>5</span></td><td><span class="ui">コマ落ち</span>：いまのクリップをオンエアしてから落ちたコマ数。</td></tr>
-<tr><td class="n"><span>3</span></td><td><span class="ui">OUT</span>：フルスクリーン出力のフレームレート（解像度はマウスを重ねると表示）。<span class="ui">PV</span>：プレビューモニター。</td>
-<td class="n"><span>6</span></td><td>歯車のボタン：設定を開きます。</td></tr>
+<tr><td class="n"><span>1</span></td><td><span class="ui">WC</span>：オンエアの音声出力のワードクロックの状態（14.1）。</td>
+<td class="n"><span>5</span></td><td><span class="ui">OUT</span>：フルスクリーン出力のフレームレート（解像度はマウスを重ねると表示）。<span class="ui">PV</span>：プレビューモニター。</td></tr>
+<tr><td class="n"><span>2</span></td><td><span class="ui">PRI ● SEC ●</span>：二重化のランプとセカンダリーのずれ（二重化がオンのときだけ。12.4）。</td>
+<td class="n"><span>6</span></td><td><span class="ui">A/V</span>：オンエアの音声と映像のずれの、計算上の理論値（実測ではありません。EBU R37 の範囲内なら緑）。</td></tr>
+<tr><td class="n"><span>3</span></td><td>メッセージ欄：コントローラーのメッセージはすべてここに出ます（警告、操作の結果、二重化のメッセージと<span class="ui">プライマリーに戻す</span>ボタン、テンキーで入力中のクリップ番号）。</td>
+<td class="n"><span>7</span></td><td><span class="ui">コマ落ち</span>：いまのクリップをオンエアしてから落ちたコマ数。</td></tr>
+<tr><td class="n"><span>4</span></td><td><span class="ui">CPU 12/3%</span> のように「PC 全体／VidDeck」の負荷（CPU・GPU・RAM・VRAM・DISK）。PC 全体が 90% に達した項目は赤くなります。DISK は PC 全体のみ。</td>
+<td class="n"><span>8</span></td><td>歯車のボタン：設定を開きます。</td></tr>
 </tbody>
 </table>
-<p>ステータスバーの左端にはワードクロックの状態（<span class="ui">WC</span>）、右側には二重化の状態（<span class="ui">PRI ● SEC ●</span> など）や、追加の音声出力を使うときの <span class="ui">IO Δ</span> を表示します。全項目は 14.1 を参照してください。</p>
+<p>どの値も幅が決まっているので、数字が変わってもほかの項目は動きません。<span class="ui">WC</span> は同期が済むと <span class="ui">WC ●</span> だけになり、二重化のランプがそのすぐ右に寄ります。長いメッセージは 1 行に収まるところまで表示します。各項目にマウスを重ねると、項目名・いまの値・説明のポップアップが出ます（メッセージは全文）。追加の音声出力を使うときは、<span class="ui">コマ落ち</span>の右に <span class="ui">IO Δ</span> を表示します。全項目は 14.1 を参照してください。</p>
 
 <h2>4.7 メニュー</h2>
 <figure>
@@ -1633,7 +1636,7 @@ ol.steps > li { margin: 3pt 0; }
 <ul>
   <li><kbd>Tab</kbd>／<kbd>Shift</kbd>+<kbd>Tab</kbd>：次／前のクリップ（端まで行くと反対側へ戻ります）。コントローラーでは、Tab キーは常にプレイリストの操作に使われます。<kbd>↑</kbd>／<kbd>↓</kbd>：上／下のクリップ。<kbd>1</kbd>〜<kbd>9</kbd>（キーボード上段の数字キー）：1〜9 番目のクリップを選ぶ。</li>
   <li>クリップをプレイリストから外すときは、右クリックして<span class="ui">プレイリストから削除</span>（Filler Content では<span class="ui">Filler Content から削除</span>）を選び、確認の画面で<span class="ui">削除</span>を押します（ファイルは削除されません）。<kbd>Delete</kbd> キーではクリップは消えません（VidDeck 1.35.4 から。MULTI・Filler Content も同じ）。オンエア中はクリップの移動と削除はできません（オフエアしてから操作します）。複製と、オンエアしていないクリップの EDIT はできます。<kbd>Ctrl</kbd>+<kbd>D</kbd>：クリップを複製。</li>
-  <li><b>テンキーでクリップ番号を入力：</b>テンキーでクリップ番号を打ち（例 <kbd>1</kbd> <kbd>1</kbd>）、テンキーの <kbd>Enter</kbd> を押すと 11 番目のクリップがスタンバイになります。プレイリストの下のメッセージ欄に<span class="ui">クリップ番号 11（テンキーの Enter でスタンバイ）</span>と表示されます。その番号のクリップがないときは<span class="ui">クリップ番号 11 はこのプレイリストにありません</span>と表示されます。</li>
+  <li><b>テンキーでクリップ番号を入力：</b>テンキーでクリップ番号を打ち（例 <kbd>1</kbd> <kbd>1</kbd>）、テンキーの <kbd>Enter</kbd> を押すと 11 番目のクリップがスタンバイになります。ステータスバーのメッセージ欄に<span class="ui">クリップ番号 11（テンキーの Enter でスタンバイ）</span>と表示されます。その番号のクリップがないときは<span class="ui">クリップ番号 11 はこのプレイリストにありません</span>と表示されます。</li>
   <li>番号を打たずにテンキーの <kbd>Enter</kbd> を押すと、スタンバイのクリップをオンエアします。テンキーの <kbd>.</kbd>／<kbd>Del</kbd> で番号を消します。3 秒たつと番号は自動で消えます。文字の入力欄ではテンキーはそのまま入力に使えます。</li>
 </ul>
 <div class="warn"><b>注意</b>番号を打ってテンキーの Enter を押しても、クリップを選ぶだけです。オンエアするには、番号を打たずにもう一度テンキーの Enter を押します。</div>
@@ -1977,7 +1980,7 @@ ol.steps > li { margin: 3pt 0; }
 <ul>
   <li>操作はプライマリーで行います。追従している側の PC では、送出操作とプレイリスト操作を受け付けません（エディットのプレビューやモニターは使えます）。</li>
   <li>プロジェクトと素材は VidDeck が TCP で暗号化（AES-256-GCM）してコピーし、SHA-256 で確かめます。オンエア中のファイルは置き換えません。オプションをオンにしない限り、その PC がオンエア中は何もコピーしません。</li>
-  <li>フッターには PC ごとのランプ（<span class="ui">PRI</span>＝プライマリー、<span class="ui">SEC</span>＝セカンダリー）を表示します。緑のゆっくり点滅はそろっている状態、黄色の点滅は追いつく途中（設定・素材・スタンバイがそろっていない、シークの直後、切り替えの準備ができていない、2 フレーム（33 ms）を超えてずれている）、赤の点灯は相手の PC がつながっていないかオンエアの状態が違う状態です。ランプの後ろにセカンダリーのずれ（<span class="ui">+3ms</span>）を、注意が必要なときだけその内容（例：<span class="ui">素材 転送中 3件（40%）</span>、<span class="ui">スタンバイ 準備中…</span>、<span class="ui">切替 NG</span>）を表示します。フッターにマウスを重ねると詳しい状態が出ます。ずれは 1 ms 単位で測ります（<span class="ui">+35ms</span>＝プライマリーより 35 ms 進んでいる）。セカンダリーがプライマリーの位置へ飛んで合わせた直後の約 3 秒間は<span class="ui">シーク</span>と表示します。セカンダリーが追いついていないままオンエアすると、赤い<span class="ui">非同期</span>の帯に理由を表示します。</li>
+  <li>フッターには PC ごとのランプ（<span class="ui">PRI</span>＝プライマリー、<span class="ui">SEC</span>＝セカンダリー）を表示します。緑のゆっくり点滅はそろっている状態、黄色の点滅は追いつく途中（設定・素材・スタンバイがそろっていない、シークの直後、切り替えの準備ができていない、2 フレーム（33 ms）を超えてずれている）、赤の点灯は相手の PC がつながっていないかオンエアの状態が違う状態です。ランプの後ろにセカンダリーのずれ（<span class="ui">+3ms</span>）を、その右のメッセージ欄に、注意が必要なときだけその内容（例：<span class="ui">素材 転送中 3件（40%）</span>、<span class="ui">スタンバイ 準備中…</span>、<span class="ui">切替 NG</span>）を表示します。フッターにマウスを重ねると詳しい状態が出ます。ずれは 1 ms 単位で測ります（<span class="ui">+35ms</span>＝プライマリーより 35 ms 進んでいる）。セカンダリーがプライマリーの位置へ飛んで合わせた直後の約 3 秒間は<span class="ui">シーク</span>と表示します。セカンダリーが追いついていないままオンエアすると、メッセージ欄に赤い<span class="ui">非同期</span>の表示と理由を出します。</li>
   <li>プライマリーが 0.5 秒途絶えると、セカンダリーが途切れずに単独で送出を続け、<span class="ui">プライマリー喪失</span>と表示して操作できるようになります。オプションがオンならスイッチャーもセカンダリーに切り替わります。</li>
   <li>接続は正常でもプライマリーのオンエア出力が故障したとき（映像が止まる・進まない。12.1）は、約 1 秒で同じようにセカンダリーが引き継ぎ、2 台とも通知を表示します。プライマリーは<b>降格</b>し、赤い帯を表示してセカンダリーに追従します。プロジェクトと送出の操作は受け付けず、自分からは主に戻りません（セカンダリーがオフエアしても戻りません）。プライマリーの VidDeck を再起動してから、<span class="ui">プライマリーに戻す</span>を押して確認してください。引き継ぐのは、バックアップ側が同じクリップをオンエアしていて、プロジェクトと素材を受け取り終えているときだけです。そうでないときは止まった出力に合わせず、通知を表示します。降格した PC がある状態でバックアップ側の PC を再起動した場合は、出力が止まった PC ではなくバックアップ側が主になります。</li>
   <li>二重化がオンのときは、起動時にプロジェクトの一覧を表示しません。相手の PC が主のとき（切り替わったあと）は、そのプロジェクトとオンエアの状態を受け取り、再起動前の続きの状態になります。そうでなければ前回のプロジェクトを開きます。前回のプロジェクトがないときだけ一覧を表示します。</li>
@@ -1989,7 +1992,7 @@ ol.steps > li { margin: 3pt 0; }
 <h2>12.5 切り替わりの試験（リハーサル）</h2>
 <ol>
   <li>12.3 のとおり 2 台を設定し、プライマリーで同じプロジェクトを開きます。フッターで設定・素材・スタンバイの同期がそろうまで待ちます。</li>
-  <li>プライマリーでスタンバイを選んで TAKE し、セカンダリーが同じクリップを同じ位置で再生していること（赤い<span class="ui">非同期</span>の帯が出ないこと）を確かめます。</li>
+  <li>プライマリーでスタンバイを選んで TAKE し、セカンダリーが同じクリップを同じ位置で再生していること（ステータスバーに赤い<span class="ui">非同期</span>の表示が出ないこと）を確かめます。</li>
   <li>プライマリーの故障を再現します（プライマリーの VidDeck を終了する、LAN ケーブルを抜くなど）。約 0.5 秒でセカンダリーに<span class="ui">プライマリー喪失</span>が出て、そのまま送出を続けます。本線に途切れがないか確かめます。</li>
   <li>しばらくセカンダリーで操作します（TAKE・一時停止・オフエア）。</li>
   <li>プライマリーを起動し直すか、ネットワークにつなぎ直すと、まずセカンダリーに追従します。<span class="ui">プライマリーに戻す</span>を押すか、セカンダリーでオフエアすると、プライマリーが主に戻ります。</li>
@@ -1997,7 +2000,7 @@ ol.steps > li { margin: 3pt 0; }
 </ol>
 
 <h2>12.6 つながらないとき</h2>
-<p>二重化のページのメッセージは<span class="ui">適用</span>ボタンの下に、そのほかのメッセージはプレイリストの下のメッセージ欄に出ます。接続の詳しい様子はログに記録されます。<span class="ui">ヘルプ &gt; ログを表示</span>を開き、<code>SYNC</code> で検索してください（ログのメッセージは英語です）。</p>
+<p>二重化のページのメッセージは<span class="ui">適用</span>ボタンの下に、そのほかのメッセージはステータスバーのメッセージ欄に出ます。接続の詳しい様子はログに記録されます。<span class="ui">ヘルプ &gt; ログを表示</span>を開き、<code>SYNC</code> で検索してください（ログのメッセージは英語です）。</p>
 <table class="long">
 <thead><tr><th style="width:34%">表示</th><th style="width:22%">原因</th><th>対処</th></tr></thead>
 <tbody>
@@ -2059,7 +2062,8 @@ ol.steps > li { margin: 3pt 0; }
 <tr><td>A/V</td><td>オンエア出力の映像と音声のずれの、計算上の理論値（正の値＝音が遅い）。VidDeck 内部の音声処理の遅れと DLY の設定の合計から、映像の遅れ（25 ms の固定値）を引いた値です。実測ではなく、テレビ・プロジェクターなどの表示機器や、音声インターフェース・アンプ・スピーカーの遅れは含みません。EBU R37 の範囲（-40〜+60 ms）なら緑。本番の機材で口の動きと声を合わせるときは、A/V 同期のテストパターンを流して（カメラで撮るなどして）実測し、DLY で補正してください。</td></tr>
 <tr><td>IO Δ</td><td>オンエア出力と追加出力の音声タイミングの最大差。</td></tr>
 <tr><td>コマ落ち</td><td>今のクリップをオンエアしてからのコマ落ち数（1 以上で赤）。</td></tr>
-<tr><td>PRI ● SEC ●</td><td>二重化の PC ごとのランプ（PRI＝プライマリー、SEC＝セカンダリー）。緑のゆっくり点滅はそろっている、黄色の点滅は追いつく途中か 2 フレームを超えてずれている、赤の点灯はつながっていないかオンエアの状態が違う。後ろにセカンダリーのずれ（1 ms 単位）と、必要なときだけメッセージ。詳しい状態はマウスを重ねると表示します。</td></tr>
+<tr><td>PRI ● SEC ●</td><td>二重化の PC ごとのランプ（PRI＝プライマリー、SEC＝セカンダリー）。緑のゆっくり点滅はそろっている、黄色の点滅は追いつく途中か 2 フレームを超えてずれている、赤の点灯はつながっていないかオンエアの状態が違う。後ろにセカンダリーのずれ（1 ms 単位）。メッセージはメッセージ欄に出ます。詳しい状態はマウスを重ねると表示します。</td></tr>
+<tr><td>メッセージ欄</td><td>コントローラーのメッセージはすべてここに出ます：警告、操作の結果、二重化のメッセージ（使えるときは<span class="ui">プライマリーに戻す</span>ボタンも）、テンキーで入力中のクリップ番号。長いメッセージは 1 行に収まるところまで表示し、マウスを重ねると全文を表示します。</td></tr>
 <tr><td>ワードクロック（左端）</td><td>オンエアの音声出力が、音声デバイスのワードクロックに合っているか。赤い帯（白い文字）の<span class="ui">WC 同期中 40%</span>は合わせ込みの途中です（帯がバーとして伸びます。100% が最長の 3 分で、合った時点で途中でも緑になります）。<span class="ui">WC ✖</span> は音声出力デバイスが動いていない状態です。合うと緑のランプ <span class="ui">WC ●</span> がゆっくり点滅します（準備完了）。黄色の点滅は誤差が増えている状態（同期は保たれています）、赤の点灯は許容（25 ms）の手前です。許容を超えると合わせ直し（音に一度ノイズが入ることがあります）、赤い帯の表示に戻ります。補正の量（ppm）と残りの誤差（ms）は、マウスを重ねると表示します。起動直後やデバイスが変わった直後は、緑になるまで最長 3 分かかります（3 分たてば必ず緑になります）。</td></tr>
 </tbody>
 </table>
@@ -2067,7 +2071,7 @@ ol.steps > li { margin: 3pt 0; }
 <h2>14.2 素材についての注意</h2>
 <ul>
   <li>すべての素材を、本番で使う PC と出力で事前に再生してください。再生できるかどうかは拡張子ではなく、中のコーデックで決まります。</li>
-  <li>インターレース（フィールド符号化）の動画はソフトウェアでデコードし、オンエア・AUX・エディットでインターレース解除します。解像度欄には「60i ⚠」などと表示され、初めて読み込んだときはプレイリストの下のメッセージ欄に注意が出ます。それ以外は GPU でデコードします。インターレース素材は CPU の負荷が高くなるため、本番では、できればプログレッシブに変換した素材を使ってください。それでも再生が不安定な素材は、<span class="ui">動画をソフトウェアでデコードする</span>を試してください（再起動が必要）。</li>
+  <li>インターレース（フィールド符号化）の動画はソフトウェアでデコードし、オンエア・AUX・エディットでインターレース解除します。解像度欄には「60i ⚠」などと表示され、初めて読み込んだときはステータスバーのメッセージ欄に注意が出ます。それ以外は GPU でデコードします。インターレース素材は CPU の負荷が高くなるため、本番では、できればプログレッシブに変換した素材を使ってください。それでも再生が不安定な素材は、<span class="ui">動画をソフトウェアでデコードする</span>を試してください（再起動が必要）。</li>
   <li>静止画は透過（PNG）を保ちます。表示時間は追加するときに決めます。</li>
   <li>素材は速いローカルディスクに置き、DISK の表示に注意してください。</li>
 </ul>
@@ -2090,7 +2094,7 @@ ol.steps > li { margin: 3pt 0; }
 <tr><td>受信側に VidDeck の NDI ソースは出るが、映像が出ない</td><td>ファイアウォールが映像の通信を止めています（ソースを見つける通信は通っています）。Windows ファイアウォールではなく、セキュリティソフト（ESET など）のファイアウォールのことがよくあります。そのファイアウォールで <code>%LOCALAPPDATA%\Programs\VidDeck\viddeck.exe</code> の受信と送信を許可し、ネットワークをプライベート（信頼する）にしてください。VidDeck を更新するとプログラムのファイルが変わり、セキュリティソフトによってはまた止めることがあります。更新のたびに許可を確かめてください（9.4）。</td></tr>
 <tr><td>Stream Deck のキーが勝手に変わる</td><td>Elgato の Stream Deck ソフトウェアを、通知領域からも終了します。</td></tr>
 <tr><td>クリップを削除・トリムできない</td><td>オンエア中です。終わるのを待ちます。</td></tr>
-<tr><td>クリップに<span class="ui">スタンバイ完了</span>が出ない</td><td><span class="ui">素材解析中…</span>が終わるまで待ち、プレイリストの下のメッセージ欄を読みます。エディットで再生してみて、そこで再生できない素材はオンエアでも再生できません。</td></tr>
+<tr><td>クリップに<span class="ui">スタンバイ完了</span>が出ない</td><td><span class="ui">素材解析中…</span>が終わるまで待ち、ステータスバーのメッセージ欄を読みます。エディットで再生してみて、そこで再生できない素材はオンエアでも再生できません。</td></tr>
 <tr><td>フルスクリーン（HDMI）の出力に、激しい切り替わりで横線やカクつきが出る</td><td>Windows で出力する画面のリフレッシュレートを 60 Hz（59.94 Hz ではなく）にし、グラフィックスのドライバーのコマ生成・低遅延の機能をオフにします（AMD では AMD Fluid Motion Frames と Radeon Anti-Lag）。9.1 を参照してください。</td></tr>
 <tr><td>4K で出力が止まる・カクつく</td><td>グラフィックスの性能が 4K・60 コマに足りません（CPU 内蔵のグラフィックスによくあります）。<span class="ui">最大出力解像度</span>を 1080p にし、画面を 1920×1080 にします（9.1）。</td></tr>
 <tr><td>フルスクリーン出力が違う画面に出る</td><td><span class="ui">表示 &gt; フルスクリーン &gt; 表示先ウインドウ</span>、または <kbd>Alt</kbd>+<kbd>W</kbd>。</td></tr>
